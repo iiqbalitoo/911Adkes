@@ -2,7 +2,7 @@
 // CONFIGURASI SUPABASE & STATE
 // ==========================================
 const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-const SUPABASE_KEY = 'PASTE_ANON_KEY_SUPABASE_KAMU_DI_SINI'; 
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_PIN = '123456'; 
