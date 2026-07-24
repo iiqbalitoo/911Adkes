@@ -2,7 +2,7 @@
 // CONFIGURASI SUPABASE & STATE
 // ==========================================
 const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'; // Sesuaikan dengan Anon Key Supabase kamu
+const SUPABASE_KEY = 'PASTE_ANON_KEY_SUPABASE_KAMU_DI_SINI'; 
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_PIN = '123456'; 
