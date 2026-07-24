@@ -28,7 +28,7 @@ function verifyPin(event) {
 }
 
 // ==========================================
-// 2. LOAD DAFTAR TIKET (FILTER & SEARCH)
+// 2. LOAD DAFTAR TIKET (FILTER & SEARCH PASTI SAMA)
 // ==========================================
 async function loadTickets() {
     const tableBody = document.getElementById('ticketTableBody');
@@ -40,15 +40,18 @@ async function loadTickets() {
     tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td></tr>`;
 
     try {
+        // Ambil semua data urut berdasarkan tanggal dibuat (terbaru di atas)
         let query = supabaseClient
             .from('tickets')
             .select('*')
             .order('created_at', { ascending: false });
 
+        // Jika filter bukan 'ALL', baru lakukan penyaringan
         if (filterStatus !== 'ALL') {
             query = query.eq('status', filterStatus);
         }
 
+        // Jika ada query pencarian
         if (searchQuery !== '') {
             query = query.or(`ticket_code.ilike.%${searchQuery}%,title.ilike.%${searchQuery}%`);
         }
