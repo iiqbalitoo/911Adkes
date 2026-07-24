@@ -71,25 +71,27 @@ async function loadTickets() {
                 day: 'numeric', month: 'short', year: 'numeric'
             });
 
-            return `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
-                    <td class="p-4 text-slate-500">${createdDate}</td>
-                    <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
-                    <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
-                    <td class="p-4">
-                        ${ticket.is_anonymous ? '<span class="text-purple-700 bg-purple-50 px-2 py-0.5 rounded font-bold">Anonim</span>' : '<span class="text-slate-600 font-semibold">Terbuka</span>'}
-                    </td>
-                    <td class="p-4">
-                        <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
-                    </td>
-                    <td class="p-4 text-right">
-                        <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
-                            Kelola
-                        </button>
-                    </td>
-                </tr>
-            `;
+            // Di dalam function loadTickets() bagian tickets.map:
+return `
+    <tr class="hover:bg-slate-50/80 transition">
+        <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
+        <td class="p-4 text-slate-500">${createdDate}</td>
+        <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
+        <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
+        <td class="p-4 font-semibold text-slate-700">
+            ${ticket.full_name || 'Tanpa Nama'} 
+            <span class="block text-[10px] text-slate-400 font-normal">${ticket.faculty || '-'} / ${ticket.nim || '-'}</span>
+        </td>
+        <td class="p-4">
+            <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
+        </td>
+        <td class="p-4 text-right">
+            <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
+                Kelola
+            </button>
+        </td>
+    </tr>
+`;
         }).join('');
 
     } catch (err) {
