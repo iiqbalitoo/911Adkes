@@ -1,218 +1,211 @@
-// ==========================================
-// CONFIGURASI SUPABASE & STATE
-// ==========================================
-const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'; // Sesuaikan dengan Anon Key Supabase kamu
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Kemahasiswaan BEM UPNVJ</title>
 
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const ADMIN_PIN = '123456'; 
-let selectedTicketId = null;
-
-// 1. VERIFIKASI PIN ADMIN
-function verifyPin(event) {
-    event.preventDefault();
-    const inputPin = document.getElementById('adminPinInput').value;
-    const errorMsg = document.getElementById('pinErrorMsg');
-    const pinModal = document.getElementById('pinModal');
-
-    if (inputPin === ADMIN_PIN) {
-        pinModal.classList.add('hidden');
-        showToast('Berhasil masuk sebagai Admin!', 'success');
-        loadTickets();
-    } else {
-        errorMsg.classList.remove('hidden');
-        document.getElementById('adminPinInput').value = '';
-    }
-}
-
-// 2. LOAD DAFTAR TIKET (FILTER & SEARCH)
-async function loadTickets() {
-    const tableBody = document.getElementById('ticketTableBody');
-    const filterStatus = document.getElementById('filterStatus') ? document.getElementById('filterStatus').value : 'ALL';
-    const searchQuery = document.getElementById('searchAdminInput') ? document.getElementById('searchAdminInput').value.trim() : '';
-
-    if (!tableBody) return;
-
-    tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td></tr>`;
-
-    try {
-        let query = supabaseClient
-            .from('tickets')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        if (filterStatus !== 'ALL') {
-            query = query.eq('status', filterStatus);
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
         }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
 
-        if (searchQuery !== '') {
-            query = query.or(`ticket_code.ilike.%${searchQuery}%,title.ilike.%${searchQuery}%`);
-        }
+    <!-- CONTAINER TOAST NOTIFIKASI CUSTOM -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-        const { data: tickets, error } = await query;
+    <!-- MODAL PROTEKSI PIN ADMIN -->
+    <div id="pinModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100">
+            <div class="w-12 h-12 bg-brand-100 text-brand-800 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl">
+                🔐
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Akses Terbatas Admin</h3>
+            <p class="text-xs text-slate-500 mb-5">Masukkan PIN Keamanan BEM UPNVJ untuk mengelola dashboard.</p>
 
-        if (error) throw error;
+            <form onsubmit="verifyPin(event)" class="space-y-3">
+                <input 
+                    type="password" 
+                    id="adminPinInput" 
+                    placeholder="Masukkan PIN..." 
+                    class="w-full text-center text-sm font-bold tracking-widest p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" 
+                    required 
+                    autofocus
+                >
+                <p id="pinErrorMsg" class="text-[11px] text-red-600 font-semibold hidden">❌ PIN Salah! Silakan coba lagi.</p>
+                <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3 rounded-xl shadow-md transition">
+                    Masuk Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
 
-        if (!tickets || tickets.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Data aduan tidak ditemukan.</td></tr>`;
-            return;
-        }
+    <!-- HEADER / NAVBAR ADMIN -->
+    <nav class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center text-sm overflow-hidden">
+                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-7 h-7 object-cover rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm leading-tight">DASHBOARD HOTLINE ADKESMA</h1>
+                    <p class="text-[10px] text-brand-500 font-medium">Bidang Kemahasiswaan BEM UPNVJ</p>
+                </div>
+            </div>
+            <a href="index.html" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-slate-300 transition">
+                🌐 Buka Web Utama ↗
+            </a>
+        </div>
+    </nav>
 
-        tableBody.innerHTML = tickets.map(ticket => {
-            const badgeColor = {
-                'PENDING': 'bg-amber-100 text-amber-800',
-                'IN_REVIEW': 'bg-blue-100 text-blue-800',
-                'AUDIENSI': 'bg-purple-100 text-purple-800',
-                'RESOLVED': 'bg-emerald-100 text-emerald-800',
-                'REJECTED': 'bg-red-100 text-red-800'
-            }[ticket.status] || 'bg-slate-100 text-slate-800';
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- TOP SECTION & CONTROL BAR -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Daftar Pengaduan Masuk</h2>
+                <p class="text-xs text-slate-500">Kelola dan tindak lanjuti keluhan & aspirasi mahasiswa secara real-time.</p>
+            </div>
 
-            const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
-                day: 'numeric', month: 'short', year: 'numeric'
-            });
+            <!-- SEARCH BAR LIVE & FILTER DROPDOWN -->
+            <div class="flex flex-col sm:flex-row gap-3 items-center w-full md:w-auto">
+                
+                <!-- SEARCH INPUT -->
+                <div class="relative w-full sm:w-64">
+                    <input 
+                        type="text" 
+                        id="searchAdminInput" 
+                        oninput="loadTickets()" 
+                        placeholder="Cari kode tiket / judul..." 
+                        class="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-700 transition"
+                    >
+                    <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+                </div>
 
-            return `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
-                    <td class="p-4 text-slate-500">${createdDate}</td>
-                    <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
-                    <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
-                    <td class="p-4">
-                        ${ticket.is_anonymous ? '<span class="text-purple-700 bg-purple-50 px-2 py-0.5 rounded font-bold">Anonim</span>' : '<span class="text-slate-600 font-semibold">Terbuka</span>'}
-                    </td>
-                    <td class="p-4">
-                        <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
-                    </td>
-                    <td class="p-4 text-right">
-                        <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
-                            Kelola
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
+                <!-- FILTER STATUS -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <label for="filterStatus" class="text-xs text-slate-500 font-bold whitespace-nowrap">Status:</label>
+                    <select 
+                        id="filterStatus" 
+                        onchange="loadTickets()" 
+                        class="w-full sm:w-auto text-xs border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand-700 transition"
+                    >
+                        <option value="ALL">Semua Status</option>
+                        <option value="PENDING">Pending (Baru)</option>
+                        <option value="IN_REVIEW">Sedang Ditinjau</option>
+                        <option value="AUDIENSI">Tahap Audiensi</option>
+                        <option value="RESOLVED">Selesai (Resolved)</option>
+                        <option value="REJECTED">Ditolak</option>
+                    </select>
+                </div>
 
-    } catch (err) {
-        console.error('Error loading tickets:', err);
-        tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-500 font-medium">Gagal memuat data: ${err.message}</td></tr>`;
-    }
-}
+            </div>
+        </div>
 
-// 3. OPEN & CLOSE MODAL DETAIL TIKET
-async function openDetailModal(ticketId) {
-    selectedTicketId = ticketId;
-    const modal = document.getElementById('detailModal');
+        <!-- TABLE ADUAN -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                            <th class="p-4">Kode Tiket</th>
+                            <th class="p-4">Tanggal</th>
+                            <th class="p-4">Kategori</th>
+                            <th class="p-4">Judul Masalah</th>
+                            <th class="p-4">Sifat Pelapor</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketTableBody" class="divide-y divide-slate-100">
+                        <tr>
+                            <td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
 
-    try {
-        const { data: ticket, error } = await supabaseClient
-            .from('tickets')
-            .select('*')
-            .eq('id', ticketId)
-            .single();
+    <!-- MODAL DETAIL & ACTION -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+            
+            <div class="flex items-center gap-2 mb-2">
+                <span id="modalTicketCode" class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md">#ADK-2026-000</span>
+                <span id="modalStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">PENDING</span>
+            </div>
 
-        if (error) throw error;
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-1">Judul Masalah</h3>
+            <p id="modalCategory" class="text-xs text-slate-500 mb-4">Kategori: -</p>
 
-        document.getElementById('modalTicketCode').innerText = ticket.ticket_code;
-        document.getElementById('modalStatusBadge').innerText = ticket.status;
-        document.getElementById('modalTitle').innerText = ticket.title;
-        document.getElementById('modalCategory').innerText = `Kategori: ${ticket.category}`;
-        document.getElementById('modalDescription').innerText = ticket.description;
+            <hr class="border-slate-100 mb-4">
 
-        const badgeColor = {
-            'PENDING': 'bg-amber-100 text-amber-800',
-            'IN_REVIEW': 'bg-blue-100 text-blue-800',
-            'AUDIENSI': 'bg-purple-100 text-purple-800',
-            'RESOLVED': 'bg-emerald-100 text-emerald-800',
-            'REJECTED': 'bg-red-100 text-red-800'
-        }[ticket.status] || 'bg-slate-100 text-slate-800';
+            <!-- Detail Isi Aduan -->
+            <div class="mb-6 space-y-3 text-xs">
+                <div>
+                    <strong class="block text-slate-700 font-bold mb-1">Deskripsi Laporan:</strong>
+                    <div id="modalDescription" class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-slate-700 whitespace-pre-line"></div>
+                </div>
 
-        document.getElementById('modalStatusBadge').className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}`;
+                <div id="modalAttachmentWrapper" class="hidden">
+                    <strong class="block text-slate-700 font-bold mb-1">Bukti Lampiran:</strong>
+                    <a id="modalAttachmentLink" href="#" target="_blank" class="inline-flex items-center gap-1.5 text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-2 rounded-xl font-semibold transition">
+                        📎 Buka File Lampiran ↗
+                    </a>
+                </div>
+            </div>
 
-        const attachmentWrapper = document.getElementById('modalAttachmentWrapper');
-        const attachmentLink = document.getElementById('modalAttachmentLink');
+            <hr class="border-slate-100 mb-6">
 
-        if (ticket.attachment_url) {
-            attachmentLink.href = ticket.attachment_url;
-            attachmentWrapper.classList.remove('hidden');
-        } else {
-            attachmentWrapper.classList.add('hidden');
-        }
+            <!-- Form Update Status & Log Note -->
+            <form id="formUpdateStatus" onsubmit="handleUpdateStatus(event)" class="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <h4 class="font-bold text-xs text-slate-800">⚡ Update Status & Tambah Tindak Lanjut</h4>
 
-        document.getElementById('updateStatusSelect').value = ticket.status;
-        document.getElementById('updateNotesInput').value = ticket.admin_notes || '';
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Ubah Status Tiket</label>
+                    <select id="updateStatusSelect" class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
+                        <option value="PENDING">PENDING (Menunggu Peninjauan)</option>
+                        <option value="IN_REVIEW">IN_REVIEW (Sedang Diproses/Ditinjau)</option>
+                        <option value="AUDIENSI">AUDIENSI (Bahan Pertemuan Rektorat)</option>
+                        <option value="RESOLVED">RESOLVED (Selesai/Solusi Terkirim)</option>
+                        <option value="REJECTED">REJECTED (Ditolak/Tidak Valid)</option>
+                    </select>
+                </div>
 
-        modal.classList.remove('hidden');
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Balasan (Bisa Dilihat Mahasiswa di Tracking Code)</label>
+                    <textarea id="updateNotesInput" rows="2" placeholder="Contoh: Aduan telah kami diskusikan dengan Dekanat, solusi akan diterbitkan besok..." class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required></textarea>
+                </div>
 
-    } catch (err) {
-        showToast('Gagal memuat detail tiket: ' + err.message, 'error');
-    }
-}
+                <button type="submit" id="btnSaveUpdate" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-2.5 rounded-xl shadow-md transition">
+                    Simpan Perubahan
+                </button>
+            </form>
+        </div>
+    </div>
 
-function closeModal() {
-    document.getElementById('detailModal').classList.add('hidden');
-    selectedTicketId = null;
-}
-
-// 4. HANDLE UPDATE STATUS & BALASAN
-async function handleUpdateStatus(event) {
-    event.preventDefault();
-
-    if (!selectedTicketId) return;
-
-    const newStatus = document.getElementById('updateStatusSelect').value;
-    const newNotes = document.getElementById('updateNotesInput').value;
-    const btnSave = document.getElementById('btnSaveUpdate');
-
-    btnSave.disabled = true;
-    btnSave.innerText = 'Menyimpan...';
-
-    try {
-        const { error } = await supabaseClient
-            .from('tickets')
-            .update({
-                status: newStatus,
-                admin_notes: newNotes,
-                updated_at: new Date().toISOString()
-            })
-            .eq('id', selectedTicketId);
-
-        if (error) throw error;
-
-        showToast('Status tiket berhasil diperbarui!', 'success');
-        closeModal();
-        loadTickets();
-
-    } catch (err) {
-        showToast('Gagal memperbarui status: ' + err.message, 'error');
-    } finally {
-        btnSave.disabled = false;
-        btnSave.innerText = 'Simpan Perubahan';
-    }
-}
-
-// 5. TOAST NOTIFICATION HELPER
-function showToast(message, type = 'success') {
-    const container = document.getElementById('toastContainer');
-    if (!container) return;
-
-    const toast = document.createElement('div');
-    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
-        type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
-    }`;
-
-    toast.innerHTML = `
-        <span>${type === 'success' ? '✅' : '❌'}</span>
-        <span>${message}</span>
-    `;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-    }, 10);
-
-    setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
+    <!-- Script Admin -->
+    <script src="admin.js"></script>
+</body>
+</html>
