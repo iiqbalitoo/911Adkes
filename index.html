@@ -18,7 +18,6 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Bidang Kemahasiswaan BEM UPN Veteran Jakarta">
     <meta property="og:description" content="Suarakan aspirasimu dan pantau penanganan aduan secara real-time melalui Portal Resmi Kemahasiswaan BEM UPNVJ.">
-    <!-- Gambar yang akan muncul pas link di-share -->
     <meta property="og:image" content="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1200&auto=format&fit=crop">
 
     <!-- 🐦 TWITTER CARD PREVIEW -->
@@ -27,8 +26,8 @@
     <meta property="twitter:description" content="Suarakan aspirasimu dan pantau penanganan aduan secara real-time melalui Portal Resmi Kemahasiswaan BEM UPNVJ.">
     <meta property="twitter:image" content="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1200&auto=format&fit=crop">
 
-    <!-- TAILWIND CSS CDN & CONFIG -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- 1. TAILWIND CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -46,63 +45,63 @@
             }
         }
     </script>
-    <!-- SUPABASE JS SDK -->
-    <script src="app.js"></script>
+
+    <!-- 2. SUPABASE JS SDK (Wajib di Atas Sebelum app.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<!-- CONTAINER TOAST NOTIFIKASI CUSTOM -->
-<div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
-    <!-- NAVBAR -->
-    <!-- NAVBAR / HEADER MAIN -->
-<nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-        
-        <!-- LOGO & TITLE -->
-        <a href="#" class="flex items-center gap-3">
-            <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center text-sm shadow-sm">
-                <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-7 h-7 object-cover rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
-            </div>
-            <div>
-                <h1 class="font-bold text-sm leading-tight text-slate-900">Bidang Kemahasiswaan</h1>
-                <p class="text-[10px] text-brand-700 font-semibold">BEM UPN "Veteran" Jakarta</p>
-            </div>
-        </a>
+    <!-- CONTAINER TOAST NOTIFIKASI CUSTOM -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-        <!-- MENU DESKTOP (Layar Komputer/Laptop) -->
-        <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-            <a href="#profil" class="hover:text-brand-700 transition">Profil Bidang</a>
-            <a href="#proker" class="hover:text-brand-700 transition">Visi & Proker</a>
-            <a href="#faq" class="hover:text-brand-700 transition">Panduan & FAQ</a>
-            <a href="#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm">
+    <!-- NAVBAR / HEADER MAIN -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            
+            <!-- LOGO & TITLE -->
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center text-sm shadow-sm overflow-hidden">
+                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm leading-tight text-slate-900">Bidang Kemahasiswaan</h1>
+                    <p class="text-[10px] text-brand-700 font-semibold">BEM UPN "Veteran" Jakarta</p>
+                </div>
+            </a>
+
+            <!-- MENU DESKTOP -->
+            <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+                <a href="#profil" class="hover:text-brand-700 transition">Profil Bidang</a>
+                <a href="#proker" class="hover:text-brand-700 transition">Visi & Proker</a>
+                <a href="#faq" class="hover:text-brand-700 transition">Panduan & FAQ</a>
+                <a href="#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm">
+                    📢 Hotline Aduan
+                </a>
+            </div>
+
+            <!-- TOMBOL HAMBURGER (MOBILE ONLY) -->
+            <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 focus:outline-none">
+                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+        </div>
+
+        <!-- MENU DROPDOWN MOBILE -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-lg">
+            <a href="#profil" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil Bidang</a>
+            <a href="#proker" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Visi & Proker</a>
+            <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Panduan & FAQ</a>
+            <a href="#hotline" onclick="toggleMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-2.5 rounded-xl shadow-sm mt-2">
                 📢 Hotline Aduan
             </a>
         </div>
-
-        <!-- TOMBOL HAMBURGER (Layar HP / Mobile Only) -->
-        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 focus:outline-none">
-            <!-- Icon Garis 3 (Hamburger) -->
-            <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-            <!-- Icon Silang (Close) -->
-            <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-        </button>
-
-    </div>
-
-    <!-- MENU DROPDOWN MOBILE (Tampil Saat Tombol Diklik di HP) -->
-    <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-lg">
-        <a href="#profil" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil Bidang</a>
-        <a href="#proker" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Visi & Proker</a>
-        <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Panduan & FAQ</a>
-        <a href="#hotline" onclick="toggleMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-2.5 rounded-xl shadow-sm mt-2">
-            📢 Hotline Aduan
-        </a>
-    </div>
-</nav>
+    </nav>
 
     <!-- HERO SECTION: HOTLINE WIDGET -->
     <section id="hotline" class="py-12 md:py-16 bg-gradient-to-b from-brand-50 to-slate-50 border-b border-brand-100">
@@ -227,439 +226,389 @@
             </div>
         </div>
     </section>
-<!-- =================================================== -->
-<!-- SECTION: VISI, MISI & PROGRAM KERJA BIDANG        -->
-<!-- =================================================== -->
-<section id="proker" class="py-16 bg-slate-50 border-t border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4">
-        
-        <!-- HEADER SECTION -->
-        <div class="text-center max-w-3xl mx-auto mb-10">
-            <span class="inline-block bg-brand-100 text-brand-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
-                Arah Gerak & Inovasi Proker
-            </span>
-            <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Bidang Kemahasiswaan Gelora Juang
-            </h3>
-            <p class="text-slate-600 text-xs mt-2 leading-relaxed">
-                Berfokus pada inovasi dan optimalisasi program kerja berbasis <strong>data dan fakta yang akurat</strong> demi menghasilkan dampak nyata bagi seluruh Keluarga Mahasiswa UPN "Veteran" Jakarta.
-            </p>
-        </div>
 
-        <!-- TAB NAVIGATION BUTTONS -->
-        <div class="flex flex-wrap justify-center gap-2 mb-8">
-            <button id="btnTabVisi" onclick="switchProkerTab('visi')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition shadow-sm bg-brand-700 text-white">
-                🎯 Visi & Misi
-            </button>
-            <button id="btnTabAdkesma" onclick="switchProkerTab('adkesma')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
-                📢 Dept. Adkesma
-            </button>
-            <button id="btnTabRisalum" onclick="switchProkerTab('risalum')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
-                📊 Dept. Risalum
-            </button>
-            <button id="btnTabSimawa" onclick="switchProkerTab('simawa')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
-                🤝 Dept. Simawa
-            </button>
-        </div>
-
-        <!-- TAB CONTENT 1: VISI & MISI -->
-        <div id="contentVisi" class="space-y-6">
-            <!-- VISI CARD -->
-            <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white p-6 md:p-8 rounded-3xl shadow-lg relative overflow-hidden">
-                <div class="relative z-10">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-brand-200 block mb-1">Visi Utama</span>
-                    <h4 class="text-base md:text-lg font-bold leading-snug">
-                        "Mewujudkan BEM UPNVJ sebagai wadah Pergerakan dan Pengembangan Kompetensi mahasiswa yang berorientasi pada Sinergitas, Pemberdayaan, dan Pembangunan berlandaskan nilai Intelektual, Inovatif, dan Berintegritas demi kemanfaatan UPNVJ, Masyarakat, dan Indonesia."
-                    </h4>
-                </div>
-            </div>
-
-            <!-- MISI CARDS GRID -->
-            <div class="grid md:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-500 transition">
-                    <div class="w-8 h-8 bg-brand-100 text-brand-800 font-bold rounded-xl flex items-center justify-center text-xs mb-3">1</div>
-                    <h5 class="font-bold text-xs text-slate-800 mb-1">Advokasi & Kesejahteraan</h5>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                        Mengawal dan memperjuangkan kesejahteraan mahasiswa UPNVJ melalui penguatan fungsi advokasi akademik dan non-akademik.
-                    </p>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-500 transition">
-                    <div class="w-8 h-8 bg-brand-100 text-brand-800 font-bold rounded-xl flex items-center justify-center text-xs mb-3">2</div>
-                    <h5 class="font-bold text-xs text-slate-800 mb-1">Sinergitas & Kolaborasi</h5>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                        Membangun sinergitas mahasiswa lintas fakultas dan ormawa guna menciptakan gerakan kemahasiswaan yang solid dan kolaboratif.
-                    </p>
-                </div>
-
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-500 transition">
-                    <div class="w-8 h-8 bg-brand-100 text-brand-800 font-bold rounded-xl flex items-center justify-center text-xs mb-3">3</div>
-                    <h5 class="font-bold text-xs text-slate-800 mb-1">Inklusif & Adaptif</h5>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                        Mengembangkan sistem pelayanan dan pemberdayaan mahasiswa yang inklusif, responsif, serta adaptif terhadap kebutuhan jaman.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB CONTENT 2: ADKESMA -->
-        <div id="contentAdkesma" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 hidden">
-            <!-- 1. AdkesNews -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">📢</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">AdkesNews</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Penyebaran informasi akademik & non-akademik mahasiswa yang dikemas interaktif secara visual via media sosial resmi BEM & Kemahasiswaan.
-                </p>
-            </div>
-
-            <!-- 2. #911Adkes -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🚨</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">#911Adkes</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Layanan respons cepat berbasis Line OA & WhatsApp sebagai garda terdepan penanganan aduan, pertanyaan, dan konsultasi mahasiswa.
-                </p>
-            </div>
-
-            <!-- 3. Kelas Advokasi -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🎓</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">Kelas Advokasi</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Forum pembekalan dan pemahaman sistem advokasi, alur birokrasi kampus, serta penguatan relasi advokasi berjenjang (Himpunan - Fakultas - U).
-                </p>
-            </div>
-
-            <!-- 4. Gelora Suara -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🎙️</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">Gelora Suara</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Program penjaringan aspirasi secara jemput bola melalui kunjungan langsung ke 7 fakultas di lingkungan UPN "Veteran" Jakarta.
-                </p>
-            </div>
-
-            <!-- 5. FORMASI -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🏛️</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">FORMASI (Forum & Aspirasi)</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Forum audiensi resmi yang mempertemukan perwakilan mahasiswa secara langsung dengan pimpinan jajaran Dekanat dan Rektorat.
-                </p>
-            </div>
-
-            <!-- 6. DEKAP -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition border-l-4 border-l-brand-700">
-                <div class="text-xl mb-2">💚</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">DEKAP</h4>
-                <span class="text-[9px] text-brand-700 font-bold block mb-1">Dengar, Empati, Kuatkan, dan Peduli</span>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Payung kesejahteraan mahasiswa yang berfokus pada pendampingan emosional, penguatan moral, serta kehadiran Adkesma di momen krusial.
-                </p>
-            </div>
-        </div>
-
-        <!-- TAB CONTENT 3: RISALUM -->
-        <div id="contentRisalum" class="grid md:grid-cols-2 gap-5 hidden">
-            <!-- 1. SeIRAMA -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">📈</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">SeIRAMA</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Seirama merupakan program kerja yang berfokus pada penyusunan kajian terkait kebijakan UKT dan kondisi sarana prasarana kampus berbasis data lapangan. Kajian dilakukan melalui survei, wawancara, dan analisis dokumen untuk mengidentifikasi permasalahan serta dampaknya bagi mahasiswa. Hasil kajian kemudian dirumuskan menjadi rekomendasi solutif sebagai bahan advokasi dan dialog dengan pihak kampus.
-                </p>
-            </div>
-
-            <!-- 2. Peta Isu -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🗺️</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">Peta Isu</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Peta Isu merupakan program kerja berupa pembuatan podcast yang membahas berbagai permasalahan akademik maupun isu terkait sarana dan prasarana di lingkungan kampus.
-                </p>
-            </div>
-        </div>
-
-        <!-- TAB CONTENT 4: SIMAWA -->
-        <div id="contentSimawa" class="grid md:grid-cols-2 gap-5 hidden">
-            <!-- 1. UKM EXPO -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🎪</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">UKM EXPO</h4>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Festival tahunan kolaboratif sebagai platform promosi & visualisasi karya seluruh UKM di UPNVJ untuk menyambut mahasiswa baru.
-                </p>
-            </div>
-
-            <!-- 2. RANGKUL -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xl mb-2">🤝</div>
-                <h4 class="font-bold text-slate-900 text-sm mb-1">RANGKUL</h4>
-                <span class="text-[9px] text-brand-700 font-bold block mb-1">Ruang Aspirasi & Ngobrol UKM Langsung</span>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    Wadah dialog strategis antara BEM dan pengurus UKM UPNVJ guna menjaring aspirasi serta mencari solusi nyata keberlanjutan prestasi.
-                </p>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-<!-- LOGIKA JAVASCRIPT SWITCH TAB PROKER -->
-<script>
-    function switchProkerTab(dept) {
-        // Ambil elemen konten
-        const visi = document.getElementById('contentVisi');
-        const adkesma = document.getElementById('contentAdkesma');
-        const risalum = document.getElementById('contentRisalum');
-        const simawa = document.getElementById('contentSimawa');
-
-        // Ambil elemen tombol
-        const btnVisi = document.getElementById('btnTabVisi');
-        const btnAdkesma = document.getElementById('btnTabAdkesma');
-        const btnRisalum = document.getElementById('btnTabRisalum');
-        const btnSimawa = document.getElementById('btnTabSimawa');
-
-        // Sembunyikan semua konten
-        [visi, adkesma, risalum, simawa].forEach(el => el.classList.add('hidden'));
-
-        // Reset styling semua tombol
-        const inactiveClass = "px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
-        const activeClass = "px-5 py-2.5 rounded-2xl text-xs font-bold transition shadow-sm bg-brand-700 text-white";
-
-        [btnVisi, btnAdkesma, btnRisalum, btnSimawa].forEach(btn => btn.className = inactiveClass);
-
-        // Tampilkan konten yang dipilih & aktifkan tombolnya
-        if (dept === 'visi') {
-            visi.classList.remove('hidden');
-            btnVisi.className = activeClass;
-        } else if (dept === 'adkesma') {
-            adkesma.classList.remove('hidden');
-            btnAdkesma.className = activeClass;
-        } else if (dept === 'risalum') {
-            risalum.classList.remove('hidden');
-            btnRisalum.className = activeClass;
-        } else if (dept === 'simawa') {
-            simawa.classList.remove('hidden');
-            btnSimawa.className = activeClass;
-        }
-    }
-</script>
-<!-- =================================================== -->
-<!-- SEKSYEN PANDUAN & FAQ (ACCORDION)                   -->
-<!-- =================================================== -->
-<section id="faq" class="py-16 bg-slate-50 border-t border-slate-200 scroll-mt-10">
-    <div class="max-w-4xl mx-auto px-4">
-        
-        <!-- JUDUL SEKSYEN -->
-        <div class="text-center mb-12">
-            <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
-                Pusat Informasi & FAQ
-            </span>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
-                Panduan Layanan Mahasiswa
-            </h2>
-            <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
-                Temukan jawaban cepat untuk kendala akademik, administrasi, hingga pengurusan berkas kampus.
-            </p>
-        </div>
-
-        <!-- DAFTAR FAQ (ACCORDION CARD) -->
-        <div class="space-y-4">
+    <!-- SECTION: VISI, MISI & PROGRAM KERJA BIDANG -->
+    <section id="proker" class="py-16 bg-slate-50 border-t border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4">
             
-            <!-- ITEM 1: KTM HILANG / RUSAK -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                <details class="group">
-                    <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                        <span>💳 Bagaimana alur pengurusan KTM yang hilang atau rusak?</span>
-                        <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                    </summary>
-                    <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
-                        <p>1. Buat **Surat Keterangan Kehilangan** dari Kepolisian terdekat (jika KTM hilang).</p>
-                        <p>2. Siapkan bukti KTM fisik yang rusak (jika kondisi KTM rusak).</p>
-                        <p>3. Ajukan permohonan penggantian melalui Bagian Kemahasiswaan Rektorat / Dekanat dengan membawa KTP dan Slip Pembayaran UKT terakhir.</p>
-                    </div>
-                </details>
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-block bg-brand-100 text-brand-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                    Arah Gerak & Inovasi Proker
+                </span>
+                <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Bidang Kemahasiswaan Gelora Juang
+                </h3>
+                <p class="text-slate-600 text-xs mt-2 leading-relaxed">
+                    Berfokus pada inovasi dan optimalisasi program kerja berbasis <strong>data dan fakta yang akurat</strong> demi menghasilkan dampak nyata bagi seluruh Keluarga Mahasiswa UPN "Veteran" Jakarta.
+                </p>
             </div>
 
-            <!-- ITEM 2: BANTUAN & PENYESUAIAN UKT -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                <details class="group">
-                    <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                        <span>💰 Mengalami kendala pembayaran atau mau banding UKT?</span>
-                        <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                    </summary>
-                    <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
-                        <p>Aduan penyesuaian UKT atau permohonan cicilan dibuka sesuai jadwal kalender akademik rektorat. Kamu bisa mengunggah berkas pendukung (Surat Kematian/PHK Orang Tua, Slip Gaji) saat pengisian formulir evaluasi UKT.</p>
-                    </div>
-                </details>
+            <!-- TAB BUTTONS -->
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <button id="btnTabVisi" onclick="switchProkerTab('visi')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition shadow-sm bg-brand-700 text-white">
+                    🎯 Visi & Misi
+                </button>
+                <button id="btnTabAdkesma" onclick="switchProkerTab('adkesma')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                    📢 Dept. Adkesma
+                </button>
+                <button id="btnTabRisalum" onclick="switchProkerTab('risalum')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                    📊 Dept. Risalum
+                </button>
+                <button id="btnTabSimawa" onclick="switchProkerTab('simawa')" class="px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                    🤝 Dept. Simawa
+                </button>
             </div>
 
-            <!-- ITEM 3: KENDALA AKADEMIK & LEADS -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                <details class="group">
-                    <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                        <span>💻 Kendala presensi/absen di LeADS atau error sistem kampus?</span>
-                        <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                    </summary>
-                    <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
-                        <p>Segera lakukan *screenshot* bukti error beserta jam kejadian. Laporkan kendala tersebut melalui hotline aduan website ini dengan memilih kategori **"Perkuliahan / Layanan Akademik"** agar dikawal oleh Advokasi BEM ke pihak UPT TIK.</p>
+            <!-- TAB CONTENT 1: VISI & MISI -->
+            <div id="contentVisi" class="space-y-6">
+                <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white p-6 md:p-8 rounded-3xl shadow-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-brand-200 block mb-1">Visi Utama</span>
+                        <h4 class="text-base md:text-lg font-bold leading-snug">
+                            "Mewujudkan BEM UPNVJ sebagai wadah Pergerakan dan Pengembangan Kompetensi mahasiswa yang berorientasi pada Sinergitas, Pemberdayaan, dan Pembangunan berlandaskan nilai Intelektual, Inovatif, dan Berintegritas demi kemanfaatan UPNVJ, Masyarakat, dan Indonesia."
+                        </h4>
                     </div>
-                </details>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-500 transition">
+                        <div class="w-8 h-8 bg-brand-100 text-brand-800 font-bold rounded-xl flex items-center justify-center text-xs mb-3">1</div>
+                        <h5 class="font-bold text-xs text-slate-800 mb-1">Advokasi & Kesejahteraan</h5>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Mengawal dan memperjuangkan kesejahteraan mahasiswa UPNVJ melalui penguatan fungsi advokasi akademik dan non-akademik.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-500 transition">
+                        <div class="w-8 h-8 bg-brand-100 text-brand-800 font-bold rounded-xl flex items-center justify-center text-xs mb-3">2</div>
+                        <h5 class="font-bold text-xs text-slate-800 mb-1">Sinergitas & Kolaborasi</h5>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Membangun sinergitas mahasiswa lintas fakultas dan ormawa guna menciptakan gerakan kemahasiswaan yang solid dan kolaboratif.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-brand-500 transition">
+                        <div class="w-8 h-8 bg-brand-100 text-brand-800 font-bold rounded-xl flex items-center justify-center text-xs mb-3">3</div>
+                        <h5 class="font-bold text-xs text-slate-800 mb-1">Inklusif & Adaptif</h5>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Mengembangkan sistem pelayanan dan pemberdayaan mahasiswa yang inklusif, responsif, serta adaptif terhadap kebutuhan jaman.
+                        </p>
+                    </div>
+                </div>
             </div>
 
-            <!-- ITEM 4: KERAHASIAAN ADUAN -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                <details class="group">
-                    <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                        <span>🔒 Apakah identitas pelapor aduan dijamin aman?</span>
-                        <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                    </summary>
-                    <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3">
-                        <p>Sangat aman! Kamu bisa memilih opsi **"Kirim Secara Anonim"** saat membuat laporan baru. Identitasmu tidak akan tercatat dan aduan tetap akan diproses dengan kerahasiaan penuh oleh Tim Adkesma.</p>
-                    </div>
-                </details>
+            <!-- TAB CONTENT 2: ADKESMA -->
+            <div id="contentAdkesma" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 hidden">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">📢</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">AdkesNews</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Penyebaran informasi akademik & non-akademik mahasiswa yang dikemas interaktif secara visual via media sosial resmi BEM & Kemahasiswaan.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🚨</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">#911Adkes</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Layanan respons cepat berbasis Line OA & WhatsApp sebagai garda terdepan penanganan aduan, pertanyaan, dan konsultasi mahasiswa.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🎓</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">Kelas Advokasi</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Forum pembekalan dan pemahaman sistem advokasi, alur birokrasi kampus, serta penguatan relasi advokasi berjenjang (Himpunan - Fakultas - U).
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🎙️</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">Gelora Suara</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Program penjaringan aspirasi secara jemput bola melalui kunjungan langsung ke 7 fakultas di lingkungan UPN "Veteran" Jakarta.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🏛️</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">FORMASI (Forum & Aspirasi)</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Forum audiensi resmi yang mempertemukan perwakilan mahasiswa secara langsung dengan pimpinan jajaran Dekanat dan Rektorat.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition border-l-4 border-l-brand-700">
+                    <div class="text-xl mb-2">💚</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">DEKAP</h4>
+                    <span class="text-[9px] text-brand-700 font-bold block mb-1">Dengar, Empati, Kuatkan, dan Peduli</span>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Payung kesejahteraan mahasiswa yang berfokus pada pendampingan emosional, penguatan moral, serta kehadiran Adkesma di momen krusial.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT 3: RISALUM -->
+            <div id="contentRisalum" class="grid md:grid-cols-2 gap-5 hidden">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">📈</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">SeIRAMA</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Seirama merupakan program kerja yang berfokus pada penyusunan kajian terkait kebijakan UKT dan kondisi sarana prasarana kampus berbasis data lapangan.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🗺️</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">Peta Isu</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Peta Isu merupakan program kerja berupa pembuatan podcast yang membahas berbagai permasalahan akademik maupun isu terkait sarana dan prasarana di lingkungan kampus.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT 4: SIMAWA -->
+            <div id="contentSimawa" class="grid md:grid-cols-2 gap-5 hidden">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🎪</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">UKM EXPO</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Festival tahunan kolaboratif sebagai platform promosi & visualisasi karya seluruh UKM di UPNVJ untuk menyambut mahasiswa baru.
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="text-xl mb-2">🤝</div>
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">RANGKUL</h4>
+                    <span class="text-[9px] text-brand-700 font-bold block mb-1">Ruang Aspirasi & Ngobrol UKM Langsung</span>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Wadah dialog strategis antara BEM dan pengurus UKM UPNVJ guna menjaring aspirasi serta mencari solusi nyata keberlanjutan prestasi.
+                    </p>
+                </div>
             </div>
 
         </div>
-    </div>
-</section>
-<!-- =================================================== -->
-<!-- SEKSYEN KANAL ADUAN & MEDIA SOSIAL RESMI           -->
-<!-- =================================================== -->
-<section id="hotline" class="py-16 bg-white border-t border-slate-200 scroll-mt-10">
-    <div class="max-w-4xl mx-auto px-4">
-        
-        <!-- JUDUL SEKSYEN -->
-        <div class="text-center mb-10">
-            <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
-                Kanal Komunikasi Terhubung
-            </span>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
-                Hubungi Kami di Media Sosial
-            </h2>
-            <p class="text-xs md:text-sm text-slate-500 max-w-md mx-auto">
-                Punya pertanyaan cepat atau butuh pengawalan darurat? Sapa dan terhubung langsung dengan tim Adkesma & Kemhas.
-            </p>
+    </section>
+
+    <!-- SEKSYEN PANDUAN & FAQ -->
+    <section id="faq" class="py-16 bg-slate-50 border-t border-slate-200 scroll-mt-10">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
+                    Pusat Informasi & FAQ
+                </span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
+                    Panduan Layanan Mahasiswa
+                </h2>
+                <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
+                    Temukan jawaban cepat untuk kendala akademik, administrasi, hingga pengurusan berkas kampus.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
+                            <span>💳 Bagaimana alur pengurusan KTM yang hilang atau rusak?</span>
+                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
+                        </summary>
+                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
+                            <p>1. Buat **Surat Keterangan Kehilangan** dari Kepolisian terdekat (jika KTM hilang).</p>
+                            <p>2. Siapkan bukti KTM fisik yang rusak (jika kondisi KTM rusak).</p>
+                            <p>3. Ajukan permohonan penggantian melalui Bagian Kemahasiswaan Rektorat / Dekanat dengan membawa KTP dan Slip Pembayaran UKT terakhir.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
+                            <span>💰 Mengalami kendala pembayaran atau mau banding UKT?</span>
+                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
+                        </summary>
+                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
+                            <p>Aduan penyesuaian UKT atau permohonan cicilan dibuka sesuai jadwal kalender akademik rektorat. Kamu bisa mengunggah berkas pendukung (Surat Kematian/PHK Orang Tua, Slip Gaji) saat pengisian formulir evaluasi UKT.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
+                            <span>💻 Kendala presensi/absen di LeADS atau error sistem kampus?</span>
+                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
+                        </summary>
+                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
+                            <p>Segera lakukan *screenshot* bukti error beserta jam kejadian. Laporkan kendala tersebut melalui hotline aduan website ini dengan memilih kategori **"Perkuliahan / Layanan Akademik"** agar dikawal oleh Advokasi BEM ke pihak UPT TIK.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
+                            <span>🔒 Apakah identitas pelapor aduan dijamin aman?</span>
+                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
+                        </summary>
+                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3">
+                            <p>Sangat aman! Kamu bisa memilih opsi **"Kirim Secara Anonim"** saat membuat laporan baru. Identitasmu tidak akan tercatat dan aduan tetap akan diproses dengan kerahasiaan penuh oleh Tim Adkesma.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <!-- GRID CARD KANAL SOSMED & HOTLINE -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
-            <!-- CARD 1: LINE #911Adkes -->
-            <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-5 hover:shadow-lg transition flex flex-col justify-between">
-                <div>
-                    <div class="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center font-bold mb-4 shadow-sm text-lg">
-                        💬
-                    </div>
-                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Hotline Darurat</span>
-                    <h3 class="text-base font-bold text-slate-900 mt-0.5">LINE #911Adkes</h3>
-                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                        Layanan tanggap darurat aduan akademik, finansial, dan kendala fasilitas kampus.
-                    </p>
-                </div>
-                <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" rel="noopener noreferrer" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition text-center shadow-sm flex items-center justify-center gap-2">
-                    <span>Add LINE #911Adkes</span> ↗
-                </a>
+    <!-- SEKSYEN KANAL ADUAN & MEDIA SOSIAL -->
+    <section id="hotline" class="py-16 bg-white border-t border-slate-200 scroll-mt-10">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
+                    Kanal Komunikasi Terhubung
+                </span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
+                    Hubungi Kami di Media Sosial
+                </h2>
+                <p class="text-xs md:text-sm text-slate-500 max-w-md mx-auto">
+                    Punya pertanyaan cepat atau butuh pengawalan darurat? Sapa dan terhubung langsung dengan tim Adkesma & Kemhas.
+                </p>
             </div>
 
-            <!-- CARD 2: INSTAGRAM BEM UPNVJ -->
-            <div class="bg-pink-50/60 border border-pink-200/80 rounded-2xl p-5 hover:shadow-lg transition flex flex-col justify-between">
-                <div>
-                    <div class="w-10 h-10 bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-xl flex items-center justify-center font-bold mb-4 shadow-sm text-lg">
-                        📸
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-5 hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center font-bold mb-4 shadow-sm text-lg">
+                            💬
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Hotline Darurat</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-0.5">LINE #911Adkes</h3>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Layanan tanggap darurat aduan akademik, finansial, dan kendala fasilitas kampus.
+                        </p>
                     </div>
-                    <span class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Instagram Resmi</span>
-                    <h3 class="text-base font-bold text-slate-900 mt-0.5">@bem_upnvj</h3>
-                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                        Informasi terpusat seputar isu kampus, kebijakan rektorat, dan kegiatan mahasiswa.
-                    </p>
+                    <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" rel="noopener noreferrer" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition text-center shadow-sm flex items-center justify-center gap-2">
+                        <span>Add LINE #911Adkes</span> ↗
+                    </a>
                 </div>
-                <a href="https://instagram.com/bem_upnvj" target="_blank" rel="noopener noreferrer" class="mt-5 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition text-center shadow-sm flex items-center justify-center gap-2">
-                    <span>Follow @bem_upnvj</span> ↗
-                </a>
-            </div>
 
-            <!-- CARD 3: INSTAGRAM KEMAHASISWAAN / ADKESMA -->
-            <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-5 hover:shadow-lg transition flex flex-col justify-between">
-                <div>
-                    <div class="w-10 h-10 bg-brand-700 text-white rounded-xl flex items-center justify-center font-bold mb-4 shadow-sm text-lg">
-                        🏛️
+                <div class="bg-pink-50/60 border border-pink-200/80 rounded-2xl p-5 hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-xl flex items-center justify-center font-bold mb-4 shadow-sm text-lg">
+                            📸
+                        </div>
+                        <span class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Instagram Resmi</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-0.5">@bem_upnvj</h3>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Informasi terpusat seputar isu kampus, kebijakan rektorat, dan kegiatan mahasiswa.
+                        </p>
                     </div>
-                    <span class="text-[10px] font-bold text-brand-700 uppercase tracking-wider">Instagram Bidang</span>
-                    <h3 class="text-base font-bold text-slate-900 mt-0.5">@kemahasiswaan_bemupnvj</h3>
-                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                        Konten infografis AdkesNews, panduan layanan, dan update berkala pengawalan isu.
-                    </p>
+                    <a href="https://instagram.com/bem_upnvj" target="_blank" rel="noopener noreferrer" class="mt-5 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition text-center shadow-sm flex items-center justify-center gap-2">
+                        <span>Follow @bem_upnvj</span> ↗
+                    </a>
                 </div>
-                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="mt-5 w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-2.5 rounded-xl transition text-center shadow-sm flex items-center justify-center gap-2">
-                    <span>Follow @kemahasiswaan_bemupnvj</span> ↗
-                </a>
-            </div>
 
+                <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-5 hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 bg-brand-700 text-white rounded-xl flex items-center justify-center font-bold mb-4 shadow-sm text-lg">
+                            🏛️
+                        </div>
+                        <span class="text-[10px] font-bold text-brand-700 uppercase tracking-wider">Instagram Bidang</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-0.5">@kemahasiswaan_bemupnvj</h3>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Konten infografis AdkesNews, panduan layanan, dan update berkala pengawalan isu.
+                        </p>
+                    </div>
+                    <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="mt-5 w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-2.5 rounded-xl transition text-center shadow-sm flex items-center justify-center gap-2">
+                        <span>Follow @kemahasiswaan_bemupnvj</span> ↗
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+
     <!-- FOOTER UTAMA -->
-<footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-        
-        <!-- KOLOM 1: INFO ORGANISASI -->
-        <div>
-            <div class="flex items-center gap-2 text-white font-bold text-sm mb-2">
-                <div class="w-7 h-7 bg-brand-500 text-slate-900 rounded-lg flex items-center justify-center font-extrabold text-xs">
-                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan" >
+    <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+                <div class="flex items-center gap-2 text-white font-bold text-sm mb-2">
+                    <div class="w-7 h-7 bg-brand-500 text-slate-900 rounded-lg flex items-center justify-center font-extrabold text-xs overflow-hidden">
+                        <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan">
+                    </div>
+                    Bidang Kemahasiswaan
                 </div>
-                Bidang Kemahasiswaan
+                <p class="text-slate-400 text-xs leading-relaxed">
+                    BEM UPN "Veteran" Jakarta<br>
+                    Gedung BEM UPNVJ, Kampus Pondok Labu, Jakarta Selatan.
+                </p>
             </div>
-            <p class="text-slate-400 text-xs leading-relaxed">
-                BEM UPN "Veteran" Jakarta<br>
-                Gedung BEM UPNVJ, Kampus Pondok Labu, Jakarta Selatan.
+
+            <div>
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Navigasi Cepat</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#profil" class="hover:text-emerald-400 transition">Profil Bidang Kemahasiswaan</a></li>
+                    <li><a href="#proker" class="hover:text-emerald-400 transition">Program Kerja Utama</a></li>
+                    <li><a href="#faq" class="hover:text-emerald-400 transition">Panduan & FAQ Mahasiswa</a></li>
+                    <li><a href="#hotline" class="hover:text-emerald-400 transition">Hotline & Aduan</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Kanal Resmi</h4>
+                <ul class="space-y-2 text-xs">
+                    <li>
+                        <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
+                            💬 LINE Official: <strong>#911Adkes</strong>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://instagram.com/bem_upnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
+                            📸 Instagram: <strong>@bem_upnvj</strong>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
+                            🏛️ Instagram Adkesma: <strong>@kemahasiswaan_bemupnvj</strong>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
+            © 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- MODAL SUKSES TIKET -->
+    <div id="successTicketModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border border-slate-100">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                🎉
+            </div>
+            
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Aduan Berhasil Terkirim!</h3>
+            <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                Simpan dan catat <strong>Kode Tiket</strong> di bawah ini untuk memantau progres penanganan aduanmu di menu Tracking.
             </p>
-        </div>
 
-        <!-- KOLOM 2: MENU CEPAT -->
-        <div>
-            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Navigasi Cepat</h4>
-            <ul class="space-y-2 text-xs">
-                <li><a href="#profil" class="hover:text-emerald-400 transition">Profil Bidang Kemahasiswaan</a></li>
-                <li><a href="#proker" class="hover:text-emerald-400 transition">Program Kerja Utama</a></li>
-                <li><a href="#faq" class="hover:text-emerald-400 transition">Panduan & FAQ Mahasiswa</a></li>
-                <li><a href="#hotline" class="hover:text-emerald-400 transition">Hotline & Aduan</a></li>
-            </ul>
-        </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 flex items-center justify-between">
+                <div class="text-left">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Kode Tiket Anda</span>
+                    <span id="displayTicketCode" class="text-lg font-extrabold text-brand-800 tracking-wider">ADK-XXXX-XXX</span>
+                </div>
+                <button onclick="copyTicketCode()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    📋 Salin Kode
+                </button>
+            </div>
 
-        <!-- KOLOM 3: MEDSOS & LINE -->
-        <div>
-            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Kanal Resmi</h4>
-            <ul class="space-y-2 text-xs">
-                <li>
-                    <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
-                        💬 LINE Official: <strong>#911Adkes</strong>
-                    </a>
-                </li>
-                <li>
-                    <a href="https://instagram.com/bem_upnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
-                        📸 Instagram: <strong>@bem_upnvj</strong>
-                    </a>
-                </li>
-                <li>
-                    <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
-                        🏛️ Instagram Adkesma: <strong>@kemahasiswaan_bemupnvj</strong>
-                    </a>
-                </li>
-            </ul>
+            <button onclick="closeSuccessModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+                Tutup & Selesai
+            </button>
         </div>
-
     </div>
 
-    <div class="max-w-6xl mx-auto px-4 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
-        © 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved.
-    </div>
-</footer>
-
-    <!-- Tab Switch Helper Function -->
+    <!-- HELPER SCRIPT UNTUK TAB FORM -->
     <script>
         function switchTab(tab) {
             const laporForm = document.getElementById('formAduanMain');
@@ -679,40 +628,42 @@
                 laporBtn.className = "pb-3 px-4 text-sm font-bold text-slate-400 hover:text-slate-600";
             }
         }
+
+        function switchProkerTab(dept) {
+            const visi = document.getElementById('contentVisi');
+            const adkesma = document.getElementById('contentAdkesma');
+            const risalum = document.getElementById('contentRisalum');
+            const simawa = document.getElementById('contentSimawa');
+
+            const btnVisi = document.getElementById('btnTabVisi');
+            const btnAdkesma = document.getElementById('btnTabAdkesma');
+            const btnRisalum = document.getElementById('btnTabRisalum');
+            const btnSimawa = document.getElementById('btnTabSimawa');
+
+            [visi, adkesma, risalum, simawa].forEach(el => el.classList.add('hidden'));
+
+            const inactiveClass = "px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+            const activeClass = "px-5 py-2.5 rounded-2xl text-xs font-bold transition shadow-sm bg-brand-700 text-white";
+
+            [btnVisi, btnAdkesma, btnRisalum, btnSimawa].forEach(btn => btn.className = inactiveClass);
+
+            if (dept === 'visi') {
+                visi.classList.remove('hidden');
+                btnVisi.className = activeClass;
+            } else if (dept === 'adkesma') {
+                adkesma.classList.remove('hidden');
+                btnAdkesma.className = activeClass;
+            } else if (dept === 'risalum') {
+                risalum.classList.remove('hidden');
+                btnRisalum.className = activeClass;
+            } else if (dept === 'simawa') {
+                simawa.classList.remove('hidden');
+                btnSimawa.className = activeClass;
+            }
+        }
     </script>
 
-    <!-- Panggil File JavaScript logika Supabase -->
+    <!-- 3. PANGGIL FILE APP.JS HANYA DI BAGIAN PALING BAWAH BODY -->
     <script src="app.js"></script>
-    <!-- =================================================== -->
-<!-- MODAL SUKSES TIKET (Muncul Setelah Kirim Aduan)    -->
-<!-- =================================================== -->
-<div id="successTicketModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border border-slate-100">
-        
-        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
-            🎉
-        </div>
-        
-        <h3 class="text-lg font-bold text-slate-900 mb-1">Aduan Berhasil Terkirim!</h3>
-        <p class="text-xs text-slate-500 mb-5 leading-relaxed">
-            Simpan dan catat <strong>Kode Tiket</strong> di bawah ini untuk memantau progres penanganan aduanmu di menu Tracking.
-        </p>
-
-        <!-- KOTAK KODE TIKET + TOMBOL COPY -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 flex items-center justify-between">
-            <div class="text-left">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Kode Tiket Anda</span>
-                <span id="displayTicketCode" class="text-lg font-extrabold text-brand-800 tracking-wider">ADK-XXXX-XXX</span>
-            </div>
-            <button onclick="copyTicketCode()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
-                📋 Salin Kode
-            </button>
-        </div>
-
-        <button onclick="closeSuccessModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
-            Tutup & Selesai
-        </button>
-    </div>
-</div>
 </body>
 </html>
