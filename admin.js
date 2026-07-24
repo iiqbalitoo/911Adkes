@@ -1,42 +1,35 @@
-// ===================================================
-// KONEKSI SUPABASE & KONFIGURASI ADMIN
-// ===================================================
+// ==========================================
+// CONFIGURASI SUPABASE & STATE
+// ==========================================
 const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-// ⚠️ PASTIKAN KODE DI BAWAH DISAMAKAN DENGAN ANON KEY ASLI LU DI APP.JS!
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'; // Sesuaikan dengan Anon Key Supabase kamu
 
-// 🔑 SETTING PIN ADMIN
-const ADMIN_PIN = "1977"; 
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const ADMIN_PIN = '123456'; 
+let selectedTicketId = null;
 
-let currentSelectedTicketId = null;
-
-// ==========================================
-// LOGIKA VERIFIKASI PIN
-// ==========================================
+// 1. VERIFIKASI PIN ADMIN
 function verifyPin(event) {
     event.preventDefault();
-    const inputPin = document.getElementById('adminPinInput').value.trim();
+    const inputPin = document.getElementById('adminPinInput').value;
     const errorMsg = document.getElementById('pinErrorMsg');
-    const modal = document.getElementById('pinModal');
+    const pinModal = document.getElementById('pinModal');
 
     if (inputPin === ADMIN_PIN) {
-        errorMsg.classList.add('hidden');
-        modal.classList.add('hidden'); // Sembunyikan modal proteksi PIN
-        loadTickets(); // Muat data tiket setelah PIN benar
+        pinModal.classList.add('hidden');
+        showToast('Berhasil masuk sebagai Admin!', 'success');
+        loadTickets();
     } else {
         errorMsg.classList.remove('hidden');
         document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminPinInput').focus();
     }
 }
 
-// ==========================================
-// 1. FETCH & DISPLAY DAFTAR TIKET
-// ==========================================
+// 2. LOAD DAFTAR TIKET (FILTER & SEARCH)
 async function loadTickets() {
     const tableBody = document.getElementById('ticketTableBody');
     const filterStatus = document.getElementById('filterStatus') ? document.getElementById('filterStatus').value : 'ALL';
+    const searchQuery = document.getElementById('searchAdminInput') ? document.getElementById('searchAdminInput').value.trim() : '';
 
     if (!tableBody) return;
 
@@ -52,12 +45,16 @@ async function loadTickets() {
             query = query.eq('status', filterStatus);
         }
 
+        if (searchQuery !== '') {
+            query = query.or(`ticket_code.ilike.%${searchQuery}%,title.ilike.%${searchQuery}%`);
+        }
+
         const { data: tickets, error } = await query;
 
         if (error) throw error;
 
         if (!tickets || tickets.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Belum ada aduan masuk.</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Data aduan tidak ditemukan.</td></tr>`;
             return;
         }
 
@@ -101,11 +98,9 @@ async function loadTickets() {
     }
 }
 
-// ==========================================
-// 2. BUKA MODAL DETAIL TIKET
-// ==========================================
+// 3. OPEN & CLOSE MODAL DETAIL TIKET
 async function openDetailModal(ticketId) {
-    currentSelectedTicketId = ticketId;
+    selectedTicketId = ticketId;
     const modal = document.getElementById('detailModal');
 
     try {
@@ -115,81 +110,109 @@ async function openDetailModal(ticketId) {
             .eq('id', ticketId)
             .single();
 
-        if (error || !ticket) throw new Error('Data tiket tidak ditemukan');
+        if (error) throw error;
 
         document.getElementById('modalTicketCode').innerText = ticket.ticket_code;
         document.getElementById('modalStatusBadge').innerText = ticket.status;
         document.getElementById('modalTitle').innerText = ticket.title;
         document.getElementById('modalCategory').innerText = `Kategori: ${ticket.category}`;
         document.getElementById('modalDescription').innerText = ticket.description;
-        document.getElementById('updateStatusSelect').value = ticket.status;
-        document.getElementById('updateNotesInput').value = '';
+
+        const badgeColor = {
+            'PENDING': 'bg-amber-100 text-amber-800',
+            'IN_REVIEW': 'bg-blue-100 text-blue-800',
+            'AUDIENSI': 'bg-purple-100 text-purple-800',
+            'RESOLVED': 'bg-emerald-100 text-emerald-800',
+            'REJECTED': 'bg-red-100 text-red-800'
+        }[ticket.status] || 'bg-slate-100 text-slate-800';
+
+        document.getElementById('modalStatusBadge').className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}`;
 
         const attachmentWrapper = document.getElementById('modalAttachmentWrapper');
+        const attachmentLink = document.getElementById('modalAttachmentLink');
+
         if (ticket.attachment_url) {
-            document.getElementById('modalAttachmentLink').href = ticket.attachment_url;
+            attachmentLink.href = ticket.attachment_url;
             attachmentWrapper.classList.remove('hidden');
         } else {
             attachmentWrapper.classList.add('hidden');
         }
 
+        document.getElementById('updateStatusSelect').value = ticket.status;
+        document.getElementById('updateNotesInput').value = ticket.admin_notes || '';
+
         modal.classList.remove('hidden');
 
     } catch (err) {
-        alert('Gagal membuka detail: ' + err.message);
+        showToast('Gagal memuat detail tiket: ' + err.message, 'error');
     }
 }
 
 function closeModal() {
     document.getElementById('detailModal').classList.add('hidden');
-    currentSelectedTicketId = null;
+    selectedTicketId = null;
 }
 
-// ==========================================
-// 3. HANDLE UPDATE STATUS & INSERT LOG
-// ==========================================
+// 4. HANDLE UPDATE STATUS & BALASAN
 async function handleUpdateStatus(event) {
     event.preventDefault();
 
-    if (!currentSelectedTicketId) return;
+    if (!selectedTicketId) return;
 
     const newStatus = document.getElementById('updateStatusSelect').value;
-    const notes = document.getElementById('updateNotesInput').value;
+    const newNotes = document.getElementById('updateNotesInput').value;
     const btnSave = document.getElementById('btnSaveUpdate');
 
-    btnSave.innerText = 'Menyimpan...';
     btnSave.disabled = true;
+    btnSave.innerText = 'Menyimpan...';
 
     try {
-        const { error: updateError } = await supabaseClient
+        const { error } = await supabaseClient
             .from('tickets')
-            .update({ status: newStatus })
-            .eq('id', currentSelectedTicketId);
+            .update({
+                status: newStatus,
+                admin_notes: newNotes,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', selectedTicketId);
 
-        if (updateError) throw updateError;
+        if (error) throw error;
 
-        const { error: logError } = await supabaseClient
-            .from('ticket_logs')
-            .insert([
-                {
-                    ticket_id: currentSelectedTicketId,
-                    status_to: newStatus,
-                    notes: notes,
-                    is_public: true
-                }
-            ]);
-
-        if (logError) throw logError;
-
-        showToast('Status aduan berhasil diperbarui!', 'success');
+        showToast('Status tiket berhasil diperbarui!', 'success');
         closeModal();
         loadTickets();
 
     } catch (err) {
-        console.error('Error updating status:', err);
-        alert('❌ Gagal memperbarui status: ' + err.message);
+        showToast('Gagal memperbarui status: ' + err.message, 'error');
     } finally {
-        btnSave.innerText = 'Simpan Perubahan';
         btnSave.disabled = false;
+        btnSave.innerText = 'Simpan Perubahan';
     }
+}
+
+// 5. TOAST NOTIFICATION HELPER
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
+        type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
+    }`;
+
+    toast.innerHTML = `
+        <span>${type === 'success' ? '✅' : '❌'}</span>
+        <span>${message}</span>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+    }, 10);
+
+    setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
 }
