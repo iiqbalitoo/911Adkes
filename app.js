@@ -8,49 +8,40 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 // ==========================================
 // LOGIKA 1: KIRIM ADUAN BARU (SUBMIT TICKET)
 // ==========================================
-async function submitLaporan(event) {
-    event.preventDefault();
-
-    const category = document.getElementById('formCategory').value;
-    const title = document.getElementById('formTitle').value;
-    const description = document.getElementById('formDescription').value;
-    const isAnonymous = document.getElementById('formIsAnonymous').checked;
-    const fileInput = document.getElementById('formAttachment');
+async function submitLaporan(e) {
+    e.preventDefault();
 
     const btnSubmit = document.getElementById('btnSubmitLaporan');
-    btnSubmit.innerText = 'Mengirim...';
+    const fullName = document.getElementById('formName').value.trim();
+    const nim = document.getElementById('formNIM').value.trim() || 'Belum Ada';
+    const faculty = document.getElementById('formFaculty').value;
+    const studyProgram = document.getElementById('formStudyProgram').value.trim();
+    const category = document.getElementById('formCategory').value;
+    const title = document.getElementById('formTitle').value.trim();
+    const description = document.getElementById('formDescription').value.trim();
+    const fileInput = document.getElementById('formAttachment');
+
+    btnSubmit.innerText = 'Mengirim Laporan...';
     btnSubmit.disabled = true;
 
     try {
         let attachmentUrl = null;
 
-        // Upload lampiran jika ada (Lengkap dengan Validasi Poin 5)
+        // Validasi & Upload file jika ada
         if (fileInput && fileInput.files.length > 0) {
             const file = fileInput.files[0];
             const maxMB = 5;
-            const maxSize = maxMB * 1024 * 1024; // 5 MB dalam bytes
-            const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
-
-            // 1. Validasi Ukuran File
-            if (file.size > maxSize) {
-                showToast(`Ukuran file terlalu besar! Maksimal ${maxMB} MB.`, 'error');
+            if (file.size > maxMB * 1024 * 1024) {
+                showToast(`Ukuran file maksimal ${maxMB} MB!`, 'error');
                 btnSubmit.innerText = 'Kirim Laporan';
                 btnSubmit.disabled = false;
-                return; // Batalkan proses kirim
-            }
-
-            // 2. Validasi Format File
-            if (!allowedTypes.includes(file.type)) {
-                showToast('Format file tidak didukung! Gunakan Gambar (JPG/PNG) atau PDF.', 'error');
-                btnSubmit.innerText = 'Kirim Laporan';
-                btnSubmit.disabled = false;
-                return; // Batalkan proses kirim
+                return;
             }
 
             const fileExt = file.name.split('.').pop();
             const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-            const { data: uploadData, error: uploadError } = await supabaseClient.storage
+            const { error: uploadError } = await supabaseClient.storage
                 .from('ticket-attachments')
                 .upload(fileName, file);
 
@@ -62,6 +53,43 @@ async function submitLaporan(event) {
 
             attachmentUrl = urlData.publicUrl;
         }
+
+        // Generate Kode Tiket Unik (Format: ADK-2026-XXX)
+        const ticketCode = `ADK-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+
+        // Insert ke Database Supabase
+        const { error: insertError } = await supabaseClient
+            .from('tickets')
+            .insert([{
+                ticket_code: ticketCode,
+                full_name: fullName,
+                nim: nim,
+                faculty: faculty,
+                study_program: studyProgram,
+                category: category,
+                title: title,
+                description: description,
+                attachment_url: attachmentUrl,
+                status: 'PENDING'
+            }]);
+
+        if (insertError) throw insertError;
+
+        // Reset Form
+        document.getElementById('formAduanMain').reset();
+
+        // Tampilkan Modal Sukses
+        document.getElementById('displayTicketCode').innerText = ticketCode;
+        document.getElementById('successTicketModal').classList.remove('hidden');
+
+    } catch (err) {
+        console.error('Error submitting ticket:', err);
+        showToast('Gagal mengirim laporan: ' + err.message, 'error');
+    } finally {
+        btnSubmit.innerText = 'Kirim Laporan';
+        btnSubmit.disabled = false;
+    }
+}
 
         // Insert ke tabel tickets
         const { data, error } = await supabaseClient
