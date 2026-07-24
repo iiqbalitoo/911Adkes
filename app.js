@@ -7,7 +7,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ==========================================
-// 1. SUBMIT LAPORAN ADUAN BARU (FIX KODE TIKET PREISI)
+// 1. SUBMIT LAPORAN ADUAN BARU (KODE BERURUTAN AUTO-INCREMENT)
 // ==========================================
 async function submitLaporan(e) {
     e.preventDefault();
@@ -70,10 +70,19 @@ async function submitLaporan(e) {
             attachmentUrl = urlData.publicUrl;
         }
 
-        // Generate Kode Tiket Sementara (Format: ADK-2026-XXX)
-        const generatedTicketCode = `ADK-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+        // 🎯 1. HITUNG JUMLAH TIKET YANG SUDAH ADA DI DATABASE
+        const { count, error: countError } = await supabaseClient
+            .from('tickets')
+            .select('*', { count: 'exact', head: true });
 
-        // 🎯 SIMPAN & MINTA BALIKAN DATA TERSIMPAN DARI SUPABASE (.select().single())
+        if (countError) console.warn('Gagal menghitung jumlah tiket:', countError);
+
+        // 🎯 2. BUAT NOMOR URUT BERIKUTNYA (misal: 12 + 1 = 13 -> "013")
+        const nextNumber = (count || 0) + 1;
+        const padNumber = String(nextNumber).padStart(3, '0');
+        const generatedTicketCode = `ADK-${new Date().getFullYear()}-${padNumber}`;
+
+        // 🎯 3. SIMPAN DAN DAPATKAN KEMBALIAN DATA TERSIMPAN
         const { data: savedTicket, error: insertError } = await supabaseClient
             .from('tickets')
             .insert([{
@@ -96,7 +105,7 @@ async function submitLaporan(e) {
         // Reset Form
         document.getElementById('formAduanMain')?.reset();
 
-        // 🎯 GUNAKAN KODE TIKET YANG BENAR-BENAR TERAKUOSISI DI SUPABASE
+        // 🎯 4. AMBIL KODE TIKET RESMI DARI HASIL DATABASE
         const finalCode = savedTicket ? savedTicket.ticket_code : generatedTicketCode;
         const codeDisplay = document.getElementById('displayTicketCode');
         const successModal = document.getElementById('successTicketModal');
