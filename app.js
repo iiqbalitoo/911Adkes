@@ -7,7 +7,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ==========================================
-// 1. SUBMIT LAPORAN ADUAN BARU
+// 1. SUBMIT LAPORAN ADUAN BARU (FIX KODE TIKET PREISI)
 // ==========================================
 async function submitLaporan(e) {
     e.preventDefault();
@@ -70,14 +70,14 @@ async function submitLaporan(e) {
             attachmentUrl = urlData.publicUrl;
         }
 
-        // Generate Kode Tiket (Format: ADK-2026-XXX)
-        const ticketCode = `ADK-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+        // Generate Kode Tiket Sementara (Format: ADK-2026-XXX)
+        const generatedTicketCode = `ADK-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 
-        // Simpan ke Supabase
-        const { error: insertError } = await supabaseClient
+        // 🎯 SIMPAN & MINTA BALIKAN DATA TERSIMPAN DARI SUPABASE (.select().single())
+        const { data: savedTicket, error: insertError } = await supabaseClient
             .from('tickets')
             .insert([{
-                ticket_code: ticketCode,
+                ticket_code: generatedTicketCode,
                 full_name: fullName,
                 nim: nim,
                 faculty: faculty,
@@ -87,18 +87,21 @@ async function submitLaporan(e) {
                 description: description,
                 attachment_url: attachmentUrl,
                 status: 'PENDING'
-            }]);
+            }])
+            .select()
+            .single();
 
         if (insertError) throw insertError;
 
         // Reset Form
         document.getElementById('formAduanMain')?.reset();
 
-        // Tampilkan Modal Sukses
+        // 🎯 GUNAKAN KODE TIKET YANG BENAR-BENAR TERAKUOSISI DI SUPABASE
+        const finalCode = savedTicket ? savedTicket.ticket_code : generatedTicketCode;
         const codeDisplay = document.getElementById('displayTicketCode');
         const successModal = document.getElementById('successTicketModal');
 
-        if (codeDisplay) codeDisplay.innerText = ticketCode;
+        if (codeDisplay) codeDisplay.innerText = finalCode;
         if (successModal) successModal.classList.remove('hidden');
 
         showToast('Aduan berhasil dikirim!', 'success');
