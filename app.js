@@ -1,40 +1,56 @@
-// ===================================================
-// KONEKSI KE SUPABASE
-// ===================================================
-const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M';        
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ==========================================
+// CONFIGURASI SUPABASE
+// ==========================================
+const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M';
+
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ==========================================
-// LOGIKA 1: KIRIM ADUAN BARU (SUBMIT TICKET)
+// 1. SUBMIT LAPORAN ADUAN BARU
 // ==========================================
 async function submitLaporan(e) {
     e.preventDefault();
 
     const btnSubmit = document.getElementById('btnSubmitLaporan');
-    const fullName = document.getElementById('formName').value.trim();
-    const nim = document.getElementById('formNIM').value.trim() || 'Belum Ada';
-    const faculty = document.getElementById('formFaculty').value;
-    const studyProgram = document.getElementById('formStudyProgram').value.trim();
-    const category = document.getElementById('formCategory').value;
-    const title = document.getElementById('formTitle').value.trim();
-    const description = document.getElementById('formDescription').value.trim();
+    
+    // Ambil Elemen Form
+    const nameEl = document.getElementById('formName');
+    const nimEl = document.getElementById('formNIM');
+    const facultyEl = document.getElementById('formFaculty');
+    const prodiEl = document.getElementById('formStudyProgram');
+    const categoryEl = document.getElementById('formCategory');
+    const titleEl = document.getElementById('formTitle');
+    const descEl = document.getElementById('formDescription');
     const fileInput = document.getElementById('formAttachment');
 
-    btnSubmit.innerText = 'Mengirim Laporan...';
-    btnSubmit.disabled = true;
+    // Pembacaan Nilai Input
+    const fullName = nameEl ? nameEl.value.trim() : 'Mahasiswa UPNVJ';
+    const nim = nimEl ? (nimEl.value.trim() || 'Belum Ada') : 'Belum Ada';
+    const faculty = facultyEl ? facultyEl.value : '-';
+    const studyProgram = prodiEl ? prodiEl.value.trim() : '-';
+    const category = categoryEl ? categoryEl.value : 'GENERAL';
+    const title = titleEl ? titleEl.value.trim() : '';
+    const description = descEl ? descEl.value.trim() : '';
+
+    if (btnSubmit) {
+        btnSubmit.innerText = 'Mengirim Laporan...';
+        btnSubmit.disabled = true;
+    }
 
     try {
         let attachmentUrl = null;
 
-        // Validasi & Upload file jika ada
+        // Validasi & Upload File jika ada
         if (fileInput && fileInput.files.length > 0) {
             const file = fileInput.files[0];
             const maxMB = 5;
             if (file.size > maxMB * 1024 * 1024) {
                 showToast(`Ukuran file maksimal ${maxMB} MB!`, 'error');
-                btnSubmit.innerText = 'Kirim Laporan';
-                btnSubmit.disabled = false;
+                if (btnSubmit) {
+                    btnSubmit.innerText = 'Kirim Laporan';
+                    btnSubmit.disabled = false;
+                }
                 return;
             }
 
@@ -54,10 +70,10 @@ async function submitLaporan(e) {
             attachmentUrl = urlData.publicUrl;
         }
 
-        // Generate Kode Tiket Unik (Format: ADK-2026-XXX)
+        // Generate Kode Tiket (Format: ADK-2026-XXX)
         const ticketCode = `ADK-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 
-        // Insert ke Database Supabase
+        // Simpan ke Supabase
         const { error: insertError } = await supabaseClient
             .from('tickets')
             .insert([{
@@ -76,216 +92,154 @@ async function submitLaporan(e) {
         if (insertError) throw insertError;
 
         // Reset Form
-        document.getElementById('formAduanMain').reset();
+        document.getElementById('formAduanMain')?.reset();
 
         // Tampilkan Modal Sukses
-        document.getElementById('displayTicketCode').innerText = ticketCode;
-        document.getElementById('successTicketModal').classList.remove('hidden');
+        const codeDisplay = document.getElementById('displayTicketCode');
+        const successModal = document.getElementById('successTicketModal');
+
+        if (codeDisplay) codeDisplay.innerText = ticketCode;
+        if (successModal) successModal.classList.remove('hidden');
+
+        showToast('Aduan berhasil dikirim!', 'success');
 
     } catch (err) {
         console.error('Error submitting ticket:', err);
         showToast('Gagal mengirim laporan: ' + err.message, 'error');
     } finally {
-        btnSubmit.innerText = 'Kirim Laporan';
-        btnSubmit.disabled = false;
-    }
-}
-
-        // Insert ke tabel tickets
-        const { data, error } = await supabaseClient
-            .from('tickets')
-            .insert([
-                {
-                    category: category,
-                    title: title,
-                    description: description,
-                    attachment_url: attachmentUrl,
-                    is_anonymous: isAnonymous,
-                    status: 'PENDING'
-                }
-            ])
-            .select();
-
-        if (error) throw error;
-
-        const newTicketCode = data[0].ticket_code;
-        
-        // ✅ DIBERSIHKAN: Panggil Modal Sukses berisikan Kode Tiket!
-        showSuccessTicketModal(newTicketCode);
-        
-        document.getElementById('formAduanMain').reset();
-
-    } catch (err) {
-        console.error('Error submitting ticket:', err);
-        showToast('❌ Gagal mengirim laporan: ' + err.message, 'error');
-    } finally {
-        btnSubmit.innerText = 'Kirim Laporan';
-        btnSubmit.disabled = false;
+        if (btnSubmit) {
+            btnSubmit.innerText = 'Kirim Laporan';
+            btnSubmit.disabled = false;
+        }
     }
 }
 
 // ==========================================
-// LOGIKA 2: CEK STATUS TIKET (TRACKING)
+// 2. TRACKING STATUS ADUAN
 // ==========================================
-async function trackLaporan(event) {
-    event.preventDefault();
-
-    // Hapus tanda # secara otomatis jika diketik oleh mahasiswa
-    const ticketCodeInput = document.getElementById('inputTicketCode').value.trim().toUpperCase().replace('#', '');
+async function trackLaporan(e) {
+    e.preventDefault();
+    const codeInput = document.getElementById('inputTicketCode')?.value.trim().toUpperCase();
     const resultContainer = document.getElementById('trackingResultContainer');
     const btnTrack = document.getElementById('btnTrackCode');
 
-    if (!ticketCodeInput) {
-        showToast('Harap masukkan Kode Tiket!', 'error');
-        return;
-    }
+    if (!codeInput || !resultContainer) return;
 
-    btnTrack.innerText = 'Mencari...';
-    btnTrack.disabled = true;
+    if (btnTrack) {
+        btnTrack.disabled = true;
+        btnTrack.innerText = 'Mencari...';
+    }
 
     try {
-        const { data: ticket, error: ticketError } = await supabaseClient
+        const { data: ticket, error } = await supabaseClient
             .from('tickets')
             .select('*')
-            .eq('ticket_code', ticketCodeInput)
+            .eq('ticket_code', codeInput)
             .single();
 
-        if (ticketError || !ticket) {
-            throw new Error('Kode Tiket tidak ditemukan. Pastikan formatnya benar (misal: ADK-2026-001).');
+        if (error || !ticket) {
+            resultContainer.innerHTML = `
+                <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 text-center font-semibold">
+                    ❌ Kode Tiket <strong>${codeInput}</strong> tidak ditemukan. Pastikan kodenya benar!
+                </div>
+            `;
+            resultContainer.classList.remove('hidden');
+            return;
         }
 
-        const { data: logs, error: logsError } = await supabaseClient
-            .from('ticket_logs')
-            .select('*')
-            .eq('ticket_id', ticket.id)
-            .eq('is_public', true)
-            .order('created_at', { ascending: true });
+        const badgeColor = {
+            'PENDING': 'bg-amber-100 text-amber-800',
+            'IN_REVIEW': 'bg-blue-100 text-blue-800',
+            'AUDIENSI': 'bg-purple-100 text-purple-800',
+            'RESOLVED': 'bg-emerald-100 text-emerald-800',
+            'REJECTED': 'bg-red-100 text-red-800'
+        }[ticket.status] || 'bg-slate-100 text-slate-800';
 
-        renderTrackingStatus(ticket, logs || []);
+        const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+
+        resultContainer.innerHTML = `
+            <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 text-xs text-left">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <span class="font-bold text-slate-800">Tiket #${ticket.ticket_code}</span>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
+                </div>
+                <div>
+                    <strong class="text-slate-700 block">Judul Aduan:</strong>
+                    <p class="text-slate-900 font-semibold">${ticket.title}</p>
+                </div>
+                <div>
+                    <strong class="text-slate-700 block">Tanggal Dilaporkan:</strong>
+                    <p class="text-slate-600">${createdDate}</p>
+                </div>
+                <div class="pt-2 border-t border-slate-200">
+                    <strong class="text-brand-800 block mb-1">💬 Catatan & Tindak Lanjut Admin:</strong>
+                    <div class="p-3 bg-white rounded-xl border border-slate-200 text-slate-700 whitespace-pre-line italic">
+                        ${ticket.admin_notes || 'Aduan kamu sedang menunggu antrean peninjauan oleh tim Adkesma.'}
+                    </div>
+                </div>
+            </div>
+        `;
+        resultContainer.classList.remove('hidden');
 
     } catch (err) {
-        console.error('Error tracking ticket:', err);
-        resultContainer.innerHTML = `<div class="p-4 bg-red-50 text-red-700 rounded-xl text-xs font-medium">${err.message}</div>`;
-        resultContainer.classList.remove('hidden');
+        showToast('Gagal melacak tiket: ' + err.message, 'error');
     } finally {
-        btnTrack.innerText = 'Cek Progres Laporan';
-        btnTrack.disabled = false;
+        if (btnTrack) {
+            btnTrack.disabled = false;
+            btnTrack.innerText = 'Cek Progres Laporan';
+        }
     }
 }
 
-// Visualisasi Timeline Tracking Status
-function renderTrackingStatus(ticket, logs) {
-    const resultContainer = document.getElementById('trackingResultContainer');
-
-    const badgeColor = {
-        'PENDING': 'bg-amber-100 text-amber-800',
-        'IN REVIEW': 'bg-blue-100 text-blue-800',
-        'AUDIENSI': 'bg-purple-100 text-purple-800',
-        'RESOLVED': 'bg-emerald-100 text-emerald-800',
-        'REJECTED': 'bg-red-100 text-red-800'
-    }[ticket.status] || 'bg-slate-100 text-slate-800';
-
-    let logsHtml = '';
-    if (logs.length === 0) {
-        logsHtml = `<p class="text-[11px] text-slate-400 italic">Laporan telah masuk dan menunggu peninjauan tim Adkesma.</p>`;
-    } else {
-        logsHtml = logs.map(log => `
-            <div class="border-l-2 border-brand-500 pl-3 py-1 my-2">
-                <span class="text-[10px] text-slate-400 block">${new Date(log.created_at).toLocaleString('id-ID')}</span>
-                <p class="text-xs font-bold text-slate-800">Status: ${log.status_to}</p>
-                <p class="text-xs text-slate-600 mt-0.5">${log.notes}</p>
-            </div>
-        `).join('');
+// ==========================================
+// 3. HELPER FUNCTIONS (MODAL, COPY, TOAST)
+// ==========================================
+function copyTicketCode() {
+    const codeText = document.getElementById('displayTicketCode')?.innerText;
+    if (codeText) {
+        navigator.clipboard.writeText(codeText);
+        showToast('Kode Tiket berhasil disalin!', 'success');
     }
-
-    resultContainer.innerHTML = `
-        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-left">
-            <div class="flex justify-between items-center mb-2">
-                <span class="font-bold text-brand-800 text-xs">${ticket.ticket_code}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${badgeColor}">${ticket.status}</span>
-            </div>
-            <h4 class="font-bold text-slate-800 text-xs mb-1">${ticket.title}</h4>
-            <p class="text-[10px] text-slate-500 mb-3">Kategori: <strong class="uppercase">${ticket.category}</strong></p>
-            
-            <div class="border-t border-slate-200 pt-2">
-                <h5 class="text-[11px] font-bold text-slate-700 mb-1">Tindak Lanjut:</h5>
-                ${logsHtml}
-            </div>
-        </div>
-    `;
-
-    resultContainer.classList.remove('hidden');
 }
 
-// ==========================================
-// TOGGLE MENU MOBILE (HAMBURGER)
-// ==========================================
+function closeSuccessModal() {
+    document.getElementById('successTicketModal')?.classList.add('hidden');
+}
+
 function toggleMobileMenu() {
-    const mobileMenu = document.getElementById('mobileMenu');
+    const menu = document.getElementById('mobileMenu');
     const iconHamburger = document.getElementById('iconHamburger');
     const iconClose = document.getElementById('iconClose');
 
-    if (mobileMenu && iconHamburger && iconClose) {
-        mobileMenu.classList.toggle('hidden');
-        iconHamburger.classList.toggle('hidden');
-        iconClose.classList.toggle('hidden');
-    }
+    if (menu) menu.classList.toggle('hidden');
+    if (iconHamburger) iconHamburger.classList.toggle('hidden');
+    if (iconClose) iconClose.classList.toggle('hidden');
 }
 
-// ==========================================
-// FUNGSI CUSTOM TOAST NOTIFICATION
-// ==========================================
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     if (!container) return;
 
     const toast = document.createElement('div');
-    const isSuccess = type === 'success';
-
-    toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold text-white transition-all duration-300 transform translate-y-5 opacity-0 ${
-        isSuccess ? 'bg-emerald-600' : 'bg-red-600'
+    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
+        type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
     }`;
 
     toast.innerHTML = `
-        <span class="text-base">${isSuccess ? '✅' : '❌'}</span>
+        <span>${type === 'success' ? '✅' : '❌'}</span>
         <span>${message}</span>
     `;
 
     container.appendChild(toast);
 
     setTimeout(() => {
-        toast.classList.remove('translate-y-5', 'opacity-0');
+        toast.classList.remove('translate-y-2', 'opacity-0');
     }, 10);
 
     setTimeout(() => {
-        toast.classList.add('translate-y-5', 'opacity-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
-    }, 3500);
-}
-
-// ==========================================
-// FUNGSI MODAL SUKSES TIKET & COPY TO CLIPBOARD
-// ==========================================
-function showSuccessTicketModal(ticketCode) {
-    const modal = document.getElementById('successTicketModal');
-    const displayCode = document.getElementById('displayTicketCode');
-    
-    if (modal && displayCode) {
-        displayCode.innerText = ticketCode;
-        modal.classList.remove('hidden');
-    }
-}
-
-function closeSuccessModal() {
-    const modal = document.getElementById('successTicketModal');
-    if (modal) modal.classList.add('hidden');
-}
-
-function copyTicketCode() {
-    const codeText = document.getElementById('displayTicketCode').innerText;
-    navigator.clipboard.writeText(codeText).then(() => {
-        showToast('Kode tiket berhasil disalin!', 'success');
-    }).catch(() => {
-        showToast('Gagal menyalin kode', 'error');
-    });
+    }, 3000);
 }
