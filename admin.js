@@ -8,7 +8,9 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_PIN = '123456'; 
 let selectedTicketId = null;
 
+// ==========================================
 // 1. VERIFIKASI PIN ADMIN
+// ==========================================
 function verifyPin(event) {
     event.preventDefault();
     const inputPin = document.getElementById('adminPinInput').value;
@@ -25,7 +27,9 @@ function verifyPin(event) {
     }
 }
 
+// ==========================================
 // 2. LOAD DAFTAR TIKET (FILTER & SEARCH)
+// ==========================================
 async function loadTickets() {
     const tableBody = document.getElementById('ticketTableBody');
     const filterStatus = document.getElementById('filterStatus') ? document.getElementById('filterStatus').value : 'ALL';
@@ -71,27 +75,26 @@ async function loadTickets() {
                 day: 'numeric', month: 'short', year: 'numeric'
             });
 
-            // Di dalam function loadTickets() bagian tickets.map:
-return `
-    <tr class="hover:bg-slate-50/80 transition">
-        <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
-        <td class="p-4 text-slate-500">${createdDate}</td>
-        <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
-        <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
-        <td class="p-4 font-semibold text-slate-700">
-            ${ticket.full_name || 'Tanpa Nama'} 
-            <span class="block text-[10px] text-slate-400 font-normal">${ticket.faculty || '-'} / ${ticket.nim || '-'}</span>
-        </td>
-        <td class="p-4">
-            <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
-        </td>
-        <td class="p-4 text-right">
-            <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
-                Kelola
-            </button>
-        </td>
-    </tr>
-`;
+            return `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
+                    <td class="p-4 text-slate-500">${createdDate}</td>
+                    <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
+                    <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
+                    <td class="p-4 font-semibold text-slate-700">
+                        ${ticket.full_name || 'Tanpa Nama'} 
+                        <span class="block text-[10px] text-slate-400 font-normal">${ticket.faculty || '-'} / ${ticket.nim || '-'}</span>
+                    </td>
+                    <td class="p-4">
+                        <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
+                            Kelola
+                        </button>
+                    </td>
+                </tr>
+            `;
         }).join('');
 
     } catch (err) {
@@ -100,7 +103,9 @@ return `
     }
 }
 
+// ==========================================
 // 3. OPEN & CLOSE MODAL DETAIL TIKET
+// ==========================================
 async function openDetailModal(ticketId) {
     selectedTicketId = ticketId;
     const modal = document.getElementById('detailModal');
@@ -117,7 +122,16 @@ async function openDetailModal(ticketId) {
         document.getElementById('modalTicketCode').innerText = ticket.ticket_code;
         document.getElementById('modalStatusBadge').innerText = ticket.status;
         document.getElementById('modalTitle').innerText = ticket.title;
-        document.getElementById('modalCategory').innerText = `Kategori: ${ticket.category}`;
+        
+        // Rincian Identitas Pelapor di Modal
+        document.getElementById('modalCategory').innerHTML = `
+            <div class="mt-2 p-3 bg-brand-50 border border-brand-100 rounded-xl space-y-1 text-slate-700 text-xs">
+                <div><strong>Pelapor:</strong> ${ticket.full_name || '-'} (${ticket.nim || 'NIM Belum Ada'})</div>
+                <div><strong>Fakultas / Prodi:</strong> ${ticket.faculty || '-'} - ${ticket.study_program || '-'}</div>
+                <div><strong>Kategori:</strong> ${ticket.category}</div>
+            </div>
+        `;
+
         document.getElementById('modalDescription').innerText = ticket.description;
 
         const badgeColor = {
@@ -155,7 +169,9 @@ function closeModal() {
     selectedTicketId = null;
 }
 
+// ==========================================
 // 4. HANDLE UPDATE STATUS & BALASAN
+// ==========================================
 async function handleUpdateStatus(event) {
     event.preventDefault();
 
@@ -192,7 +208,9 @@ async function handleUpdateStatus(event) {
     }
 }
 
+// ==========================================
 // 5. TOAST NOTIFICATION HELPER
+// ==========================================
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     if (!container) return;
