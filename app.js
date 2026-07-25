@@ -94,7 +94,7 @@ async function submitLaporan(event) {
 }
 
 // ==========================================
-// 2. TRACKING STATUS TIKET (DIPERBAIKI)
+// 2. TRACKING STATUS TIKET (DIOPTIMALKAN)
 // ==========================================
 async function trackLaporan(event) {
     event.preventDefault();
@@ -110,22 +110,23 @@ async function trackLaporan(event) {
     resultContainer.classList.add('hidden');
 
     try {
-        // Menggunakan ilike agar pencarian lebih fleksibel dan toleran terhadap variasi ketikan
+        // Cari tiket secara fleksibel berdasarkan kemiripan teks di database
         const { data: tickets, error } = await supabaseClient
             .from('tickets')
             .select('*')
-            .ilike('ticket_code', `%${ticketCodeInput.replace(/-/g, '%')}%`);
+            .ilike('ticket_code', `%${ticketCodeInput}%`);
 
         if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
                 <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
-                    ❌ Kode Tiket tidak ditemukan. Periksa kembali kode Anda.
+                    ❌ Kode Tiket <strong>"${ticketCodeInput}"</strong> tidak ditemukan. Pastikan kode yang dimasukkan sudah benar.
                 </div>
             `;
             resultContainer.classList.remove('hidden');
             return;
         }
 
+        // Ambil hasil pencocokan yang paling akurat
         const ticket = tickets[0];
 
         const badgeColor = {
@@ -141,11 +142,11 @@ async function trackLaporan(event) {
         });
 
         resultContainer.innerHTML = `
-            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-3 text-left">
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-3 text-left shadow-sm">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                     <div>
-                        <span class="text-[10px] text-slate-400 uppercase font-bold block">Kode Tiket</span>
-                        <span class="font-extrabold text-brand-800">${ticket.ticket_code}</span>
+                        <span class="text-[10px] text-slate-400 uppercase font-bold block">Kode Tiket Ditemukan</span>
+                        <span class="font-extrabold text-brand-800 text-sm">${ticket.ticket_code}</span>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}">${ticket.status}</span>
                 </div>
@@ -174,7 +175,6 @@ async function trackLaporan(event) {
         btnTrack.innerHTML = `<span>Cek Progres Laporan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>`;
     }
 }
-
 // ==========================================
 // 3. RIWAYAT TIKET LOKAL (LOCALSTORAGE)
 // ==========================================
