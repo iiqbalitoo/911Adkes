@@ -147,44 +147,95 @@
                 </h3>
             </div>
 
-            <!-- GRID PROKER LENGKAP -->
-            <div class="grid md:grid-cols-3 gap-6">
-                <!-- ADKESMA -->
-                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
-                    <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full inline-block">Dept. Adkesma</span>
-                    <h3 class="font-bold text-slate-900 text-sm">Program Kerja Unggulan</h3>
-                    <ul class="space-y-2 text-xs text-slate-600">
-                        <li><strong>• AdkesNews:</strong> Media publikasi infografis edukasi akademik & fasilitas.</li>
-                        <li><strong>• #911Adkes:</strong> Layanan tanggap darurat aduan via Line OA.</li>
-                        <li><strong>• Kelas Advokasi:</strong> Pembekalan sistem advokasi mahasiswa.</li>
-                        <li><strong>• Gelora Suara:</strong> Penjaringan aspirasi jemput bola ke 7 fakultas.</li>
-                        <li><strong>• FORMASI:</strong> Forum audiensi resmi dengan Dekanat & Rektorat.</li>
-                        <li><strong>• DEKAP:</strong> Pendampingan kesejahteraan emosional & moral.</li>
-                    </ul>
-                </div>
-
-                <!-- RISALUM -->
-                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
-                    <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full inline-block">Dept. Risalum</span>
-                    <h3 class="font-bold text-slate-900 text-sm">Program Kerja Unggulan</h3>
-                    <ul class="space-y-2 text-xs text-slate-600">
-                        <li><strong>• SeIRAMA:</strong> Kajian ilmiah komprehensif terkait kebijakan UKT & sarpras kampus.</li>
-                        <li><strong>• Peta Isu:</strong> Program podcast pembahasan isu-isu krusial di lingkungan mahasiswa.</li>
-                    </ul>
-                </div>
-
-                <!-- SIMAWA -->
-                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
-                    <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full inline-block">Dept. Simawa</span>
-                    <h3 class="font-bold text-slate-900 text-sm">Program Kerja Unggulan</h3>
-                    <ul class="space-y-2 text-xs text-slate-600">
-                        <li><strong>• UKM EXPO:</strong> Festival promosi dan visualisasi karya seluruh UKM UPNVJ.</li>
-                        <li><strong>• RANGKUL:</strong> Ruang dialog strategis dan ngobrol aspirasi pengurus UKM.</li>
-                    </ul>
-                </div>
+<!-- GRID PROKER LENGKAP DENGAN HOOK & DETAIL INFORMATIF -->
+<div class="grid md:grid-cols-3 gap-6">
+    
+    <!-- 1. DEPT. ADKESMA -->
+    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full">Dept. Adkesma</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">6 Program Unggulan</span>
             </div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Kawal Hak & Suarakan Kesejahteraan</h3>
+            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">Garda terdepan yang memastikan setiap mahasiswa mendapatkan hak akademik dan fasilitas yang layak tanpa terkecuali.</p>
+            
+            <ul class="space-y-3 text-xs text-slate-700 border-t border-slate-200/60 pt-4">
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>AdkesNews:</strong> Publikasi infografis edukasi hak akademik, prosedur KTM, & pencegahan digital crime.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>#911Adkes:</strong> Hotline darurat respons cepat via Line OA untuk konsultasi & pengaduan.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>Kelas Advokasi:</strong> Pembekalan sistem birokrasi & alur pengawalan berjenjang untuk mahasiswa.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>Gelora Suara:</strong> Penjaringan aspirasi jemput bola langsung menyambangi 7 Fakultas di UPNVJ.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>FORMASI:</strong> Forum audiensi strategis bertatap muka langsung dengan jajaran Dekanat & Rektorat.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>DEKAP:</strong> Payung pendampingan moral, empati, dan kesejahteraan emosional mahasiswa.</div>
+                </li>
+            </ul>
         </div>
-    </section>
+    </div>
+
+    <!-- 2. DEPT. RISALUM -->
+    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full">Dept. Risalum</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">2 Program Unggulan</span>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Kritisi Kebijakan Berbasis Data</h3>
+            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">Menyusun riset mendalam, kajian transparan, dan analisis objektif untuk mengawal kebijakan kampus.</p>
+            
+            <ul class="space-y-3 text-xs text-slate-700 border-t border-slate-200/60 pt-4">
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>SeIRAMA:</strong> Kajian ilmiah komprehensif berbasis data riil lapangan terkait kebijakan UKT & sarpras kampus.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>Peta Isu:</strong> Ruang diseminasi dan podcast interaktif yang membedah isu-isu krusial mahasiswa secara tajam.</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 3. DEPT. SIMAWA -->
+    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full">Dept. Simawa</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">2 Program Unggulan</span>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Kolaborasi Erat, Cetak Prestasi</h3>
+            <p class="text-[11px] text-slate-500 mb-4 leading-relaxed">Menjadi rumah kolaborasi dan direktori penghubung antar-lembaga serta seluruh UKM di UPNVJ.</p>
+            
+            <ul class="space-y-3 text-xs text-slate-700 border-t border-slate-200/60 pt-4">
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>UKM EXPO:</strong> Festival kolaboratif tahunan terbesar untuk menyambut mahasiswa baru & memperkenalkan seluruh talenta UKM.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="w-1.5 h-1.5 bg-brand-700 rounded-full mt-1.5 shrink-0"></span>
+                    <div><strong>RANGKUL:</strong> Ruang dialog strategis dan sesi ngobrol aspirasi langsung bersama para pengurus UKM.</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+</div>
 
     <!-- FOOTER -->
     <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800">
