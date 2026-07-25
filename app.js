@@ -50,8 +50,8 @@ async function submitLaporan(event) {
             attachmentUrl = publicUrlData.publicUrl;
         }
 
-        // Generate Kode Tiket Unik
-        const randomNum = Math.floor(100 + Math.random() * 900);
+        // Generate Kode Tiket Unik (4 digit agar lebih aman)
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
         const ticketCode = `ADK-2026-${randomNum}`;
         generatedTicketCode = ticketCode;
 
@@ -94,7 +94,7 @@ async function submitLaporan(event) {
 }
 
 // ==========================================
-// 2. TRACKING STATUS TIKET
+// 2. TRACKING STATUS TIKET (DIPERBAIKI)
 // ==========================================
 async function trackLaporan(event) {
     event.preventDefault();
@@ -110,13 +110,13 @@ async function trackLaporan(event) {
     resultContainer.classList.add('hidden');
 
     try {
-        const { data: ticket, error } = await supabaseClient
+        // Menggunakan ilike agar pencarian lebih fleksibel dan toleran terhadap variasi ketikan
+        const { data: tickets, error } = await supabaseClient
             .from('tickets')
             .select('*')
-            .eq('ticket_code', ticketCodeInput)
-            .single();
+            .ilike('ticket_code', `%${ticketCodeInput.replace(/-/g, '%')}%`);
 
-        if (error || !ticket) {
+        if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
                 <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
                     ❌ Kode Tiket tidak ditemukan. Periksa kembali kode Anda.
@@ -125,6 +125,8 @@ async function trackLaporan(event) {
             resultContainer.classList.remove('hidden');
             return;
         }
+
+        const ticket = tickets[0];
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
