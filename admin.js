@@ -79,7 +79,26 @@ async function loadTickets() {
 }
 
 // ==========================================
-// 4. UPDATE STATISTIK KPI
+// 4. MANUAL REFRESH DATA LAPORAN
+// ==========================================
+async function manualRefresh() {
+    const icon = document.getElementById('refreshIcon');
+    if (icon) icon.classList.add('animate-spin');
+
+    try {
+        await loadTickets();
+        showToast('Data aduan berhasil diperbarui!', 'success');
+    } catch (err) {
+        showToast('Gagal memperbarui data.', 'error');
+    } finally {
+        setTimeout(() => {
+            if (icon) icon.classList.remove('animate-spin');
+        }, 500);
+    }
+}
+
+// ==========================================
+// 5. UPDATE STATISTIK KPI
 // ==========================================
 function updateKPIStats() {
     const total = allTickets.length;
@@ -99,7 +118,7 @@ function updateKPIStats() {
 }
 
 // ==========================================
-// 5. RENDER TABEL DENGAN FILTER & SEARCH
+// 6. RENDER TABEL DENGAN FILTER & SEARCH
 // ==========================================
 function renderTickets() {
     const tableBody = document.getElementById('ticketTableBody');
@@ -169,7 +188,7 @@ function renderTickets() {
 }
 
 // ==========================================
-// 6. EKSPOR DATA REKAPITULASI KE CSV
+// 7. EKSPOR DATA REKAPITULASI KE CSV
 // ==========================================
 function exportToCSV() {
     if (!allTickets || allTickets.length === 0) {
@@ -211,7 +230,7 @@ function exportToCSV() {
 }
 
 // ==========================================
-// 7. OPEN & CLOSE MODAL DETAIL TIKET
+// 8. OPEN & CLOSE MODAL DETAIL TIKET
 // ==========================================
 async function openDetailModal(ticketId) {
     selectedTicketId = ticketId;
@@ -284,7 +303,7 @@ function closeModal() {
 }
 
 // ==========================================
-// 8. HANDLE UPDATE STATUS & BALASAN
+// 9. HANDLE UPDATE STATUS & BALASAN
 // ==========================================
 async function handleUpdateStatus(event) {
     event.preventDefault();
@@ -323,7 +342,7 @@ async function handleUpdateStatus(event) {
 }
 
 // ==========================================
-// 9. TOAST NOTIFICATION HELPER
+// 10. TOAST NOTIFICATION HELPER
 // ==========================================
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
