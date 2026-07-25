@@ -7,6 +7,8 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_PIN = '123456'; 
 let selectedTicketId = null;
+let currentFilter = 'ALL';
+let allTickets = [];
 
 // ==========================================
 // 1. VERIFIKASI PIN ADMIN
@@ -28,77 +30,47 @@ function verifyPin(event) {
 }
 
 // ==========================================
-// 2. LOAD DAFTAR TIKET (FILTER & SEARCH PASTI SAMA)
+// 2. FILTER BERDASARKAN TAB STATUS
+// ==========================================
+function filterByTab(status) {
+    currentFilter = status;
+
+    const statuses = ['ALL', 'PENDING', 'IN_REVIEW', 'AUDIENSI', 'RESOLVED', 'REJECTED'];
+    statuses.forEach(s => {
+        const btn = document.getElementById(`tab-${s}`);
+        if (btn) {
+            if (s === status) {
+                btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-brand-700 text-white shadow-sm";
+            } else {
+                btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+            }
+        }
+    });
+
+    renderTickets();
+}
+
+// ==========================================
+// 3. LOAD DAFTAR TIKET DARI SUPABASE
 // ==========================================
 async function loadTickets() {
     const tableBody = document.getElementById('ticketTableBody');
-    const filterStatus = document.getElementById('filterStatus') ? document.getElementById('filterStatus').value : 'ALL';
-    const searchQuery = document.getElementById('searchAdminInput') ? document.getElementById('searchAdminInput').value.trim() : '';
-
     if (!tableBody) return;
 
     tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td></tr>`;
 
     try {
-        // Ambil semua data urut berdasarkan tanggal dibuat (terbaru di atas)
-        let query = supabaseClient
+        const { data: tickets, error } = await supabaseClient
             .from('tickets')
             .select('*')
             .order('created_at', { ascending: false });
 
-        // Jika filter bukan 'ALL', baru lakukan penyaringan
-        if (filterStatus !== 'ALL') {
-            query = query.eq('status', filterStatus);
-        }
-
-        // Jika ada query pencarian
-        if (searchQuery !== '') {
-            query = query.or(`ticket_code.ilike.%${searchQuery}%,title.ilike.%${searchQuery}%`);
-        }
-
-        const { data: tickets, error } = await query;
-
         if (error) throw error;
 
-        if (!tickets || tickets.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Data aduan tidak ditemukan.</td></tr>`;
-            return;
-        }
-
-        tableBody.innerHTML = tickets.map(ticket => {
-            const badgeColor = {
-                'PENDING': 'bg-amber-100 text-amber-800',
-                'IN_REVIEW': 'bg-blue-100 text-blue-800',
-                'AUDIENSI': 'bg-purple-100 text-purple-800',
-                'RESOLVED': 'bg-emerald-100 text-emerald-800',
-                'REJECTED': 'bg-red-100 text-red-800'
-            }[ticket.status] || 'bg-slate-100 text-slate-800';
-
-            const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
-                day: 'numeric', month: 'short', year: 'numeric'
-            });
-
-            return `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
-                    <td class="p-4 text-slate-500">${createdDate}</td>
-                    <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
-                    <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
-                    <td class="p-4 font-semibold text-slate-700">
-                        ${ticket.full_name || 'Tanpa Nama'} 
-                        <span class="block text-[10px] text-slate-400 font-normal">${ticket.faculty || '-'} / ${ticket.nim || '-'}</span>
-                    </td>
-                    <td class="p-4">
-                        <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
-                    </td>
-                    <td class="p-4 text-right">
-                        <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
-                            Kelola
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
+        allTickets = tickets || [];
+        
+        updateKPIStats();
+        renderTickets();
 
     } catch (err) {
         console.error('Error loading tickets:', err);
@@ -107,7 +79,98 @@ async function loadTickets() {
 }
 
 // ==========================================
-// 3. OPEN & CLOSE MODAL DETAIL TIKET
+// 4. UPDATE STATISTIK KPI
+// ==========================================
+function updateKPIStats() {
+    const total = allTickets.length;
+    const pending = allTickets.filter(t => t.status === 'PENDING').length;
+    const process = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
+    const resolved = allTickets.filter(t => t.status === 'RESOLVED').length;
+
+    const elTotal = document.getElementById('statTotal');
+    const elPending = document.getElementById('statPending');
+    const elProcess = document.getElementById('statProcess');
+    const elResolved = document.getElementById('statResolved');
+
+    if (elTotal) elTotal.innerText = total;
+    if (elPending) elPending.innerText = pending;
+    if (elProcess) elProcess.innerText = process;
+    if (elResolved) elResolved.innerText = resolved;
+}
+
+// ==========================================
+// 5. RENDER TABEL DENGAN FILTER & SEARCH
+// ==========================================
+function renderTickets() {
+    const tableBody = document.getElementById('ticketTableBody');
+    const searchQuery = document.getElementById('searchAdminInput') ? document.getElementById('searchAdminInput').value.trim().toLowerCase() : '';
+
+    if (!tableBody) return;
+
+    let filtered = allTickets;
+
+    // Filter berdasarkan tab status aktif
+    if (currentFilter !== 'ALL') {
+        filtered = filtered.filter(t => t.status === currentFilter);
+    }
+
+    // Filter berdasarkan pencarian
+    if (searchQuery !== '') {
+        filtered = filtered.filter(t => 
+            (t.ticket_code && t.ticket_code.toLowerCase().includes(searchQuery)) || 
+            (t.title && t.title.toLowerCase().includes(searchQuery)) ||
+            (t.full_name && t.full_name.toLowerCase().includes(searchQuery))
+        );
+    }
+
+    if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Data aduan tidak ditemukan.</td></tr>`;
+        return;
+    }
+
+    tableBody.innerHTML = filtered.map(ticket => {
+        const badgeColor = {
+            'PENDING': 'bg-amber-100 text-amber-800',
+            'IN_REVIEW': 'bg-blue-100 text-blue-800',
+            'AUDIENSI': 'bg-purple-100 text-purple-800',
+            'RESOLVED': 'bg-emerald-100 text-emerald-800',
+            'REJECTED': 'bg-red-100 text-red-800'
+        }[ticket.status] || 'bg-slate-100 text-slate-800';
+
+        const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
+            day: 'numeric', month: 'short', year: 'numeric'
+        });
+
+        // Format link WhatsApp cepat
+        const phoneClean = ticket.phone ? ticket.phone.replace(/\D/g, '') : '';
+        const waLink = phoneClean ? `https://wa.me/${phoneClean.startsWith('0') ? '62' + phoneClean.slice(1) : phoneClean}` : '#';
+
+        return `
+            <tr class="hover:bg-slate-50/80 transition">
+                <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
+                <td class="p-4 text-slate-500">${createdDate}</td>
+                <td class="p-4">
+                    <div class="font-bold text-slate-800">${ticket.full_name || 'Tanpa Nama'}</div>
+                    <div class="text-[10px] text-slate-400">NIM: ${ticket.nim || '-'} (${ticket.faculty || '-'})</div>
+                    ${ticket.phone ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold hover:underline mt-0.5">💬 ${ticket.phone}</a>` : ''}
+                </td>
+                <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
+                <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
+                <td class="p-4">
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
+                </td>
+                <td class="p-4 text-right">
+                    <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
+                        Kelola
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// ==========================================
+// 6. OPEN & CLOSE MODAL DETAIL TIKET
 // ==========================================
 async function openDetailModal(ticketId) {
     selectedTicketId = ticketId;
@@ -123,19 +186,25 @@ async function openDetailModal(ticketId) {
         if (error) throw error;
 
         document.getElementById('modalTicketCode').innerText = ticket.ticket_code;
-        document.getElementById('modalStatusBadge').innerText = ticket.status;
         document.getElementById('modalTitle').innerText = ticket.title;
-        
-        // Rincian Identitas Pelapor di Modal
-        document.getElementById('modalCategory').innerHTML = `
-            <div class="mt-2 p-3 bg-brand-50 border border-brand-100 rounded-xl space-y-1 text-slate-700 text-xs">
-                <div><strong>Pelapor:</strong> ${ticket.full_name || '-'} (${ticket.nim || 'NIM Belum Ada'})</div>
-                <div><strong>Fakultas / Prodi:</strong> ${ticket.faculty || '-'} - ${ticket.study_program || '-'}</div>
-                <div><strong>Kategori:</strong> ${ticket.category}</div>
-            </div>
-        `;
-
+        document.getElementById('modalCategory').innerText = `Kategori: ${ticket.category}`;
         document.getElementById('modalDescription').innerText = ticket.description;
+
+        // Detail Identitas & Kontak Pelapor
+        document.getElementById('modalName').innerText = ticket.full_name || '-';
+        document.getElementById('modalNim').innerText = ticket.nim || 'Maba / Belum Ada';
+        document.getElementById('modalFacultyProdi').innerText = `${ticket.faculty || '-'} / ${ticket.study_program || '-'}`;
+
+        const phoneLinkEl = document.getElementById('modalPhoneLink');
+        if (ticket.phone) {
+            const clean = ticket.phone.replace(/\D/g, '');
+            const formattedWa = clean.startsWith('0') ? '62' + clean.slice(1) : clean;
+            phoneLinkEl.href = `https://wa.me/${formattedWa}`;
+            phoneLinkEl.innerText = ticket.phone;
+        } else {
+            phoneLinkEl.href = '#';
+            phoneLinkEl.innerText = 'Tidak ada nomor';
+        }
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800',
@@ -145,7 +214,9 @@ async function openDetailModal(ticketId) {
             'REJECTED': 'bg-red-100 text-red-800'
         }[ticket.status] || 'bg-slate-100 text-slate-800';
 
-        document.getElementById('modalStatusBadge').className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}`;
+        const badgeEl = document.getElementById('modalStatusBadge');
+        badgeEl.innerText = ticket.status;
+        badgeEl.className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}`;
 
         const attachmentWrapper = document.getElementById('modalAttachmentWrapper');
         const attachmentLink = document.getElementById('modalAttachmentLink');
@@ -173,7 +244,7 @@ function closeModal() {
 }
 
 // ==========================================
-// 4. HANDLE UPDATE STATUS & BALASAN
+// 7. HANDLE UPDATE STATUS & BALASAN
 // ==========================================
 async function handleUpdateStatus(event) {
     event.preventDefault();
@@ -212,7 +283,7 @@ async function handleUpdateStatus(event) {
 }
 
 // ==========================================
-// 5. TOAST NOTIFICATION HELPER
+// 8. TOAST NOTIFICATION HELPER
 // ==========================================
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
