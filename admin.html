@@ -8,7 +8,7 @@
     <!-- 🖼️ FAVICON -->
     <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVjmazzw7RUttyEOhoc37OPk0839_qp7orpq9D4hu1Vw&s/">
 
-    <!-- 🔤 GOOGLE FONTS (Plus Jakarta Sans) -->
+    <!-- 🔤 GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
@@ -19,22 +19,15 @@
     <!-- 🎨 TAILWIND CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- ⚙️ KONFIGURASI TAILWIND CSS -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#10b981',
-                            700: '#15803d',
-                            800: '#166534',
-                            900: '#14532d',
+                            50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981', 
+                            700: '#15803d', 800: '#166534', 900: '#14532d'
                         }
                     }
                 }
@@ -44,10 +37,10 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
 
-    <!-- CONTAINER TOAST NOTIFIKASI CUSTOM -->
+    <!-- TOAST NOTIFIKASI -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- MODAL PROTEKSI PIN ADMIN -->
+    <!-- MODAL PIN ADMIN -->
     <div id="pinModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100">
             <div class="w-12 h-12 bg-brand-100 text-brand-800 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl">
@@ -57,14 +50,7 @@
             <p class="text-xs text-slate-500 mb-5">Masukkan PIN Keamanan BEM UPNVJ untuk mengelola dashboard.</p>
 
             <form onsubmit="verifyPin(event)" class="space-y-3">
-                <input 
-                    type="password" 
-                    id="adminPinInput" 
-                    placeholder="Masukkan PIN..." 
-                    class="w-full text-center text-sm font-bold tracking-widest p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" 
-                    required 
-                    autofocus
-                >
+                <input type="password" id="adminPinInput" placeholder="Masukkan PIN..." class="w-full text-center text-sm font-bold tracking-widest p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required autofocus>
                 <p id="pinErrorMsg" class="text-[11px] text-red-600 font-semibold hidden">❌ PIN Salah! Silakan coba lagi.</p>
                 <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3 rounded-xl shadow-md transition">
                     Masuk Dashboard
@@ -73,74 +59,81 @@
         </div>
     </div>
 
-    <!-- HEADER / NAVBAR ADMIN -->
+    <!-- NAVBAR ADMIN -->
     <nav class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center text-sm overflow-hidden">
-                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-7 h-7 object-cover rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
+                    <img src="Profil Kemhas.jpg" alt="Logo" class="w-7 h-7 object-cover rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-tight">DASHBOARD HOTLINE ADKESMA</h1>
                     <p class="text-[10px] text-brand-500 font-medium">Bidang Kemahasiswaan BEM UPNVJ</p>
                 </div>
             </div>
-            <a href="index.html" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-slate-300 transition">
-                🌐 Buka Web Utama ↗
-            </a>
+            <div class="flex items-center gap-3">
+                <a href="index.html" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-slate-300 transition">
+                    🌐 Buka Web Utama ↗
+                </a>
+            </div>
         </div>
     </nav>
 
     <!-- MAIN CONTAINER -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        <!-- TOP SECTION & CONTROL BAR -->
+        <!-- HEADER & CONTROL BAR -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">Daftar Pengaduan Masuk</h2>
                 <p class="text-xs text-slate-500">Kelola dan tindak lanjuti keluhan & aspirasi mahasiswa secara real-time.</p>
             </div>
 
-            <!-- SEARCH BAR LIVE -->
-            <div class="relative w-full md:w-72">
-                <input 
-                    type="text" 
-                    id="searchAdminInput" 
-                    oninput="loadTickets()" 
-                    placeholder="Cari kode tiket / judul..." 
-                    class="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-700 transition shadow-sm"
-                >
-                <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Tombol Refresh -->
+                <button onclick="manualRefresh()" class="bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm transition flex items-center gap-2">
+                    <span id="refreshIcon">🔄</span>
+                    <span>Segarkan Data</span>
+                </button>
+                <!-- Tombol Ekspor CSV -->
+                <button onclick="exportToCSV()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <span>📥 Unduh CSV</span>
+                </button>
+                <!-- Search Bar -->
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="searchAdminInput" oninput="renderTickets()" placeholder="Cari kode/judul..." class="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-700 transition shadow-sm">
+                    <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+                </div>
             </div>
         </div>
 
-        <!-- KPI METRICS CARDS (STATISTIK RINGKAS) -->
+        <!-- KPI METRICS CARDS -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Masuk</p>
-                    <h3 id="statTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</h3>
+                    <h3 id="statTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">-</h3>
                 </div>
                 <div class="p-2.5 bg-slate-50 text-slate-600 rounded-xl text-sm font-bold">📊</div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Pending (Baru)</p>
-                    <h3 id="statPending" class="text-xl font-extrabold text-amber-700 mt-0.5">0</h3>
+                    <h3 id="statPending" class="text-xl font-extrabold text-amber-700 mt-0.5">-</h3>
                 </div>
                 <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl text-sm font-bold">⏳</div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-sky-600 uppercase tracking-wider">Sedang Diproses</p>
-                    <h3 id="statProcess" class="text-xl font-extrabold text-sky-700 mt-0.5">0</h3>
+                    <h3 id="statProcess" class="text-xl font-extrabold text-sky-700 mt-0.5">-</h3>
                 </div>
                 <div class="p-2.5 bg-sky-50 text-sky-600 rounded-xl text-sm font-bold">🔄</div>
             </div>
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Selesai (Resolved)</p>
-                    <h3 id="statResolved" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</h3>
+                    <h3 id="statResolved" class="text-xl font-extrabold text-emerald-700 mt-0.5">-</h3>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl text-sm font-bold">✅</div>
             </div>
@@ -148,24 +141,12 @@
 
         <!-- TABS NAVIGASI STATUS -->
         <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
-            <button onclick="filterByTab('ALL')" id="tab-ALL" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-brand-700 text-white shadow-sm">
-                Semua Aduan
-            </button>
-            <button onclick="filterByTab('PENDING')" id="tab-PENDING" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-                Pending (Baru)
-            </button>
-            <button onclick="filterByTab('IN_REVIEW')" id="tab-IN_REVIEW" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-                Sedang Ditinjau
-            </button>
-            <button onclick="filterByTab('AUDIENSI')" id="tab-AUDIENSI" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-                Tahap Audiensi
-            </button>
-            <button onclick="filterByTab('RESOLVED')" id="tab-RESOLVED" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-                Selesai (Resolved)
-            </button>
-            <button onclick="filterByTab('REJECTED')" id="tab-REJECTED" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-                Ditolak
-            </button>
+            <button onclick="filterByTab('ALL')" id="tab-ALL" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-brand-700 text-white shadow-sm">Semua Aduan</button>
+            <button onclick="filterByTab('PENDING')" id="tab-PENDING" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Pending (Baru)</button>
+            <button onclick="filterByTab('IN_REVIEW')" id="tab-IN_REVIEW" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Sedang Ditinjau</button>
+            <button onclick="filterByTab('AUDIENSI')" id="tab-AUDIENSI" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Tahap Audiensi</button>
+            <button onclick="filterByTab('RESOLVED')" id="tab-RESOLVED" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Selesai (Resolved)</button>
+            <button onclick="filterByTab('REJECTED')" id="tab-REJECTED" class="px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Ditolak</button>
         </div>
 
         <!-- TABLE ADUAN -->
@@ -193,7 +174,7 @@
         </div>
     </main>
 
-    <!-- MODAL DETAIL & ACTION -->
+    <!-- MODAL DETAIL & LIVE CHAT -->
     <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl relative">
             <button onclick="closeModal()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
@@ -208,7 +189,7 @@
 
             <hr class="border-slate-100 mb-4">
 
-            <!-- INFORMASI LENGKAP PELAPOR & KONTAK WA -->
+            <!-- INFORMASI PELAPOR -->
             <div class="mb-4 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 text-xs space-y-1.5">
                 <h4 class="font-bold text-emerald-900 mb-2">👤 Informasi & Kontak Pelapor</h4>
                 <p><strong>Nama:</strong> <span id="modalName" class="text-slate-700">-</span></p>
@@ -217,7 +198,7 @@
                 <p class="pt-1"><strong>No. WhatsApp:</strong> <a id="modalPhoneLink" href="#" target="_blank" class="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shadow-sm">-</a></p>
             </div>
 
-            <!-- Detail Isi Aduan -->
+            <!-- DESKRIPSI -->
             <div class="mb-6 space-y-3 text-xs">
                 <div>
                     <strong class="block text-slate-700 font-bold mb-1">Deskripsi Laporan:</strong>
@@ -234,9 +215,9 @@
 
             <hr class="border-slate-100 mb-6">
 
-            <!-- Form Update Status & Log Note -->
+            <!-- FORM UPDATE STATUS & LIVE CHAT -->
             <form id="formUpdateStatus" onsubmit="handleUpdateStatus(event)" class="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                <h4 class="font-bold text-xs text-slate-800">⚡ Update Status & Tambah Tindak Lanjut</h4>
+                <h4 class="font-bold text-xs text-slate-800">⚡ Update Status & Tindak Lanjut</h4>
 
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Ubah Status Tiket</label>
@@ -250,18 +231,18 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Balasan (Bisa Dilihat Mahasiswa di Tracking Code)</label>
-                    <textarea id="updateNotesInput" rows="2" placeholder="Contoh: Aduan telah kami diskusikan dengan Dekanat, solusi akan diterbitkan besok..." class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required></textarea>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Balasan (Publik untuk Mahasiswa)</label>
+                    <textarea id="updateNotesInput" rows="2" placeholder="Contoh: Aduan telah kami koordinasikan dengan dekanat..." class="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required></textarea>
                 </div>
 
-                <!-- TOMBOL BUKA LIVE CHAT ADMIN -->
+                <!-- Tombol Buka Live Chat Admin -->
                 <div class="pt-2">
                     <button type="button" onclick="openAdminChat(document.getElementById('modalTicketCode').innerText)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                         <span>💬 Buka Panel Live Chat dengan Mahasiswa</span>
                     </button>
                 </div>
 
-                <!-- SECTION ADMIN LIVE CHAT (TERSEMBUNYI SEBELUM DIKLIK) -->
+                <!-- SECTION ADMIN LIVE CHAT -->
                 <div id="modalAdminChatSection" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-3">
                     <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200">
                         <span class="text-xs font-bold text-slate-700">Live Chat Tiket: <strong id="adminChatTicketCode" class="text-brand-800">-</strong></span>
@@ -272,10 +253,10 @@
                         <div class="text-center text-slate-400 py-8">Memuat pesan...</div>
                     </div>
 
-                    <form onsubmit="sendAdminMessage(event, document.getElementById('modalTicketCode').innerText)" class="flex gap-2">
-                        <input type="text" id="adminChatInput" placeholder="Balas pesan mahasiswa sebagai Pengurus..." class="flex-1 text-xs p-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
-                        <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-5 py-3 rounded-xl transition shadow-sm">Kirim</button>
-                    </form>
+                    <div class="flex gap-2">
+                        <input type="text" id="adminChatInput" placeholder="Balas pesan mahasiswa..." class="flex-1 text-xs p-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                        <button type="button" onclick="sendAdminMessage(event, document.getElementById('modalTicketCode').innerText)" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-5 py-3 rounded-xl transition shadow-sm">Kirim</button>
+                    </div>
                 </div>
 
                 <button type="submit" id="btnSaveUpdate" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-2.5 rounded-xl shadow-md transition mt-3">
