@@ -277,7 +277,7 @@ function clearLocalHistory() {
 }
 
 // ==========================================
-// 4. LIVE CHAT & AI CHATBOT SYSTEM
+// 4. LIVE CHAT & REAL AI CHATBOT SYSTEM (GEMINI API)
 // ==========================================
 let currentChatSubscription = null;
 
@@ -377,6 +377,7 @@ async function sendChatMessage(event, ticketCode) {
 
         if (error) throw error;
 
+        // Picu AI Gemini merespons setelah 2 detik jika admin belum membalas
         setTimeout(async () => {
             await triggerAiResponseIfNeeded(ticketCode, messageText);
         }, 2000);
@@ -388,14 +389,36 @@ async function sendChatMessage(event, ticketCode) {
 }
 
 async function triggerAiResponseIfNeeded(ticketCode, userMessage) {
-    try {
-        const lowerMsg = userMessage.toLowerCase();
-        let aiReply = "Halo! Terima kasih sudah menyampaikan pesan. Tim Pengurus Adkesma BEM UPNVJ akan segera meninjau pesan ini pada jam operasional.";
+    const GEMINI_API_KEY = 'AQ.Ab8RN6JW8XaT6USeTDsuOkmLTtOWtuI5Rm465PikV6lqw0q7-A'; 
 
-        if (lowerMsg.includes('ktm') || lowerMsg.includes('hilang') || lowerMsg.includes('rusak')) {
-            aiReply = "🤖 [AI Bot]: Untuk pengurusan KTM yang hilang atau rusak, silakan siapkan surat kehilangan dari kepolisian (jika hilang) serta laporan ke bagian kemahasiswaan fakultas atau melalui panduan di feed Instagram @kemahasiswaan_bemupnvj.";
-        } else if (lowerMsg.includes('ukt') || lowerMsg.includes('banding') || lowerMsg.includes('finansial')) {
-            aiReply = "🤖 [AI Bot]: Terkait kendala UKT dan penyesuaian finansial, pastikan kamu memantau pengumuman resmi di SINTAMI/LeADS serta menyertakan berkas pendukung yang valid pada aduan ini.";
+    try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+        const systemPrompt = `Kamu adalah Asisten Virtual resmi dari Departemen Advokasi dan Kesejahteraan Mahasiswa (Adkesma) BEM UPN "Veteran" Jakarta. Tugasmu adalah membantu mahasiswa yang melapor mengenai isu akademik, KTM hilang/rusak, UKT, fasilitas kampus, dan transparansi birokrasi dengan nada bahasa yang ramah, sopan, khas mahasiswa/organisasi, informatif, dan menenangkan. Berikan jawaban yang solutif dan ingatkan bahwa tim pengurus manusia akan segera meninjau tiket mereka secara berkala.`;
+
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: `${systemPrompt}\n\nPertanyaan/Pesan Mahasiswa: "${userMessage}"` }
+                        ]
+                    }
+                ]
+            })
+        });
+
+        const data = await response.json();
+        
+        let aiReply = "Halo! Terima kasih sudah menyampaikan pesan. Tim Pengurus Adkesma BEM UPNVJ akan segera meninjau pesan ini.";
+
+        if (data.candidates && data.candidates[0].content.parts[0].text) {
+            aiReply = "🤖 [Asisten AI Adkesma]:\n" + data.candidates[0].content.parts[0].text;
         }
 
         await supabaseClient
@@ -408,8 +431,9 @@ async function triggerAiResponseIfNeeded(ticketCode, userMessage) {
                     message: aiReply
                 }
             ]);
+
     } catch (err) {
-        console.error('AI Bot Error:', err);
+        console.error('Gagal memanggil Gemini API:', err);
     }
 }
 
