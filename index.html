@@ -485,12 +485,8 @@
 
     <script src="app.js"></script>
 
-    <!-- TYPEBOT EMBED WIDGET -->
-    <script type="module">
-      import { Typebot } from 'https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js'
-      Typebot.initBubble({
-        typebot: "my-typebot-ex4flca",
-      });
-    </script>
+    <!-- TYPEBOT EMBED WIDGET (ALTERNATIF SCRIPT TAG & WEB COMPONENT) -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js"></script>
+    <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
 </body>
 </html>
