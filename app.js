@@ -179,10 +179,15 @@ async function trackLaporan(event) {
         `;
         resultContainer.classList.remove('hidden');
 
-        // Pasang Event Listener secara aman ke form dinamis
-        document.getElementById('userChatForm').addEventListener('submit', function(e) {
-            sendUserMessage(e, ticket.ticket_code);
-        });
+        // Pastikan elemen form sudah ada sebelum pasang listener
+        setTimeout(() => {
+            const chatForm = document.getElementById('userChatForm');
+            if (chatForm) {
+                chatForm.onsubmit = function(e) {
+                    sendUserMessage(e, ticket.ticket_code);
+                };
+            }
+        }, 50);
 
         loadUserMessages(ticket.ticket_code);
         subscribeUserRealtimeChat(ticket.ticket_code);
