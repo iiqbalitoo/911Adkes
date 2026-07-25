@@ -112,28 +112,35 @@
         </div>
     </nav>
 
-    <!-- HERO SECTION: HOTLINE WIDGET -->
-    <section id="hotline" class="py-12 md:py-16 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-50 via-slate-50 to-slate-100 border-b border-slate-200/80 relative overflow-hidden">
+<!-- HERO SECTION: HOTLINE WIDGET DENGAN BACKGROUND BLUR & GREENISH TINT -->
+    <section id="hotline" class="py-12 md:py-16 relative overflow-hidden">
+        
+        <!-- BACKGROUND IMAGE DENGAN BLUR & GREENISH OVERLAY -->
+        <div class="absolute inset-0 z-0">
+            <img src="kem-has.jpg" alt="Background Bidang Kemahasiswaan" class="w-full h-full object-cover filter blur-[6px] scale-105">
+            <div class="absolute inset-0 bg-gradient-to-br from-brand-900/85 via-brand-800/80 to-slate-900/90 backdrop-blur-[2px]"></div>
+        </div>
+
         <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
             
             <!-- LIVE STATUS BADGE -->
-            <div class="inline-flex items-center gap-2 bg-white/90 border border-brand-200 text-brand-900 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm mb-4 backdrop-blur-sm">
+            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm mb-4 backdrop-blur-md">
                 <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
                 </span>
                 <span>Pusat Layanan Aduan & Aspirasi Aktif</span>
             </div>
 
-            <h2 class="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3 leading-tight">
+            <h2 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight mb-3 leading-tight drop-shadow-sm">
                 Ada Kendala Akademik, UKT, atau Fasilitas Kampus?
             </h2>
-            <p class="text-slate-600 text-xs md:text-sm max-w-2xl mx-auto mb-8 leading-relaxed">
+            <p class="text-emerald-100 text-xs md:text-sm max-w-2xl mx-auto mb-8 leading-relaxed font-medium">
                 Sampaikan aduan dan aspirasimu secara aman, privat, dan terawasi. Bidang Kemahasiswaan BEM UPNVJ siap mengawal masalahmu hingga tuntas.
             </p>
 
             <!-- CARD WIDGET TAB -->
-            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/80 text-left max-w-2xl mx-auto transition-all">
+            <div class="bg-white/95 backdrop-blur-xl p-6 md:p-8 rounded-3xl shadow-2xl shadow-black/20 border border-white/20 text-left max-w-2xl mx-auto transition-all">
                 <div class="flex border-b border-slate-100 mb-6">
                     <button id="tabLaporBtn" onclick="switchTab('lapor')" class="pb-3 px-4 text-xs md:text-sm font-bold border-b-2 border-brand-700 text-brand-800 transition flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -232,7 +239,6 @@
             </div>
         </div>
     </section>
-
     <!-- SECTION: ALUR PELAPORAN 3 LANGKAH -->
     <section class="py-12 bg-white border-b border-slate-200/80">
         <div class="max-w-5xl mx-auto px-4">
