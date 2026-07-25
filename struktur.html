@@ -15,7 +15,6 @@
 
     <!-- 🎨 TAILWIND CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-
     <script>
         tailwind.config = {
             theme: {
@@ -23,8 +22,8 @@
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         brand: {
-                            50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981', 
-                            700: '#047857', 800: '#065f46', 900: '#022c22'
+                            50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981',
+                            600: '#059669', 700: '#047857', 800: '#065f46', 900: '#022c22'
                         }
                     }
                 }
@@ -32,190 +31,149 @@
         }
     </script>
 </head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800">
 
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
-
-    <!-- NAVBAR -->
-    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
+    <!-- NAVBAR MAIN -->
+    <nav class="bg-white/80 backdrop-blur-lg border-b border-slate-200/60 sticky top-0 z-40 transition-all shadow-sm">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-3 group">
-                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden">
-                    <img src="Profil Kemhas.jpg" alt="Logo" class="w-full h-full object-cover">
+                <div class="w-10 h-10 bg-gradient-to-br from-brand-600 to-brand-800 text-white font-bold rounded-xl flex items-center justify-center shadow-md overflow-hidden group-hover:scale-105 transition-transform duration-300">
+                    <img src="Profil Kemhas.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
                 </div>
                 <div>
-                    <h1 class="font-bold text-sm leading-tight text-slate-900">Bidang Kemahasiswaan</h1>
-                    <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
+                    <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition-colors">Bidang Kemahasiswaan</h1>
+                    <p class="text-[10px] text-brand-600 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
                 </div>
             </a>
+
+            <!-- MENU DESKTOP -->
             <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-                <a href="index.html" class="hover:text-brand-700 transition py-1">Beranda Utama</a>
                 <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil Bidang</a>
-                <a href="struktur.html" class="text-brand-700 font-bold py-1">Struktur Organisasi</a>
+                <a href="struktur.html" class="text-brand-700 font-bold transition py-1 border-b-2 border-brand-700">Struktur Organisasi</a>
                 <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Transparansi Publik</a>
-                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm">Buat Laporan</a>
+                <a href="index.html#faq" class="hover:text-brand-700 transition py-1">AdkesNews Feeds</a>
+                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2.5 rounded-xl transition shadow-md hover:shadow-lg hover:-translate-y-0.5 duration-200 flex items-center gap-2">
+                    <span>Hotline Aduan</span>
+                </a>
             </div>
+
+            <!-- MENU MOBILE BUTTON -->
+            <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 focus:outline-none rounded-xl hover:bg-slate-100 transition">
+                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- DROPDOWN MOBILE -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-3 text-xs font-semibold text-slate-700 shadow-xl absolute w-full">
+            <a href="profil.html" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil Bidang</a>
+            <a href="struktur.html" class="block py-2 text-brand-700 font-bold border-b border-slate-100">Struktur Organisasi</a>
+            <a href="transparansi.html" class="block py-2 hover:text-brand-700 border-b border-slate-100">Transparansi Publik</a>
+            <a href="index.html#faq" class="block py-2 hover:text-brand-700 border-b border-slate-100">AdkesNews Feeds</a>
+            <a href="index.html#hotline" onclick="toggleMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-3 rounded-xl shadow-md mt-4">Hotline Aduan</a>
         </div>
     </nav>
 
-    <!-- HEADER -->
-    <section class="py-12 bg-gradient-to-b from-brand-50 to-slate-50 border-b border-slate-200/80">
-        <div class="max-w-4xl mx-auto px-4 text-center">
-            <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-3 py-1 rounded-full uppercase tracking-wider">Fungsionaris & Pengurus</span>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Struktur Organisasi Bidang Kemahasiswaan</h1>
-            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">Mengenal jajaran Pengurus Inti (PI), Badan Pengurus Harian (BPH), dan fungsionaris departemen.</p>
+    <!-- HEADER PAGE -->
+    <header class="py-12 md:py-16 bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 text-white text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-4xl mx-auto px-4 relative z-10">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest bg-white/10 px-3.5 py-1.5 rounded-full border border-white/20">BEM UPNVJ 2026</span>
+            <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mt-4 mb-3">Struktur Pengurus Bidang Kemahasiswaan</h2>
+            <p class="text-emerald-100/80 text-xs md:text-sm max-w-xl mx-auto font-medium">Tim solid yang berkomitmen penuh mengawal hak-hak akademik dan kesejahteraan mahasiswa UPN Veteran Jakarta.</p>
         </div>
-    </section>
+    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="max-w-6xl mx-auto px-4 py-12 space-y-16">
+    <!-- MAIN CONTENT: STRUKTUR ORGANISASI -->
+    <main class="max-w-5xl mx-auto px-4 py-14 space-y-12">
         
-        <!-- PENGURUS INTI (PI) -->
-        <div>
-            <div class="text-center mb-8">
-                <span class="text-[11px] font-bold text-brand-700 uppercase tracking-widest bg-brand-50 px-3 py-1 rounded-full border border-brand-100">Pimpinan Utama</span>
-                <h2 class="text-xl font-extrabold text-slate-900 mt-2">Pengurus Inti</h2>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-xl mx-auto">
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                    <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Alifhatta.jpg" alt="Alif Hatta" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Alif Hatta</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Bidang</p>
+        <!-- PIMPINAN BIDANG -->
+        <div class="text-center">
+            <span class="text-xs font-bold text-brand-700 bg-brand-50 px-4 py-1.5 rounded-full uppercase tracking-wider border border-brand-100">Pimpinan Tertinggi</span>
+            <div class="mt-6 max-w-sm mx-auto bg-white p-6 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 hover:-translate-y-1 transition duration-300">
+                <div class="w-24 h-24 bg-brand-100 rounded-2xl mx-auto mb-4 overflow-hidden border-2 border-brand-500 shadow-inner flex items-center justify-center text-2xl font-bold text-brand-700">
+                    👑
                 </div>
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                    <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Alfarel.jpg" alt="Alfarel Prince Yacoeb" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Alfarel Prince Yacoeb</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Wakil Kepala Bidang</p>
-                </div>
+                <h3 class="font-extrabold text-base text-slate-900 mb-1">Kepala Bidang Kemahasiswaan</h3>
+                <p class="text-xs text-brand-700 font-bold mb-3">BEM UPN Veteran Jakarta</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Menakhodai seluruh pergerakan advokasi, pelayanan aspirasi, serta sinergi kesejahteraan mahasiswa.</p>
             </div>
         </div>
 
-        <hr class="border-slate-200">
-
-        <!-- BPH / KEPALA DEPARTEMEN -->
+        <!-- DIVISI / DEPARTEMEN DI BAWAHNYA -->
         <div>
             <div class="text-center mb-8">
-                <span class="text-[11px] font-bold text-brand-700 uppercase tracking-widest bg-brand-50 px-3 py-1 rounded-full border border-brand-100">Koordinasi Departemen</span>
-                <h2 class="text-xl font-extrabold text-slate-900 mt-2">Badan Pengurus Harian</h2>
+                <h3 class="text-xl font-extrabold text-slate-900">Departemen & Divisi Pengarah</h3>
+                <p class="text-xs text-slate-500 mt-1">Garis koordinasi fungsional di bawah Bidang Kemahasiswaan.</p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                    <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Sammanda.jpg" alt="Nabila Putri Sammanda" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Nabila Putri Sammanda</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Adkesma</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Divisi 1 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center font-bold text-lg mb-4 border border-brand-100">🛡️</div>
+                    <h4 class="font-extrabold text-sm text-slate-900 mb-1">Departemen Advokasi & Kesejahteraan Mahasiswa (Adkesma)</h4>
+                    <p class="text-[11px] text-brand-600 font-bold mb-3">Fokus: Layanan Aduan, Kebijakan Kampus, & UKT</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">Mengelola Hotline Adkesma, mengkaji regulasi rektorat, serta mengawal penyelesaian masalah finansial dan fasilitas mahasiswa.</p>
                 </div>
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                    <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Alifandika.jpg" alt="Alif Andika" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Alif Andika</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Simawa</p>
-                </div>
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                    <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Nurfi.jpg" alt="Nurfi Indriati" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Nurfi Indriati</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Risalum</p>
+
+                <!-- Divisi 2 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-sky-50 text-sky-700 rounded-2xl flex items-center justify-center font-bold text-lg mb-4 border border-sky-100">📢</div>
+                    <h4 class="font-extrabold text-sm text-slate-900 mb-1">Biro Informasi & Strategi Komunikasi (Infokom / AdkesNews)</h4>
+                    <p class="text-[11px] text-sky-600 font-bold mb-3">Fokus: Kampanye Publik & Media Informasi</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">Menyebarkan panduan hak-hak mahasiswa secara interaktif, transparan, dan komunikatif melalui kanal digital resmi.</p>
                 </div>
             </div>
         </div>
-
-        <hr class="border-slate-200">
-
-        <!-- CONTAINER DINAMIS FUNGSIONARIS -->
-        <div id="departmentContainer"></div>
 
     </main>
 
     <!-- FOOTER -->
-    <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800 mt-16">
-        <div class="max-w-6xl mx-auto px-4 text-center text-slate-500">
+    <footer class="bg-slate-900 text-slate-400 text-xs py-14 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
+            <div>
+                <div class="flex items-center gap-3 text-white font-bold text-base mb-3">
+                    <div class="w-8 h-8 bg-brand-500 rounded-lg overflow-hidden flex items-center justify-center">
+                        <img src="Profil Kemhas.jpg" alt="Logo">
+                    </div>
+                    Bidang Kemahasiswaan
+                </div>
+                <p class="text-slate-400 text-xs leading-relaxed">BEM UPN "Veteran" Jakarta<br>Gedung BEM UPNVJ, Kampus Pondok Labu.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Navigasi Cepat</h4>
+                <ul class="space-y-2.5 text-xs">
+                    <li><a href="profil.html" class="hover:text-brand-400 transition">Profil Bidang</a></li>
+                    <li><a href="struktur.html" class="hover:text-brand-400 transition">Struktur Organisasi</a></li>
+                    <li><a href="transparansi.html" class="hover:text-brand-400 transition">Transparansi Publik</a></li>
+                    <li><a href="index.html#hotline" class="hover:text-brand-400 transition">Hotline Aduan</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Kanal Resmi</h4>
+                <ul class="space-y-2.5 text-xs">
+                    <li><a href="https://line.me/R/ti/p/@319wpvoi" target="_blank" class="hover:text-brand-400 transition">LINE Official: <strong>#911Adkes</strong></a></li>
+                    <li><a href="https://instagram.com/bem_upnvj" target="_blank" class="hover:text-brand-400 transition">Instagram BEM: <strong>@bem_upnvj</strong></a></li>
+                    <li><a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" class="hover:text-brand-400 transition">IG Kemahasiswaan: <strong>@kemahasiswaan_bemupnvj</strong></a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-4 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
             © 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved.
         </div>
     </footer>
 
-    <!-- TYPEBOT POP-UP WIDGET -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js"></script>
-    <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
-
-    <!-- SCRIPT RENDER OTOMATIS DENGAN NAMA LENGKAP -->
+    <!-- SCRIPT MOBILE MENU -->
     <script>
-        const departments = [
-            {
-                title: "Fungsionaris Departemen Advokasi & Kesejahteraan Mahasiswa",
-                gridClass: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
-                staff: [
-                    { name: "Sifa Aulia", photo: "Cipa.jpg" },
-                    { name: "Sayyid Verrel", photo: "Verrel.jpg" },
-                    { name: "Nadindra Raffi Putra Darmawan", photo: "Nanda.jpg" },
-                    { name: "Muhammad Iqbal Rizqullah", photo: "Iqbal.jpg" },
-                    { name: "Muhammad Fawazulhaq", photo: "Fawaz.jpg" },
-                    { name: "Keyn Dian Ailsa", photo: "Keyn.jpg" },
-                    { name: "Hizkia Marcell Manurung", photo: "Marcel.jpg" },
-                    { name: "Haura Putri Nabilah", photo: "Haura.jpg" },
-                    { name: "Fayza Arzmy Niafaran", photo: "Fayza.jpg" },
-                    { name: "Akmal Ghozi Zaafarani", photo: "Akmal.jpg" },
-                    { name: "Abigail Jessalyn Paripurna", photo: "Bigel.jpg" }
-                ]
-            },
-            {
-                title: "Fungsionaris Departemen Sinergitas Mahasiswa",
-                gridClass: "grid-cols-2 sm:grid-cols-3 md:grid-cols-6",
-                staff: [
-                    { name: "Najwa Tsamarah Dewi", photo: "Tsam.jpg" },
-                    { name: "Najwa Fatihah", photo: "Najwa.jpg" },
-                    { name: "Najla Luqiyana Khaas", photo: "Najel.jpg" },
-                    { name: "M. Azka Haidar Aslam", photo: "Darras.jpg" },
-                    { name: "Kelvin Marvel Sinulingga", photo: "Kelvin.jpg" },
-                    { name: "Adinda Fauzi", photo: "Adinda.jpg" }
-                ]
-            },
-            {
-                title: "Fungsionaris Departemen Riset & Analisis Isu Kampus",
-                gridClass: "grid-cols-2 sm:grid-cols-2 md:grid-cols-4",
-                staff: [
-                    { name: "Shafira Ramadhani", photo: "Sasa.jpg" },
-                    { name: "Muhammad Farras Hazim", photo: "Farras.jpg" },
-                    { name: "Hanina Ratna Luckyta", photo: "Hanina.jpg" },
-                    { name: "Ghasya Aurelia", photo: "Ghasya.jpg" }
-                ]
-            }
-        ];
-
-        const container = document.getElementById('departmentContainer');
-
-        departments.forEach(dept => {
-            let htmlCards = dept.staff.map(member => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="${member.photo}" alt="${member.name}" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs leading-snug">${member.name}</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-2">Fungsionaris</p>
-                </div>
-            `).join('');
-
-            container.innerHTML += `
-                <div class="space-y-6">
-                    <div class="border-l-4 border-brand-700 pl-3">
-                        <h2 class="text-lg font-extrabold text-slate-900">${dept.title}</h2>
-                        <p class="text-xs text-slate-500">${dept.staff.length} Fungsionaris Pengurus</p>
-                    </div>
-                    <div class="grid ${dept.gridClass} gap-6">
-                        ${htmlCards}
-                    </div>
-                </div>
-                <hr class="border-slate-200 my-12">
-            `;
-        });
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const iconHamburger = document.getElementById('iconHamburger');
+            const iconClose = document.getElementById('iconClose');
+            
+            mobileMenu.classList.toggle('hidden');
+            iconHamburger.classList.toggle('hidden');
+            iconClose.classList.toggle('hidden');
+        }
     </script>
 </body>
 </html>
