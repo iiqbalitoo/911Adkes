@@ -369,3 +369,160 @@ function showToast(message, type = 'success') {
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }
+
+// ==========================================
+// 11. LIVE CHAT ADMIN (MEMBALAS PESAN MAHASISWA)
+// ==========================================
+let adminChatSubscription = null;
+
+async function openAdminChat(ticketCode) {
+    const chatContainer = document.getElementById('modalAdminChatSection');
+    if (!chatContainer) return;
+
+    chatContainer.classList.remove('hidden');
+    document.getElementById('adminChatTicketCode').innerText = ticketCode;
+
+    await loadAdminMessages(ticketCode);
+    subscribeAdminRealtimeChat(ticketCode);
+}
+
+function closeAdminChat() {
+    const chatContainer = document.getElementById('modalAdminChatSection');
+    if (chatContainer) chatContainer.classList.add('hidden');
+
+    if (adminChatSubscription) {
+        supabaseClient.removeChannel(adminChatSubscription);
+        adminChatSubscription = null;
+    }
+}
+
+async function loadAdminMessages(ticketCode) {
+    const chatList = document.getElementById('adminChatMessagesList');
+    if (!chatList) return;
+
+    try {
+        const { data: messages, error } = await supabaseClient
+            .from('messages')
+            .select('*')
+            .eq('ticket_code', ticketCode)
+            .order('created_at', { ascending: true });
+
+        if (error) throw error;
+
+        if (!messages || messages.length === 0) {
+            chatList.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs">Belum ada riwayat percakapan pada tiket ini.</div>`;
+            return;
+        }
+
+        renderAdminMessagesList(messages);
+    } catch (err) {
+        console.error('Gagal memuat chat admin:', err);
+        chatList.innerHTML = `<div class="text-center text-red-500 py-4 text-xs">Gagal memuat pesan.</div>`;
+    }
+}
+
+function renderAdminMessagesList(messages) {
+    const chatList = document.getElementById('adminChatMessagesList');
+    if (!chatList) return;
+
+    chatList.innerHTML = messages.map(m => {
+        const isAdmin = m.sender_type === 'admin';
+        const isAi = m.sender_type === 'ai';
+        
+        let bubbleAlign = 'mr-auto bg-white text-slate-800 border border-slate-200';
+        if (isAdmin) bubbleAlign = 'ml-auto bg-brand-700 text-white';
+        else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
+
+        const senderLabel = isAdmin ? '🛡️ Tim Pengurus (Anda)' : (isAi ? '🤖 Asisten AI' : '👤 Mahasiswa');
+
+        return `
+            <div class="max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}">
+                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
+                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                    ${m.message}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    chatList.scrollTop = chatList.scrollHeight;
+}
+
+async function sendAdminMessage(event, ticketCode) {
+    event.preventDefault();
+    const input = document.getElementById('adminChatInput');
+    if (!input) return;
+
+    const messageText = input.value.trim();
+    if (!messageText) return;
+
+    input.value = '';
+
+    try {
+        const { error } = await supabaseClient
+            .from('messages')
+            .insert([
+                {
+                    ticket_code: ticketCode,
+                    sender_type: 'admin',
+                    sender_name: 'Tim Pengurus Adkesma',
+                    message: messageText
+                }
+            ]);
+
+        if (error) throw error;
+
+        // Otomatis ubah status tiket jadi 'IN_REVIEW' jika masih 'PENDING'
+        await supabaseClient
+            .from('tickets')
+            .update({ status: 'IN_REVIEW' })
+            .eq('ticket_code', ticketCode)
+            .eq('status', 'PENDING');
+
+    } catch (err) {
+        console.error('Gagal kirim pesan admin:', err);
+        showToast('Gagal mengirim balasan chat.', 'error');
+    }
+}
+
+function subscribeAdminRealtimeChat(ticketCode) {
+    if (adminChatSubscription) return;
+
+    adminChatSubscription = supabaseClient
+        .channel(`admin_chat_${ticketCode}`)
+        .on('postgres_changes', {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'messages',
+            filter: `ticket_code=eq.${ticketCode}`
+        }, payload => {
+            const chatList = document.getElementById('adminChatMessagesList');
+            if (!chatList) return;
+
+            if (chatList.querySelector('.text-center')) {
+                chatList.innerHTML = '';
+            }
+
+            const m = payload.new;
+            const isAdmin = m.sender_type === 'admin';
+            const isAi = m.sender_type === 'ai';
+
+            let bubbleAlign = 'mr-auto bg-white text-slate-800 border border-slate-200';
+            if (isAdmin) bubbleAlign = 'ml-auto bg-brand-700 text-white';
+            else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
+
+            const senderLabel = isAdmin ? '🛡️ Tim Pengurus (Anda)' : (isAi ? '🤖 Asisten AI' : '👤 Mahasiswa');
+
+            const newBubble = document.createElement('div');
+            newBubble.className = `max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}`;
+            newBubble.innerHTML = `
+                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
+                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                    ${m.message}
+                </div>
+            `;
+            chatList.appendChild(newBubble);
+            chatList.scrollTop = chatList.scrollHeight;
+        })
+        .subscribe();
+}
