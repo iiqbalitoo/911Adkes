@@ -28,7 +28,7 @@
     <!-- 🎨 TAILWIND CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- ⚙️ KONFIGURASI TAILWIND CSS (BRAND GREEN PALETTE) -->
+    <!-- ⚙️ KONFIGURASI TAILWIND CSS -->
     <script>
         tailwind.config = {
             theme: {
@@ -41,7 +41,6 @@
                             50: '#f0fdf4',
                             100: '#dcfce7',
                             500: '#10b981',
-                            600: '#059669',
                             700: '#047857',
                             800: '#065f46',
                             900: '#022c22',
@@ -61,117 +60,128 @@
 
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800">
 
-    <!-- CONTAINER TOAST NOTIFIKASI -->
-    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- CONTAINER TOAST NOTIFIKASI CUSTOM -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- NAVBAR: CLEAN EDITORIAL GLASSMORPHISM -->
-    <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40 transition-all">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    <!-- NAVBAR / HEADER MAIN -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             
-            <!-- LOGO & BRANDING -->
-            <a href="index.html" class="flex items-center gap-3.5 group">
-                <div class="w-10 h-10 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition-all duration-300">
+            <!-- LOGO & TITLE -->
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition duration-300">
                     <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
                 </div>
                 <div>
-                    <h1 class="font-bold text-xs uppercase tracking-wider text-slate-900 group-hover:text-brand-700 transition-colors">Bidang Kemahasiswaan</h1>
+                    <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition">Bidang Kemahasiswaan</h1>
                     <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
                 </div>
             </a>
 
-            <!-- DESKTOP MENU -->
-            <div class="hidden md:flex items-center gap-8 text-xs font-semibold text-slate-600">
+            <!-- MENU DESKTOP -->
+            <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
                 <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil Bidang</a>
                 <a href="struktur.html" class="hover:text-brand-700 transition py-1">Struktur Organisasi</a>
                 <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Transparansi Publik</a>
                 <a href="#faq" class="hover:text-brand-700 transition py-1">AdkesNews Feeds</a>
-                <a href="#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-5 py-2.5 rounded-xl transition shadow-sm hover:shadow-md flex items-center gap-2">
+                <a href="#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 duration-200 flex items-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                     <span>Hotline Aduan</span>
                 </a>
             </div>
 
-            <!-- MOBILE MENU BUTTON -->
-            <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 rounded-xl hover:bg-slate-100 transition">
-                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <!-- TOMBOL HAMBURGER (MOBILE ONLY) -->
+            <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 focus:outline-none rounded-xl hover:bg-slate-100 transition">
+                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
             </button>
+
         </div>
 
-        <!-- MOBILE MENU DROPDOWN -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-6 py-5 space-y-3 text-xs font-semibold text-slate-700 absolute w-full shadow-2xl">
-            <a href="profil.html" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil Bidang</a>
-            <a href="struktur.html" class="block py-2 hover:text-brand-700 border-b border-slate-100">Struktur Organisasi</a>
-            <a href="transparansi.html" class="block py-2 hover:text-brand-700 border-b border-slate-100">Transparansi Publik</a>
-            <a href="#faq" class="block py-2 hover:text-brand-700 border-b border-slate-100">AdkesNews Feeds</a>
-            <a href="#hotline" onclick="toggleMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-3 rounded-xl mt-4">Hotline Aduan</a>
+        <!-- MENU DROPDOWN MOBILE -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-xl">
+            <a href="profil.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil Bidang</a>
+            <a href="struktur.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Struktur Organisasi</a>
+            <a href="transparansi.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Transparansi Publik</a>
+            <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">AdkesNews Feeds</a>
+            <a href="#hotline" onclick="toggleMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-2.5 rounded-xl shadow-sm mt-2">
+                Hotline Aduan
+            </a>
         </div>
     </nav>
 
-    <!-- HERO & EXECUTIVE HOTLINE WIDGET -->
-    <section id="hotline" class="py-20 md:py-28 relative overflow-hidden bg-slate-900 text-white">
+    <!-- HERO SECTION: HOTLINE WIDGET -->
+    <section id="hotline" class="py-12 md:py-16 relative overflow-hidden">
         
-        <!-- Background Banner & Overlay -->
         <div class="absolute inset-0 z-0">
-            <img src="kem-has.JPG" alt="Background Tim Bidang Kemahasiswaan" class="w-full h-full object-cover filter blur-[4px] scale-105 opacity-30">
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/80 to-slate-900/40"></div>
+            <img src="kem-has.JPG" alt="Background Tim Bidang Kemahasiswaan" class="w-full h-full object-cover filter blur-[6px] scale-105">
+            <div class="absolute inset-0 bg-gradient-to-br from-brand-900/85 via-brand-800/80 to-slate-900/90 backdrop-blur-[2px]"></div>
         </div>
 
-        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+        <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
             
-            <!-- REALTIME SYSTEM STATUS TICKER -->
-            <div class="inline-flex items-center gap-2.5 px-4 py-2 bg-white/10 border border-white/20 rounded-full text-xs font-medium text-emerald-300 mb-8 shadow-sm backdrop-blur-md">
+            <!-- INDIKATOR STATUS REALTIME ADMIN -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/90 border border-white/20 rounded-full text-xs font-semibold text-slate-700 mb-4 shadow-sm backdrop-blur-md">
                 <span id="adminDotStatus" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                <span id="adminTextStatus" class="tracking-widest uppercase font-semibold text-[11px]">SYSTEM STATUS: INITIALIZING...</span>
+                <span id="adminTextStatus">Memeriksa status pengurus...</span>
             </div>
 
-            <!-- EDITORIAL TYPOGRAPHY -->
-            <h2 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-5 leading-tight">
-                Pusat Pengawalan Akademik & Aspirasi.
+            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm mb-4 backdrop-blur-md block mx-auto w-fit">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span>Pusat Layanan Aduan & Aspirasi Aktif</span>
+            </div>
+
+            <h2 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight mb-3 leading-tight drop-shadow-sm">
+                Ada Kendala Akademik, UKT, atau Fasilitas Kampus?
             </h2>
-            <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto mb-12 leading-relaxed font-normal">
-                Sampaikan kendala perkuliahan, UKT, atau fasilitas secara aman dan terenkripsi. Tim Adkesma BEM UPNVJ mengawal setiap laporan secara transparan.
+            <p class="text-emerald-100 text-xs md:text-sm max-w-2xl mx-auto mb-8 leading-relaxed font-medium">
+                Sampaikan aduan dan aspirasimu secara aman, privat, dan terawasi. Bidang Kemahasiswaan BEM UPNVJ siap mengawal masalahmu hingga tuntas.
             </p>
 
-            <!-- EXECUTIVE DOCUMENT FORM CARD (BENTO GRID STYLE) -->
-            <div class="bg-white text-slate-800 p-6 md:p-12 rounded-2xl border border-slate-200/80 text-left max-w-2xl mx-auto shadow-2xl">
-                
-                <!-- TABS -->
-                <div class="flex border-b border-slate-200 mb-8 gap-6">
-                    <button id="tabLaporBtn" onclick="switchTab('lapor')" class="pb-3 text-xs font-bold uppercase tracking-wider border-b-2 border-brand-700 text-brand-800 transition-all flex items-center gap-2">
+            <div class="bg-white/95 backdrop-blur-xl p-6 md:p-8 rounded-3xl shadow-2xl shadow-black/20 border border-white/20 text-left max-w-2xl mx-auto transition-all">
+                <div class="flex border-b border-slate-100 mb-6">
+                    <button id="tabLaporBtn" onclick="switchTab('lapor')" class="pb-3 px-4 text-xs md:text-sm font-bold border-b-2 border-brand-700 text-brand-800 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                         <span>Buat Laporan Baru</span>
                     </button>
-                    <button id="tabTrackBtn" onclick="switchTab('track'); loadLocalTicketHistory();" class="pb-3 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-all flex items-center gap-2">
+                    <button id="tabTrackBtn" onclick="switchTab('track'); loadLocalTicketHistory();" class="pb-3 px-4 text-xs md:text-sm font-bold text-slate-400 hover:text-slate-600 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         <span>Cek Status Tiket</span>
                     </button>
                 </div>
 
-                <!-- FORM LAPOR -->
-                <form id="formAduanMain" onsubmit="submitLaporan(event)" class="space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <form id="formAduanMain" onsubmit="submitLaporan(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
-                            <input type="text" id="formName" placeholder="Contoh: Budi Santoso" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800 placeholder:text-slate-400" required>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                            <input type="text" id="formName" placeholder="Contoh: Budi Santoso" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">No. WhatsApp <span class="text-red-500">*</span></label>
-                            <input type="tel" id="formPhone" placeholder="081234567890" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800 placeholder:text-slate-400" required>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp / HP <span class="text-red-500">*</span></label>
+                            <input type="tel" id="formPhone" placeholder="Contoh: 081234567890" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">NIM <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                            <input type="text" id="formNIM" placeholder="2310512000" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800 placeholder:text-slate-400">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-slate-400 font-normal">(Kosongkan jika Maba)</span></label>
+                            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Fakultas <span class="text-red-500">*</span></label>
-                            <select id="formFaculty" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800" required>
-                                <option value="" disabled selected class="text-slate-400">-- Pilih Fakultas --</option>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Fakultas <span class="text-red-500">*</span></label>
+                            <select id="formFaculty" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
+                                <option value="" disabled selected>-- Pilih Fakultas --</option>
                                 <option value="FIK">Fakultas Ilmu Komputer (FIK)</option>
                                 <option value="FEB">Fakultas Ekonomi & Bisnis (FEB)</option>
                                 <option value="FH">Fakultas Hukum (FH)</option>
-                                <option value="FISIP">Fakultas Ilmu Sosial & Politik (FISIP)</option>
+                                <option value="FISIP">Fakultas Ilmu Sosial & Ilmu Politik (FISIP)</option>
                                 <option value="FK">Fakultas Kedokteran (FK)</option>
                                 <option value="FT">Fakultas Teknik (FT)</option>
                                 <option value="FIKES">Fakultas Ilmu Kesehatan (FIKES)</option>
@@ -179,276 +189,242 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Program Studi <span class="text-red-500">*</span></label>
-                            <input type="text" id="formStudyProgram" placeholder="S1 Informatika" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800 placeholder:text-slate-400" required>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Kategori Masalah <span class="text-red-500">*</span></label>
-                            <select id="formCategory" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800" required>
-                                <option value="AKADEMIK">Perkuliahan / Layanan Akademik</option>
-                                <option value="UKT_FINANSIAL">UKT / Beasiswa / Finansial</option>
-                                <option value="FASILITAS">Sarana & Prasarana Kampus</option>
-                                <option value="KEAMANAN_DIGITAL">Penipuan / Keamanan Digital</option>
-                                <option value="ASPIRASI_GENERAL">Aspirasi / Saran General</option>
-                            </select>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-red-500">*</span></label>
+                        <input type="text" id="formStudyProgram" placeholder="Contoh: S1 Informatika" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
+                    </div>
+
+                    <hr class="border-slate-100 my-2">
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Masalah <span class="text-red-500">*</span></label>
+                        <select id="formCategory" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
+                            <option value="AKADEMIK">Perkuliahan / Layanan Akademik</option>
+                            <option value="UKT_FINANSIAL">UKT / Penyesuaian Finansial / Beasiswa</option>
+                            <option value="FASILITAS">Fasilitas & Sarana Prasarana Kampus</option>
+                            <option value="KEAMANAN_DIGITAL">Penipuan / Gangguan Keamanan Digital</option>
+                            <option value="ASPIRASI_GENERAL">Aspirasi General / Saran</option>
+                        </select>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Judul Masalah <span class="text-red-500">*</span></label>
-                        <input type="text" id="formTitle" placeholder="Misal: Kendala Input KRS / KTM Hilang" class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800 placeholder:text-slate-400" required>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Masalah <span class="text-red-500">*</span></label>
+                        <input type="text" id="formTitle" placeholder="Misal: Kendala Input KRS / KTM Hilang" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Detail Masalah <span class="text-red-500">*</span></label>
-                        <textarea id="formDescription" rows="4" placeholder="Jelaskan secara rinci kronologi masalah yang dialami..." class="w-full text-xs p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none transition-all text-slate-800 placeholder:text-slate-400" required></textarea>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Detail Masalah <span class="text-red-500">*</span></label>
+                        <textarea id="formDescription" rows="3" placeholder="Jelaskan secara rinci kronologi masalah kamu..." class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required></textarea>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Upload Lampiran Bukti <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                        <input type="file" id="formAttachment" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 transition-colors cursor-pointer border border-slate-200 rounded-xl bg-slate-50 p-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti Lampiran (Opsional)</label>
+                        <input type="file" id="formAttachment" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100 transition cursor-pointer">
                     </div>
 
-                    <button type="submit" id="btnSubmitLaporan" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs uppercase tracking-wider py-4 rounded-xl shadow-lg shadow-brand-500/20 transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-center gap-2 mt-4">
+                    <button type="submit" id="btnSubmitLaporan" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
                         <span>Kirim Laporan & Buat Tiket</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </button>
                 </form>
 
-                <!-- FORM TRACKING -->
-                <form id="formTrackMain" onsubmit="trackLaporan(event)" class="space-y-6 hidden">
+                <form id="formTrackMain" onsubmit="trackLaporan(event)" class="space-y-4 hidden">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2">Kode Tiket Pengaduan</label>
-                        <input type="text" id="inputTicketCode" placeholder="ADK-2026-001" class="w-full text-sm p-4 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none uppercase tracking-widest font-bold text-center text-slate-900 transition-all" required>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Tiket Pengaduan</label>
+                        <input type="text" id="inputTicketCode" placeholder="Contoh: ADK-2026-001" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none uppercase transition" required>
                     </div>
-                    <button type="submit" id="btnTrackCode" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs uppercase tracking-wider py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+
+                    <button type="submit" id="btnTrackCode" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
                         <span>Cek Progres Laporan</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </button>
-                    <div id="trackingResultContainer" class="hidden mt-6"></div>
-                    
-                    <div id="localHistoryContainer" class="mt-8 pt-6 border-t border-slate-200 hidden">
-                        <div class="flex items-center justify-between mb-4">
-                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">🕒 Riwayat Aduan (Perangkat Ini)</h4>
-                            <button type="button" onclick="clearLocalHistory()" class="text-[10px] text-red-500 hover:text-red-700 font-bold transition">Hapus Riwayat</button>
+
+                    <div id="trackingResultContainer" class="hidden mt-4"></div>
+
+                    <div id="localHistoryContainer" class="mt-6 pt-6 border-t border-slate-100 hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-bold text-slate-700">🕒 Riwayat Aduan di Perangkat Ini</h4>
+                            <button type="button" onclick="clearLocalHistory()" class="text-[10px] text-red-500 hover:underline font-semibold">Hapus Riwayat</button>
                         </div>
-                        <div id="localTicketList" class="space-y-3"></div>
+                        <div id="localTicketList" class="space-y-2"></div>
                     </div>
                 </form>
             </div>
         </div>
     </section>
 
-    <!-- SECTION: BENTO GRID ALUR PELAPORAN -->
-    <section class="py-24 bg-white border-t border-b border-slate-200/80">
-        <div class="max-w-6xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <span class="text-[10px] font-extrabold text-brand-700 bg-brand-50 px-4 py-2 rounded-full uppercase tracking-[0.2em] border border-brand-100">
-                    Prosedur Transparan
+    <!-- SECTION: ALUR PELAPORAN -->
+    <section class="py-12 bg-white border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="text-center mb-8">
+                <span class="text-[11px] font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full uppercase tracking-wider border border-brand-100">
+                    Alur Transparan
                 </span>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-4">3 Tahap Pengawalan Aspirasi</h3>
+                <h3 class="text-xl md:text-2xl font-extrabold text-slate-900 mt-2">3 Langkah Pengawalan Aduan</h3>
             </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="p-8 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-brand-400 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-300 group">
-                    <div class="w-12 h-12 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-6 border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-500/50 transition hover:-translate-y-1 duration-300">
+                    <div class="w-9 h-9 bg-brand-700 text-white rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </div>
-                    <span class="text-[10px] font-extrabold text-brand-700 tracking-widest uppercase block mb-1">01 / Input</span>
-                    <h4 class="font-bold text-base text-slate-900 mb-2">Pengisian Data & Bukti</h4>
-                    <p class="text-slate-500 text-xs leading-relaxed">Sampaikan detail permasalahan dan lampirkan bukti otentik untuk validasi awal oleh tim.</p>
+                    <h4 class="font-bold text-xs md:text-sm text-slate-900 mb-1">1. Isi Form & Lampirkan Bukti</h4>
+                    <p class="text-slate-500 text-[11px] leading-relaxed">Tuliskan kronologi masalah kamu secara rinci dan sertakan bukti pendukung jika ada.</p>
                 </div>
-                <div class="p-8 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-brand-400 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-300 group">
-                    <div class="w-12 h-12 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-6 border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-500/50 transition hover:-translate-y-1 duration-300">
+                    <div class="w-9 h-9 bg-brand-700 text-white rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
                     </div>
-                    <span class="text-[10px] font-extrabold text-brand-700 tracking-widest uppercase block mb-1">02 / Tracking</span>
-                    <h4 class="font-bold text-base text-slate-900 mb-2">Penerbitan Kode Tiket</h4>
-                    <p class="text-slate-500 text-xs leading-relaxed">Sistem merilis kode unik untuk memantau status perkembangan secara real-time kapan pun.</p>
+                    <h4 class="font-bold text-xs md:text-sm text-slate-900 mb-1">2. Dapatkan Kode Tiket Unik</h4>
+                    <p class="text-slate-500 text-[11px] leading-relaxed">Sistem akan merilis Kode Tiket resmi untuk memantau status tindak lanjut tim Adkesma.</p>
                 </div>
-                <div class="p-8 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-brand-400 hover:shadow-xl hover:shadow-brand-500/5 transition-all duration-300 group">
-                    <div class="w-12 h-12 bg-white text-brand-600 rounded-xl flex items-center justify-center mb-6 border border-slate-200/80 shadow-sm group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-500/50 transition hover:-translate-y-1 duration-300">
+                    <div class="w-9 h-9 bg-brand-700 text-white rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                    <span class="text-[10px] font-extrabold text-brand-700 tracking-widest uppercase block mb-1">03 / Resolution</span>
-                    <h4 class="font-bold text-base text-slate-900 mb-2">Tindak Lanjut & Audiensi</h4>
-                    <p class="text-slate-500 text-xs leading-relaxed">Aduan dibawa ke meja birokrasi fakultas atau rektorat hingga tercapai solusi konkrit.</p>
+                    <h4 class="font-bold text-xs md:text-sm text-slate-900 mb-1">3. Pengawalan Hingga Tuntas</h4>
+                    <p class="text-slate-500 text-[11px] leading-relaxed">Aduan diproses, didiskusikan ke pihak Dekanat/Rektorat, dan hasilnya diperbarui secara transparan.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- SECTION: ADKESNEWS CURATED GALLERY FEEDS -->
-    <section id="faq" class="py-24 bg-slate-50 scroll-mt-10">
-        <div class="max-w-7xl mx-auto px-6">
+    <!-- SEKSYEN ADKESNEWS LIVE FEEDS -->
+    <section id="faq" class="py-16 bg-slate-50 border-t border-slate-200/80 scroll-mt-10">
+        <div class="max-w-6xl mx-auto px-4">
             
-            <div class="text-center mb-16">
-                <span class="text-[10px] font-extrabold text-brand-700 bg-brand-100 px-4 py-2 rounded-full uppercase tracking-[0.2em] border border-brand-200">
-                    AdkesNews Feeds
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider border border-brand-200">
+                    AdkesNews Live Feeds
                 </span>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-4 mb-3">
-                    Pusat Edukasi & Informasi Kampus
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
+                    Pusat Informasi & Panduan Layanan Mahasiswa
                 </h2>
                 <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
-                    Terintegrasi langsung dari Instagram resmi Adkesma. Geser poster untuk membaca panduan lengkap.
+                    Terintegrasi langsung dari Instagram resmi Adkesma. Geser poster untuk membaca informasi lengkap!
                 </p>
             </div>
 
-            <!-- CURATED GALLERY CONTAINER -->
-            <div class="relative px-4 md:px-10 mb-12 group">
-                <button class="swiper-btn-prev absolute left-0 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white hover:bg-slate-50 text-slate-700 hover:text-brand-700 rounded-full shadow-xl border border-slate-200 flex items-center justify-center transition-all">
+            <div class="relative px-2 md:px-8 mb-10 group">
+                <button class="swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                 </button>
-                <button class="swiper-btn-next absolute right-0 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white hover:bg-slate-50 text-slate-700 hover:text-brand-700 rounded-full shadow-xl border border-slate-200 flex items-center justify-center transition-all">
+
+                <button class="swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                 </button>
 
                 <div class="swiper adkesnewsSwiper !pb-12">
                     <div class="swiper-wrapper items-start">
-                        <!-- Post 1 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">PUBLIKASI RESMI</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 2 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">EDUKASI KAMPUS</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 3 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">KAJIAN PUBLIK</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 4 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">INFO AKADEMIK</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Dawc1tgCco9/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 5 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">ADVOKASI KAMPUS</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaZme6WCZBR/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 6 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">PANDUAN MABA</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaCW7mBCX2n/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 7 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">INFORMASI UKT</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZolI3FpgBD/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 8 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">SIARAN PERS</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZey9uaiddd/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 9 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">KAJIAN STRATEGIS</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZZ3vZICTER/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 10 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">HOTLINE ADKESMA</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZG3yhmiQdA/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
-                        <!-- Post 11 -->
-                        <div class="swiper-slide">
-                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                                <span class="text-[9px] font-extrabold text-brand-700 uppercase tracking-[0.2em] block mb-2 px-1">KABINET GELORA</span>
-                                <div class="flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DYt2KvqiQnZ/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div>
-                            </div>
-                        </div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Dawc1tgCco9/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaZme6WCZBR/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaCW7mBCX2n/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZolI3FpgBD/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZey9uaiddd/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZZ3vZICTER/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZG3yhmiQdA/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
+                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DYt2KvqiQnZ/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
                     </div>
                     <div class="swiper-pagination"></div>
                 </div>
             </div>
 
             <div class="text-center">
-                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-xl transition shadow-sm">
-                    <span>Kunjungi Instagram Adkesma (@kemahasiswaan_bemupnvj)</span>
+                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition hover:shadow-lg hover:-translate-y-0.5">
+                    <span>Buka Instagram Adkesma (@kemahasiswaan_bemupnvj)</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 </a>
             </div>
+
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-slate-900 text-slate-400 text-xs py-16 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+    <!-- FOOTER UTAMA (LENGKAP) -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-12 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-                <div class="flex items-center gap-3 text-white font-bold text-sm mb-3">
-                    <div class="w-8 h-8 bg-brand-500 rounded-lg overflow-hidden flex items-center justify-center">
-                        <img src="Profil Kemhas.jpg" alt="Logo">
+                <div class="flex items-center gap-2 text-white font-bold text-sm mb-2">
+                    <div class="w-7 h-7 bg-brand-500 text-slate-900 rounded-lg flex items-center justify-center font-extrabold text-xs overflow-hidden">
+                        <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan">
                     </div>
                     Bidang Kemahasiswaan
                 </div>
                 <p class="text-slate-400 text-xs leading-relaxed">
                     BEM UPN "Veteran" Jakarta<br>
-                    Gedung BEM UPNVJ, Kampus Pondok Labu.
+                    Gedung BEM UPNVJ, Kampus Pondok Labu, Jakarta Selatan.
                 </p>
             </div>
+
             <div>
-                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Navigasi Utama</h4>
-                <ul class="space-y-2.5 text-xs">
-                    <li><a href="profil.html" class="hover:text-white transition">Profil Bidang</a></li>
-                    <li><a href="struktur.html" class="hover:text-white transition">Struktur Organisasi</a></li>
-                    <li><a href="transparansi.html" class="hover:text-white transition">Transparansi Publik</a></li>
-                    <li><a href="#hotline" class="hover:text-white transition">Hotline Aduan</a></li>
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Navigasi Cepat</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="profil.html" class="hover:text-emerald-400 transition">Profil Bidang Kemahasiswaan</a></li>
+                    <li><a href="struktur.html" class="hover:text-emerald-400 transition">Struktur Organisasi</a></li>
+                    <li><a href="transparansi.html" class="hover:text-emerald-400 transition">Transparansi Publik</a></li>
+                    <li><a href="#faq" class="hover:text-emerald-400 transition">AdkesNews Feeds</a></li>
+                    <li><a href="#hotline" class="hover:text-emerald-400 transition">Hotline & Aduan</a></li>
                 </ul>
             </div>
+
             <div>
-                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Kanal Resmi</h4>
-                <ul class="space-y-2.5 text-xs">
-                    <li><a href="https://line.me/R/ti/p/@319wpvoi" target="_blank" class="hover:text-white transition">LINE Official: <strong>#911Adkes</strong></a></li>
-                    <li><a href="https://instagram.com/bem_upnvj" target="_blank" class="hover:text-white transition">Instagram BEM: <strong>@bem_upnvj</strong></a></li>
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Kanal Resmi & Kontak</h4>
+                <ul class="space-y-2 text-xs">
+                    <li>
+                        <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <span>LINE Official: <strong>#911Adkes</strong></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://instagram.com/bem_upnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>Instagram BEM UPNVJ: <strong>@bem_upnvj</strong></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h5m-5 0V12m0 0h3m-3 0h-3"></path></svg>
+                            <span>Instagram Kemahasiswaan: <strong>@kemahasiswaan_bemupnvj</strong></span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>
-        <div class="max-w-7xl mx-auto px-6 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
+
+        <div class="max-w-6xl mx-auto px-4 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
             © 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved.
         </div>
     </footer>
 
     <!-- MODAL SUKSES TIKET -->
-    <div id="successTicketModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-8 text-center shadow-2xl">
-            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+    <div id="successTicketModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border border-slate-100">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
             </div>
-            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Laporan Berhasil Terkirim</h3>
-            <p class="text-xs text-slate-500 mb-6 leading-relaxed">Simpan kode unik berikut untuk melacak perkembangan aduan Anda.</p>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 flex flex-col items-center justify-center">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Kode Tiket Anda</span>
-                <span id="displayTicketCode" class="text-xl font-black text-brand-800 tracking-widest">ADK-XXXX</span>
-                <button onclick="copyTicketCode()" class="mt-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg transition shadow-sm">Salin Kode</button>
+            
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Aduan Berhasil Terkirim!</h3>
+            <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                Simpan dan catat <strong>Kode Tiket</strong> di bawah ini untuk memantau progres penanganan aduanmu di menu Tracking.
+            </p>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 flex items-center justify-between">
+                <div class="text-left">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Kode Tiket Anda</span>
+                    <span id="displayTicketCode" class="text-lg font-extrabold text-brand-800 tracking-wider">ADK-XXXX-XXX</span>
+                </div>
+                <button onclick="copyTicketCode()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5 active:scale-95">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    <span>Salin Kode</span>
+                </button>
             </div>
-            <button onclick="closeSuccessModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition">Tutup & Cek Status</button>
+
+            <button onclick="closeSuccessModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+                Tutup & Selesai
+            </button>
         </div>
     </div>
 
@@ -458,6 +434,7 @@
             const mobileMenu = document.getElementById('mobileMenu');
             const iconHamburger = document.getElementById('iconHamburger');
             const iconClose = document.getElementById('iconClose');
+            
             mobileMenu.classList.toggle('hidden');
             iconHamburger.classList.toggle('hidden');
             iconClose.classList.toggle('hidden');
@@ -472,38 +449,50 @@
             if (tab === 'lapor') {
                 laporForm.classList.remove('hidden');
                 trackForm.classList.add('hidden');
-                laporBtn.className = "pb-3 text-xs font-bold uppercase tracking-wider border-b-2 border-brand-700 text-brand-800 transition-all flex items-center gap-2";
-                trackBtn.className = "pb-3 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-all flex items-center gap-2";
+                laporBtn.className = "pb-3 px-4 text-xs md:text-sm font-bold border-b-2 border-brand-700 text-brand-800 transition flex items-center gap-2";
+                trackBtn.className = "pb-3 px-4 text-xs md:text-sm font-bold text-slate-400 hover:text-slate-600 transition flex items-center gap-2";
             } else {
                 laporForm.classList.add('hidden');
                 trackForm.classList.remove('hidden');
-                trackBtn.className = "pb-3 text-xs font-bold uppercase tracking-wider border-b-2 border-brand-700 text-brand-800 transition-all flex items-center gap-2";
-                laporBtn.className = "pb-3 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-all flex items-center gap-2";
+                trackBtn.className = "pb-3 px-4 text-xs md:text-sm font-bold border-b-2 border-brand-700 text-brand-800 transition flex items-center gap-2";
+                laporBtn.className = "pb-3 px-4 text-xs md:text-sm font-bold text-slate-400 hover:text-slate-600 transition flex items-center gap-2";
             }
         }
     </script>
 
-    <!-- SWIPER & EMBED JS -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script async src="https://www.instagram.com/embed.js"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            new Swiper('.adkesnewsSwiper', {
+            const swiper = new Swiper('.adkesnewsSwiper', {
                 slidesPerView: 1,
                 spaceBetween: 24,
                 loop: true,
-                autoplay: { delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true },
-                pagination: { el: '.swiper-pagination', clickable: true },
-                navigation: { nextEl: '.swiper-btn-next', prevEl: '.swiper-btn-prev' },
-                breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+                autoplay: {
+                    delay: 2000,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                navigation: {
+                    nextEl: '.swiper-btn-next',
+                    prevEl: '.swiper-btn-prev',
+                },
+                breakpoints: {
+                    640: { slidesPerView: 2 },
+                    1024: { slidesPerView: 3 }
+                }
             });
         });
     </script>
 
-    <!-- CORE LOGIC APP SCRIPT -->
     <script src="app.js"></script>
 
-    <!-- TYPEBOT WIDGET -->
+    <!-- TYPEBOT EMBED WIDGET -->
     <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js"></script>
     <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
 </body>
