@@ -30,7 +30,6 @@ async function submitLaporan(event) {
 
         let attachmentUrl = null;
 
-        // Jika ada file lampiran yang diupload
         if (fileInput.files.length > 0) {
             const file = fileInput.files[0];
             const fileExt = file.name.split('.').pop();
@@ -50,7 +49,6 @@ async function submitLaporan(event) {
             attachmentUrl = publicUrlData.publicUrl;
         }
 
-        // SIMPAN KE SUPABASE DAN AMBIL KODE TIKET RESMI DARI DATABASE (BERURUTAN)
         const { data: insertedData, error: insertError } = await supabaseClient
             .from('tickets')
             .insert([{
@@ -70,18 +68,14 @@ async function submitLaporan(event) {
 
         if (insertError) throw insertError;
 
-        // Ambil kode tiket yang benar-benar dibuat oleh database (misal: ADK-2026-020)
         const ticketCode = insertedData.ticket_code;
         generatedTicketCode = ticketCode;
 
-        // Simpan kode tiket asli ke localStorage perangkat
         saveTicketToLocal(ticketCode);
 
-        // Tampilkan Modal Sukses dengan kode yang akurat
         document.getElementById('displayTicketCode').innerText = ticketCode;
         document.getElementById('successTicketModal').classList.remove('hidden');
 
-        // Reset Form
         document.getElementById('formAduanMain').reset();
 
     } catch (err) {
@@ -94,7 +88,7 @@ async function submitLaporan(event) {
 }
 
 // ==========================================
-// 2. TRACKING STATUS TIKET (DIOPTIMALKAN)
+// 2. TRACKING STATUS TIKET (DIOPTIMALKAN + CHAT BUTTON)
 // ==========================================
 async function trackLaporan(event) {
     event.preventDefault();
@@ -110,7 +104,6 @@ async function trackLaporan(event) {
     resultContainer.classList.add('hidden');
 
     try {
-        // Cari tiket secara fleksibel berdasarkan kemiripan teks di database
         const { data: tickets, error } = await supabaseClient
             .from('tickets')
             .select('*')
@@ -126,7 +119,6 @@ async function trackLaporan(event) {
             return;
         }
 
-        // Ambil hasil pencocokan yang paling akurat
         const ticket = tickets[0];
 
         const badgeColor = {
@@ -163,6 +155,32 @@ async function trackLaporan(event) {
                     <span class="text-[10px] text-brand-700 font-bold uppercase block mb-1">💬 Catatan / Tindak Lanjut Tim Adkesma:</span>
                     <p class="text-slate-600 text-xs italic">${ticket.admin_notes || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
                 </div>
+
+                <!-- TOMBOL BUKA CHAT -->
+                <div class="pt-2">
+                    <button onclick="openChatRoom('${ticket.ticket_code}')" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        <span>Buka Ruang Diskusi / Live Chat</span>
+                    </button>
+                </div>
+
+                <!-- KOTAK MODAL CHAT -->
+                <div id="chatModal" class="hidden mt-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-left">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                            <h4 class="text-xs font-bold text-slate-800">Diskusi Tiket: <span id="chatTicketTitle">${ticket.ticket_code}</span></h4>
+                        </div>
+                        <button onclick="closeChatRoom()" class="text-slate-400 hover:text-slate-600 text-xs font-bold">Tutup ✕</button>
+                    </div>
+                    <div id="chatMessagesList" class="h-60 overflow-y-auto space-y-3 p-2 bg-slate-50 rounded-xl border border-slate-100 text-xs mb-3">
+                        <div class="text-center text-slate-400 py-10">Memuat percakapan...</div>
+                    </div>
+                    <form onsubmit="sendChatMessage(event, '${ticket.ticket_code}')" class="flex gap-2">
+                        <input type="text" id="chatInputMessage" placeholder="Tulis pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
+                        <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
+                    </form>
+                </div>
             </div>
         `;
         resultContainer.classList.remove('hidden');
@@ -175,6 +193,7 @@ async function trackLaporan(event) {
         btnTrack.innerHTML = `<span>Cek Progres Laporan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>`;
     }
 }
+
 // ==========================================
 // 3. RIWAYAT TIKET LOKAL (LOCALSTORAGE)
 // ==========================================
@@ -258,7 +277,181 @@ function clearLocalHistory() {
 }
 
 // ==========================================
-// 4. MODAL & TOAST HELPERS
+// 4. LIVE CHAT & AI CHATBOT SYSTEM
+// ==========================================
+let currentChatSubscription = null;
+
+async function openChatRoom(ticketCode) {
+    const chatModal = document.getElementById('chatModal');
+    if (!chatModal) return;
+
+    chatModal.classList.remove('hidden');
+    document.getElementById('chatTicketTitle').innerText = ticketCode;
+    
+    await loadMessages(ticketCode);
+    subscribeToRealtimeChat(ticketCode);
+}
+
+function closeChatRoom() {
+    const chatModal = document.getElementById('chatModal');
+    if (chatModal) chatModal.classList.add('hidden');
+
+    if (currentChatSubscription) {
+        supabaseClient.removeChannel(currentChatSubscription);
+        currentChatSubscription = null;
+    }
+}
+
+async function loadMessages(ticketCode) {
+    const chatList = document.getElementById('chatMessagesList');
+    if (!chatList) return;
+
+    try {
+        const { data: messages, error } = await supabaseClient
+            .from('messages')
+            .select('*')
+            .eq('ticket_code', ticketCode)
+            .order('created_at', { ascending: true });
+
+        if (error) throw error;
+
+        if (!messages || messages.length === 0) {
+            chatList.innerHTML = `
+                <div class="text-center text-slate-400 py-8">
+                    <p class="font-bold text-slate-600">Belum ada percakapan.</p>
+                    <p class="text-[10px] mt-1">Kirim pesan di bawah. Tim Adkesma atau Asisten AI siap membantu!</p>
+                </div>`;
+            return;
+        }
+
+        renderMessagesList(messages);
+    } catch (err) {
+        console.error('Gagal memuat pesan:', err);
+        chatList.innerHTML = `<div class="text-center text-red-500 py-4">Gagal memuat riwayat chat.</div>`;
+    }
+}
+
+function renderMessagesList(messages) {
+    const chatList = document.getElementById('chatMessagesList');
+    if (!chatList) return;
+
+    chatList.innerHTML = messages.map(m => {
+        const isStudent = m.sender_type === 'student';
+        const bubbleAlign = isStudent ? 'ml-auto bg-brand-700 text-white' : 'mr-auto bg-white text-slate-800 border border-slate-200';
+        const senderLabel = isStudent ? 'Anda (Mahasiswa)' : (m.sender_type === 'ai' ? '🤖 Asisten AI Adkesma' : `🛡️ ${m.sender_name}`);
+
+        return `
+            <div class="max-w-[85%] ${isStudent ? 'text-right' : 'text-left'}">
+                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
+                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                    ${m.message}
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    chatList.scrollTop = chatList.scrollHeight;
+}
+
+async function sendChatMessage(event, ticketCode) {
+    event.preventDefault();
+    const input = document.getElementById('chatInputMessage');
+    if (!input) return;
+
+    const messageText = input.value.trim();
+    if (!messageText) return;
+
+    input.value = '';
+
+    try {
+        const { error } = await supabaseClient
+            .from('messages')
+            .insert([
+                {
+                    ticket_code: ticketCode,
+                    sender_type: 'student',
+                    sender_name: 'Mahasiswa',
+                    message: messageText
+                }
+            ]);
+
+        if (error) throw error;
+
+        setTimeout(async () => {
+            await triggerAiResponseIfNeeded(ticketCode, messageText);
+        }, 2000);
+
+    } catch (err) {
+        console.error('Gagal mengirim pesan:', err);
+        showToast('Gagal mengirim pesan.', 'error');
+    }
+}
+
+async function triggerAiResponseIfNeeded(ticketCode, userMessage) {
+    try {
+        const lowerMsg = userMessage.toLowerCase();
+        let aiReply = "Halo! Terima kasih sudah menyampaikan pesan. Tim Pengurus Adkesma BEM UPNVJ akan segera meninjau pesan ini pada jam operasional.";
+
+        if (lowerMsg.includes('ktm') || lowerMsg.includes('hilang') || lowerMsg.includes('rusak')) {
+            aiReply = "🤖 [AI Bot]: Untuk pengurusan KTM yang hilang atau rusak, silakan siapkan surat kehilangan dari kepolisian (jika hilang) serta laporan ke bagian kemahasiswaan fakultas atau melalui panduan di feed Instagram @kemahasiswaan_bemupnvj.";
+        } else if (lowerMsg.includes('ukt') || lowerMsg.includes('banding') || lowerMsg.includes('finansial')) {
+            aiReply = "🤖 [AI Bot]: Terkait kendala UKT dan penyesuaian finansial, pastikan kamu memantau pengumuman resmi di SINTAMI/LeADS serta menyertakan berkas pendukung yang valid pada aduan ini.";
+        }
+
+        await supabaseClient
+            .from('messages')
+            .insert([
+                {
+                    ticket_code: ticketCode,
+                    sender_type: 'ai',
+                    sender_name: 'Asisten AI Adkesma',
+                    message: aiReply
+                }
+            ]);
+    } catch (err) {
+        console.error('AI Bot Error:', err);
+    }
+}
+
+function subscribeToRealtimeChat(ticketCode) {
+    if (currentChatSubscription) return;
+
+    currentChatSubscription = supabaseClient
+        .channel(`chat_${ticketCode}`)
+        .on('postgres_changes', {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'messages',
+            filter: `ticket_code=eq.${ticketCode}`
+        }, payload => {
+            const chatList = document.getElementById('chatMessagesList');
+            if (!chatList) return;
+
+            if (chatList.querySelector('.text-center')) {
+                chatList.innerHTML = '';
+            }
+
+            const m = payload.new;
+            const isStudent = m.sender_type === 'student';
+            const bubbleAlign = isStudent ? 'ml-auto bg-brand-700 text-white' : 'mr-auto bg-white text-slate-800 border border-slate-200';
+            const senderLabel = isStudent ? 'Anda (Mahasiswa)' : (m.sender_type === 'ai' ? '🤖 Asisten AI Adkesma' : `🛡️ ${m.sender_name}`);
+
+            const newBubble = document.createElement('div');
+            newBubble.className = `max-w-[85%] ${isStudent ? 'text-right' : 'text-left'}`;
+            newBubble.innerHTML = `
+                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
+                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                    ${m.message}
+                </div>
+            `;
+            chatList.appendChild(newBubble);
+            chatList.scrollTop = chatList.scrollHeight;
+        })
+        .subscribe();
+}
+
+// ==========================================
+// 5. MODAL & TOAST HELPERS
 // ==========================================
 function copyTicketCode() {
     if (!generatedTicketCode) return;
