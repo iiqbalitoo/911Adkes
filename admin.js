@@ -9,9 +9,10 @@ const ADMIN_PIN = '123456';
 let selectedTicketId = null;
 let currentFilter = 'ALL';
 let allTickets = [];
+let adminPresenceChannel = null;
 
 // ==========================================
-// 1. VERIFIKASI PIN ADMIN
+// 1. VERIFIKASI PIN ADMIN & AKTIFKAN PRESENCE
 // ==========================================
 function verifyPin(event) {
     event.preventDefault();
@@ -22,11 +23,40 @@ function verifyPin(event) {
     if (inputPin === ADMIN_PIN) {
         pinModal.classList.add('hidden');
         showToast('Berhasil masuk sebagai Admin!', 'success');
+        
+        // Aktifkan sinyal online/standby ke halaman publik
+        initAdminPresence();
+        
         loadTickets();
     } else {
         errorMsg.classList.remove('hidden');
         document.getElementById('adminPinInput').value = '';
     }
+}
+
+// ==========================================
+// KODE REALTIME ADMIN PRESENCE (AGAR STATUS ONLINE BERFUNGSI)
+// ==========================================
+function initAdminPresence() {
+    if (adminPresenceChannel) return;
+
+    adminPresenceChannel = supabaseClient.channel('adkesma_admin_presence', {
+        config: {
+            presence: {
+                key: 'admin_session_' + Math.random().toString(36).substring(2, 9)
+            }
+        }
+    });
+
+    adminPresenceChannel.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+            await adminPresenceChannel.track({
+                online_at: new Date().toISOString(),
+                role: 'Tim Pengurus Adkesma Standby'
+            });
+            console.log("Status Admin: Terdeteksi Online di Server Realtime");
+        }
+    });
 }
 
 // ==========================================
@@ -128,12 +158,10 @@ function renderTickets() {
 
     let filtered = allTickets;
 
-    // Filter berdasarkan tab status aktif
     if (currentFilter !== 'ALL') {
         filtered = filtered.filter(t => t.status === currentFilter);
     }
 
-    // Filter berdasarkan pencarian
     if (searchQuery !== '') {
         filtered = filtered.filter(t => 
             (t.ticket_code && t.ticket_code.toLowerCase().includes(searchQuery)) || 
@@ -292,6 +320,9 @@ async function openDetailModal(ticketId) {
 
         modal.classList.remove('hidden');
 
+        // Buka chat realtime untuk tiket ini
+        openAdminChat(ticket.ticket_code);
+
     } catch (err) {
         showToast('Gagal memuat detail tiket: ' + err.message, 'error');
     }
@@ -300,6 +331,7 @@ async function openDetailModal(ticketId) {
 function closeModal() {
     document.getElementById('detailModal').classList.add('hidden');
     selectedTicketId = null;
+    closeAdminChat();
 }
 
 // ==========================================
@@ -486,7 +518,10 @@ async function sendAdminMessage(event, ticketCode) {
 }
 
 function subscribeAdminRealtimeChat(ticketCode) {
-    if (adminChatSubscription) return;
+    if (adminChatSubscription) {
+        supabaseClient.removeChannel(adminChatSubscription);
+        adminChatSubscription = null;
+    }
 
     adminChatSubscription = supabaseClient
         .channel(`admin_chat_${ticketCode}`)
