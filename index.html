@@ -479,7 +479,7 @@
     </section>
 
 <!-- =================================================== -->
-<!-- SEKSYEN ADKESNEWS LIVE FEEDS (11 POSTS AUTO-SLIDE) -->
+<!-- SEKSYEN ADKESNEWS LIVE FEEDS (WITH NAV ARROWS)     -->
 <!-- =================================================== -->
 
 <!-- SWIPER CSS (Library Slider) -->
@@ -501,140 +501,97 @@
             </p>
         </div>
 
-        <!-- SWIPER CAROUSEL CONTAINER -->
-        <div class="relative px-2 md:px-6 mb-10">
+        <!-- SWIPER CAROUSEL CONTAINER WITH ARROWS -->
+        <div class="relative px-2 md:px-8 mb-10 group">
+            
+            <!-- ⬅️ TOMBOL ARROW KIRI (PREV) -->
+            <button class="swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+
+            <!-- ➡️ TOMBOL ARROW KANAN (NEXT) -->
+            <button class="swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+
+            <!-- SLIDER WRAPPER -->
             <div class="swiper adkesnewsSwiper !pb-12">
                 <div class="swiper-wrapper items-start">
                     
                     <!-- POST 1 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 2 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 3 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 4 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/Dawc1tgCco9/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Dawc1tgCco9/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 5 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DaZme6WCZBR/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaZme6WCZBR/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 6 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DaCW7mBCX2n/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaCW7mBCX2n/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 7 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DZolI3FpgBD/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZolI3FpgBD/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 8 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DZey9uaiddd/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZey9uaiddd/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 9 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DZZ3vZICTER/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZZ3vZICTER/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 10 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DZG3yhmiQdA/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZG3yhmiQdA/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
                     <!-- POST 11 -->
                     <div class="swiper-slide">
                         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden">
-                            <blockquote 
-                                class="instagram-media" 
-                                data-instgrm-permalink="https://www.instagram.com/p/DYt2KvqiQnZ/" 
-                                data-instgrm-version="14" 
-                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                            </blockquote>
+                            <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DYt2KvqiQnZ/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>
                         </div>
                     </div>
 
@@ -659,7 +616,7 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script async src="https://www.instagram.com/embed.js"></script>
 
-    <!-- INISIALISASI SWIPER -->
+    <!-- INISIALISASI SWIPER WITH NAV ARROWS -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const swiper = new Swiper('.adkesnewsSwiper', {
@@ -667,13 +624,17 @@
                 spaceBetween: 24,
                 loop: true,
                 autoplay: {
-                    delay: 3500,
+                    delay: 2000,
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true
                 },
                 pagination: {
                     el: '.swiper-pagination',
                     clickable: true,
+                },
+                navigation: {
+                    nextEl: '.swiper-btn-next',
+                    prevEl: '.swiper-btn-prev',
                 },
                 breakpoints: {
                     640: { slidesPerView: 2 },
