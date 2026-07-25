@@ -295,3 +295,35 @@ function showToast(message, type = 'success') {
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }
+
+// ==========================================
+// 5. REALTIME ADMIN PRESENCE LISTENER
+// ==========================================
+function initAdminPresenceListener() {
+    const dotStatus = document.getElementById('adminDotStatus');
+    const textStatus = document.getElementById('adminTextStatus');
+    
+    if (!dotStatus || !textStatus) return;
+
+    const presenceChannel = supabaseClient.channel('adkesma_admin_presence');
+
+    presenceChannel
+        .on('presence', { event: 'sync' }, () => {
+            const state = presenceChannel.presenceState();
+            const activeAdmins = Object.values(state).flat();
+            const isOnline = activeAdmins.length > 0;
+
+            if (isOnline) {
+                dotStatus.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                textStatus.innerHTML = "Tim Adkesma: <strong class='text-emerald-700'>Online / Standby</strong>";
+            } else {
+                dotStatus.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+                textStatus.innerHTML = "Tim Adkesma: <span class='text-slate-500'>Offline (Pesan dibalas berkala)</span>";
+            }
+        })
+        .subscribe();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initAdminPresenceListener();
+});
