@@ -478,74 +478,127 @@
         </div>
     </section>
 
-    <!-- SEKSYEN ADKESNEWS INTEGRASI DIRECT INSTAGRAM -->
-    <section id="faq" class="py-16 bg-slate-50 border-t border-slate-200/80 scroll-mt-10">
-        <div class="max-w-6xl mx-auto px-4">
-            
-            <!-- JUDUL SEKSYEN -->
-            <div class="text-center mb-10">
-                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider border border-brand-200">
-                    AdkesNews Live Feeds
-                </span>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
-                    Pusat Informasi & Panduan Layanan Mahasiswa
-                </h2>
-                <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
-                    Terintegrasi langsung dari Instagram resmi Adkesma. Bisa digeser dan dibaca langsung dari website!
-                </p>
-            </div>
+   <!-- =================================================== -->
+<!-- SEKSYEN ADKESNEWS LIVE FEEDS (AUTO-SLIDE CAROUSEL) -->
+<!-- =================================================== -->
 
-            <!-- GRID CONTAINER INTEGRASI IG -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 items-start">
-                
-                <!-- POST 1: INFORMASI BEASISWA -->
-                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px] hover:shadow-md transition">
-                    <blockquote 
-                        class="instagram-media" 
-                        data-instgrm-captioned 
-                        data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" 
-                        data-instgrm-version="14" 
-                        style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                    </blockquote>
-                </div>
+<!-- 1. SWIPER CSS (Library Slider) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-                <!-- POST 2: BANDING UKT -->
-                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px] hover:shadow-md transition">
-                    <blockquote 
-                        class="instagram-media" 
-                        data-instgrm-captioned 
-                        data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" 
-                        data-instgrm-version="14" 
-                        style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                    </blockquote>
-                </div>
-
-                <!-- POST 3: RESET PASSWORD MAHASISWA -->
-                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px] hover:shadow-md transition">
-                    <blockquote 
-                        class="instagram-media" 
-                        data-instgrm-captioned 
-                        data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" 
-                        data-instgrm-version="14" 
-                        style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                    </blockquote>
-                </div>
-
-            </div>
-
-            <!-- TOMBOL PROFIL UTAMA -->
-            <div class="text-center">
-                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition hover:shadow-lg hover:-translate-y-0.5">
-                    <span>Buka Instagram Adkesma (@kemahasiswaan_bemupnvj)</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                </a>
-            </div>
-
+<section id="faq" class="py-16 bg-slate-50 border-t border-slate-200/80 scroll-mt-10">
+    <div class="max-w-6xl mx-auto px-4">
+        
+        <!-- JUDUL SEKSYEN -->
+        <div class="text-center mb-10">
+            <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider border border-brand-200">
+                AdkesNews Live Feeds
+            </span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
+                Pusat Informasi & Panduan Layanan Mahasiswa
+            </h2>
+            <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
+                Terintegrasi langsung dari Instagram resmi Adkesma. Geser otomatis untuk menjelajahi seluruh informasi!
+            </p>
         </div>
 
-        <!-- SCRIPT RESMI INSTAGRAM -->
-        <script async src="https://www.instagram.com/embed.js"></script>
-    </section>
+        <!-- SWIPER CAROUSEL CONTAINER -->
+        <div class="relative px-2 md:px-6 mb-10">
+            <div class="swiper adkesnewsSwiper !pb-12">
+                <div class="swiper-wrapper items-start">
+                    
+                    <!-- POST 1: INFORMASI BEASISWA -->
+                    <div class="swiper-slide">
+                        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition">
+                            <blockquote 
+                                class="instagram-media" 
+                                data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" 
+                                data-instgrm-version="14" 
+                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                            </blockquote>
+                        </div>
+                    </div>
+
+                    <!-- POST 2: BANDING UKT -->
+                    <div class="swiper-slide">
+                        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition">
+                            <blockquote 
+                                class="instagram-media" 
+                                data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" 
+                                data-instgrm-version="14" 
+                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                            </blockquote>
+                        </div>
+                    </div>
+
+                    <!-- POST 3: RESET PASSWORD MAHASISWA -->
+                    <div class="swiper-slide">
+                        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition">
+                            <blockquote 
+                                class="instagram-media" 
+                                data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" 
+                                data-instgrm-version="14" 
+                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                            </blockquote>
+                        </div>
+                    </div>
+
+                    <!-- POST 4 (CONTOH TAMBAHAN): TINGGAL GANTI LINK IG-NYA -->
+                    <div class="swiper-slide">
+                        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition">
+                            <blockquote 
+                                class="instagram-media" 
+                                data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" 
+                                data-instgrm-version="14" 
+                                style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                            </blockquote>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- PAGINASI TITIK-TITIK DI BAWAH -->
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+
+        <!-- TOMBOL PROFIL UTAMA -->
+        <div class="text-center">
+            <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition hover:shadow-lg hover:-translate-y-0.5">
+                <span>Buka Instagram Adkesma (@kemahasiswaan_bemupnvj)</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- 2. SCRIPT RESMI SWIPER & INSTAGRAM EMBED -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script async src="https://www.instagram.com/embed.js"></script>
+
+    <!-- 3. INISIALISASI AUTO-SLIDE -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const swiper = new Swiper('.adkesnewsSwiper', {
+                slidesPerView: 1,
+                spaceBetween: 24,
+                loop: true,
+                autoplay: {
+                    delay: 3500, // Durasi perpindahan (3.5 detik)
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true // Auto-slide pause saat kursor di atas postingan
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                breakpoints: {
+                    640: { slidesPerView: 2 },  // Tablet: tampil 2 card
+                    1024: { slidesPerView: 3 }  // Laptop/Desktop: tampil 3 card
+                }
+            });
+        });
+    </script>
+</section>
 
     <!-- SEKSYEN KANAL ADUAN & MEDIA SOSIAL -->
     <section id="hotline-kanals" class="py-16 bg-white border-t border-slate-200/80">
