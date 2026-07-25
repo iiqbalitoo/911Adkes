@@ -139,6 +139,7 @@ async function trackLaporan(event) {
             day: 'numeric', month: 'long', year: 'numeric'
         });
 
+        // Menggunakan DIV alih-alih FORM untuk menghindari nested-form HTML error
         resultContainer.innerHTML = `
             <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-3 text-left shadow-sm">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -162,7 +163,7 @@ async function trackLaporan(event) {
                     <p class="text-slate-600 text-xs italic">${ticket.admin_notes || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
                 </div>
 
-                <!-- KOLOM LIVE CHAT MAHASISWA -->
+                <!-- KOLOM LIVE CHAT MAHASISWA (DIV WRAPPER) -->
                 <div class="mt-4 pt-4 border-t border-slate-200">
                     <h4 class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-1.5">
                         <span>💬 Live Chat Diskusi dengan Tim Adkesma</span>
@@ -170,24 +171,14 @@ async function trackLaporan(event) {
                     <div id="userChatMessagesList" class="h-48 overflow-y-auto p-3 bg-white border border-slate-200 rounded-xl space-y-2 mb-2 flex flex-col">
                         <div class="text-center text-slate-400 py-4 text-xs">Memuat pesan...</div>
                     </div>
-                    <form id="userChatForm" class="flex gap-2">
-                        <input type="text" id="userChatInput" placeholder="Ketik pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500" required>
-                        <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
-                    </form>
+                    <div class="flex gap-2">
+                        <input type="text" id="userChatInput" placeholder="Ketik pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+                        <button type="button" onclick="sendUserMessageDirect('${ticket.ticket_code}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
+                    </div>
                 </div>
             </div>
         `;
         resultContainer.classList.remove('hidden');
-
-        // Pastikan elemen form sudah ada sebelum pasang listener
-        setTimeout(() => {
-            const chatForm = document.getElementById('userChatForm');
-            if (chatForm) {
-                chatForm.onsubmit = function(e) {
-                    sendUserMessage(e, ticket.ticket_code);
-                };
-            }
-        }, 50);
 
         loadUserMessages(ticket.ticket_code);
         subscribeUserRealtimeChat(ticket.ticket_code);
@@ -198,6 +189,37 @@ async function trackLaporan(event) {
     } finally {
         btnTrack.disabled = false;
         btnTrack.innerHTML = `<span>Cek Progres Laporan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>`;
+    }
+}
+
+// ==========================================
+// 3. LIVE CHAT MAHASISWA (DIRECT SCRIPT)
+// ==========================================
+async function sendUserMessageDirect(ticketCode) {
+    const input = document.getElementById('userChatInput');
+    if (!input) return;
+
+    const messageText = input.value.trim();
+    if (!messageText) return;
+
+    input.value = '';
+
+    try {
+        const { error } = await supabaseClient
+            .from('messages')
+            .insert([
+                {
+                    ticket_code: ticketCode,
+                    sender_type: 'student',
+                    sender_name: 'Mahasiswa Pelapor',
+                    message: messageText
+                }
+            ]);
+
+        if (error) throw error;
+    } catch (err) {
+        console.error('Gagal kirim pesan mahasiswa:', err);
+        showToast('Gagal mengirim pesan: ' + err.message, 'error');
     }
 }
 // ==========================================
