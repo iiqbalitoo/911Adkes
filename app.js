@@ -1,93 +1,67 @@
 // ==========================================
-// CONFIGURASI SUPABASE
+// CONFIGURASI SUPABASE & STATE
 // ==========================================
-const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M';
+const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let generatedTicketCode = '';
 
 // ==========================================
-// 1. SUBMIT LAPORAN ADUAN BARU (KODE BERURUTAN AUTO-INCREMENT)
+// 1. SUBMIT LAPORAN BARU
 // ==========================================
-async function submitLaporan(e) {
-    e.preventDefault();
+async function submitLaporan(event) {
+    event.preventDefault();
 
     const btnSubmit = document.getElementById('btnSubmitLaporan');
-    
-    // Ambil Elemen Form
-    const nameEl = document.getElementById('formName');
-    const nimEl = document.getElementById('formNIM');
-    const facultyEl = document.getElementById('formFaculty');
-    const prodiEl = document.getElementById('formStudyProgram');
-    const categoryEl = document.getElementById('formCategory');
-    const titleEl = document.getElementById('formTitle');
-    const descEl = document.getElementById('formDescription');
-    const fileInput = document.getElementById('formAttachment');
-
-    // Pembacaan Nilai Input
-    const fullName = nameEl ? nameEl.value.trim() : 'Mahasiswa UPNVJ';
-    const nim = nimEl ? (nimEl.value.trim() || 'Belum Ada') : 'Belum Ada';
-    const faculty = facultyEl ? facultyEl.value : '-';
-    const studyProgram = prodiEl ? prodiEl.value.trim() : '-';
-    const category = categoryEl ? categoryEl.value : 'GENERAL';
-    const title = titleEl ? titleEl.value.trim() : '';
-    const description = descEl ? descEl.value.trim() : '';
-
-    if (btnSubmit) {
-        btnSubmit.innerText = 'Mengirim Laporan...';
-        btnSubmit.disabled = true;
-    }
+    btnSubmit.disabled = true;
+    btnSubmit.innerText = 'Mengirim Aduan...';
 
     try {
+        const name = document.getElementById('formName').value;
+        const phone = document.getElementById('formPhone').value;
+        const nim = document.getElementById('formNIM').value || null;
+        const faculty = document.getElementById('formFaculty').value;
+        const studyProgram = document.getElementById('formStudyProgram').value;
+        const category = document.getElementById('formCategory').value;
+        const title = document.getElementById('formTitle').value;
+        const description = document.getElementById('formDescription').value;
+        const fileInput = document.getElementById('formAttachment');
+
         let attachmentUrl = null;
 
-        // Validasi & Upload File jika ada
-        if (fileInput && fileInput.files.length > 0) {
+        // Jika ada file lampiran yang diupload
+        if (fileInput.files.length > 0) {
             const file = fileInput.files[0];
-            const maxMB = 5;
-            if (file.size > maxMB * 1024 * 1024) {
-                showToast(`Ukuran file maksimal ${maxMB} MB!`, 'error');
-                if (btnSubmit) {
-                    btnSubmit.innerText = 'Kirim Laporan';
-                    btnSubmit.disabled = false;
-                }
-                return;
-            }
-
             const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+            const fileName = `lampiran_${Date.now()}.${fileExt}`;
+            const filePath = `${fileName}`;
 
-            const { error: uploadError } = await supabaseClient.storage
-                .from('ticket-attachments')
-                .upload(fileName, file);
+            const { data: uploadData, error: uploadError } = await supabaseClient.storage
+                .from('attachments')
+                .upload(filePath, file);
 
-            if (uploadError) throw new Error('Gagal upload lampiran: ' + uploadError.message);
+            if (uploadError) throw uploadError;
 
-            const { data: urlData } = supabaseClient.storage
-                .from('ticket-attachments')
-                .getPublicUrl(fileName);
+            const { data: publicUrlData } = supabaseClient.storage
+                .from('attachments')
+                .getPublicUrl(filePath);
 
-            attachmentUrl = urlData.publicUrl;
+            attachmentUrl = publicUrlData.publicUrl;
         }
 
-        // 🎯 1. HITUNG JUMLAH TIKET YANG SUDAH ADA DI DATABASE
-        const { count, error: countError } = await supabaseClient
-            .from('tickets')
-            .select('*', { count: 'exact', head: true });
+        // Generate Kode Tiket Unik
+        const randomNum = Math.floor(100 + Math.random() * 900);
+        const ticketCode = `ADK-2026-${randomNum}`;
+        generatedTicketCode = ticketCode;
 
-        if (countError) console.warn('Gagal menghitung jumlah tiket:', countError);
-
-        // 🎯 2. BUAT NOMOR URUT BERIKUTNYA (misal: 12 + 1 = 13 -> "013")
-        const nextNumber = (count || 0) + 1;
-        const padNumber = String(nextNumber).padStart(3, '0');
-        const generatedTicketCode = `ADK-${new Date().getFullYear()}-${padNumber}`;
-
-        // 🎯 3. SIMPAN DAN DAPATKAN KEMBALIAN DATA TERSIMPAN
-        const { data: savedTicket, error: insertError } = await supabaseClient
+        // Simpan ke database Supabase
+        const { error: insertError } = await supabaseClient
             .from('tickets')
             .insert([{
-                ticket_code: generatedTicketCode,
-                full_name: fullName,
+                ticket_code: ticketCode,
+                full_name: name,
+                phone: phone,
                 nim: nim,
                 faculty: faculty,
                 study_program: studyProgram,
@@ -96,63 +70,56 @@ async function submitLaporan(e) {
                 description: description,
                 attachment_url: attachmentUrl,
                 status: 'PENDING'
-            }])
-            .select()
-            .single();
+            }]);
 
         if (insertError) throw insertError;
 
+        // Simpan kode tiket ke localStorage perangkat
+        saveTicketToLocal(ticketCode);
+
+        // Tampilkan Modal Sukses
+        document.getElementById('displayTicketCode').innerText = ticketCode;
+        document.getElementById('successTicketModal').classList.remove('hidden');
+
         // Reset Form
-        document.getElementById('formAduanMain')?.reset();
-
-        // 🎯 4. AMBIL KODE TIKET RESMI DARI HASIL DATABASE
-        const finalCode = savedTicket ? savedTicket.ticket_code : generatedTicketCode;
-        const codeDisplay = document.getElementById('displayTicketCode');
-        const successModal = document.getElementById('successTicketModal');
-
-        if (codeDisplay) codeDisplay.innerText = finalCode;
-        if (successModal) successModal.classList.remove('hidden');
-
-        showToast('Aduan berhasil dikirim!', 'success');
+        document.getElementById('formAduanMain').reset();
 
     } catch (err) {
-        console.error('Error submitting ticket:', err);
+        console.error('Error submitting:', err);
         showToast('Gagal mengirim laporan: ' + err.message, 'error');
     } finally {
-        if (btnSubmit) {
-            btnSubmit.innerText = 'Kirim Laporan';
-            btnSubmit.disabled = false;
-        }
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = `<span>Kirim Laporan & Buat Tiket</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
     }
 }
 
 // ==========================================
-// 2. TRACKING STATUS ADUAN
+// 2. TRACKING STATUS TIKET
 // ==========================================
-async function trackLaporan(e) {
-    e.preventDefault();
-    const codeInput = document.getElementById('inputTicketCode')?.value.trim().toUpperCase();
+async function trackLaporan(event) {
+    event.preventDefault();
+
+    const ticketCodeInput = document.getElementById('inputTicketCode').value.trim().toUpperCase();
     const resultContainer = document.getElementById('trackingResultContainer');
     const btnTrack = document.getElementById('btnTrackCode');
 
-    if (!codeInput || !resultContainer) return;
+    if (!ticketCodeInput) return;
 
-    if (btnTrack) {
-        btnTrack.disabled = true;
-        btnTrack.innerText = 'Mencari...';
-    }
+    btnTrack.disabled = true;
+    btnTrack.innerText = 'Mencari Tiket...';
+    resultContainer.classList.add('hidden');
 
     try {
         const { data: ticket, error } = await supabaseClient
             .from('tickets')
             .select('*')
-            .eq('ticket_code', codeInput)
+            .eq('ticket_code', ticketCodeInput)
             .single();
 
         if (error || !ticket) {
             resultContainer.innerHTML = `
-                <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 text-center font-semibold">
-                    ❌ Kode Tiket <strong>${codeInput}</strong> tidak ditemukan. Pastikan kodenya benar!
+                <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
+                    ❌ Kode Tiket tidak ditemukan. Periksa kembali kode Anda.
                 </div>
             `;
             resultContainer.classList.remove('hidden');
@@ -160,74 +127,152 @@ async function trackLaporan(e) {
         }
 
         const badgeColor = {
-            'PENDING': 'bg-amber-100 text-amber-800',
-            'IN_REVIEW': 'bg-blue-100 text-blue-800',
-            'AUDIENSI': 'bg-purple-100 text-purple-800',
-            'RESOLVED': 'bg-emerald-100 text-emerald-800',
-            'REJECTED': 'bg-red-100 text-red-800'
-        }[ticket.status] || 'bg-slate-100 text-slate-800';
+            'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
+            'IN_REVIEW': 'bg-blue-100 text-blue-800 border-blue-200',
+            'AUDIENSI': 'bg-purple-100 text-purple-800 border-purple-200',
+            'RESOLVED': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            'REJECTED': 'bg-red-100 text-red-800 border-red-200'
+        }[ticket.status] || 'bg-slate-100 text-slate-800 border-slate-200';
 
         const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
             day: 'numeric', month: 'long', year: 'numeric'
         });
 
         resultContainer.innerHTML = `
-            <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 text-xs text-left">
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-3 text-left">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                    <span class="font-bold text-slate-800">Tiket #${ticket.ticket_code}</span>
-                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
-                </div>
-                <div>
-                    <strong class="text-slate-700 block">Judul Aduan:</strong>
-                    <p class="text-slate-900 font-semibold">${ticket.title}</p>
-                </div>
-                <div>
-                    <strong class="text-slate-700 block">Tanggal Dilaporkan:</strong>
-                    <p class="text-slate-600">${createdDate}</p>
-                </div>
-                <div class="pt-2 border-t border-slate-200">
-                    <strong class="text-brand-800 block mb-1">💬 Catatan & Tindak Lanjut Admin:</strong>
-                    <div class="p-3 bg-white rounded-xl border border-slate-200 text-slate-700 whitespace-pre-line italic">
-                        ${ticket.admin_notes || 'Aduan kamu sedang menunggu antrean peninjauan oleh tim Adkesma.'}
+                    <div>
+                        <span class="text-[10px] text-slate-400 uppercase font-bold block">Kode Tiket</span>
+                        <span class="font-extrabold text-brand-800">${ticket.ticket_code}</span>
                     </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}">${ticket.status}</span>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Judul & Kategori</span>
+                    <p class="font-bold text-slate-800">${ticket.title}</p>
+                    <p class="text-[11px] text-slate-500">Kategori: ${ticket.category}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Tanggal Dibuat</span>
+                    <p class="font-medium text-slate-700">${createdDate}</p>
+                </div>
+                <div class="p-3 bg-white rounded-xl border border-slate-200">
+                    <span class="text-[10px] text-brand-700 font-bold uppercase block mb-1">💬 Catatan / Tindak Lanjut Tim Adkesma:</span>
+                    <p class="text-slate-600 text-xs italic">${ticket.admin_notes || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
                 </div>
             </div>
         `;
         resultContainer.classList.remove('hidden');
 
     } catch (err) {
-        showToast('Gagal melacak tiket: ' + err.message, 'error');
+        console.error('Tracking error:', err);
+        showToast('Terjadi kesalahan saat melacak tiket.', 'error');
     } finally {
-        if (btnTrack) {
-            btnTrack.disabled = false;
-            btnTrack.innerText = 'Cek Progres Laporan';
-        }
+        btnTrack.disabled = false;
+        btnTrack.innerHTML = `<span>Cek Progres Laporan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>`;
     }
 }
 
 // ==========================================
-// 3. HELPER FUNCTIONS (MODAL, COPY, TOAST)
+// 3. RIWAYAT TIKET LOKAL (LOCALSTORAGE)
+// ==========================================
+function saveTicketToLocal(ticketCode) {
+    let myTickets = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+    if (!myTickets.includes(ticketCode)) {
+        myTickets.unshift(ticketCode);
+        if (myTickets.length > 5) myTickets.pop();
+        localStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(myTickets));
+    }
+}
+
+async function loadLocalTicketHistory() {
+    const container = document.getElementById('localHistoryContainer');
+    const listEl = document.getElementById('localTicketList');
+    if (!container || !listEl) return;
+
+    const myTickets = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+
+    if (myTickets.length === 0) {
+        container.classList.add('hidden');
+        return;
+    }
+
+    container.classList.remove('hidden');
+    listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Memuat riwayat perangkat...</div>`;
+
+    try {
+        const { data: tickets, error } = await supabaseClient
+            .from('tickets')
+            .select('*')
+            .in('ticket_code', myTickets);
+
+        if (error) throw error;
+
+        if (!tickets || tickets.length === 0) {
+            listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Tidak ada data tiket aktif di perangkat ini.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = tickets.map(t => {
+            const badgeColor = {
+                'PENDING': 'bg-amber-100 text-amber-800',
+                'IN_REVIEW': 'bg-blue-100 text-blue-800',
+                'AUDIENSI': 'bg-purple-100 text-purple-800',
+                'RESOLVED': 'bg-emerald-100 text-emerald-800',
+                'REJECTED': 'bg-red-100 text-red-800'
+            }[t.status] || 'bg-slate-100 text-slate-800';
+
+            return `
+                <div onclick="fillAndTrack('${t.ticket_code}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-brand-800">${t.ticket_code}</span>
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${t.status}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 truncate max-w-[240px] sm:max-w-xs mt-0.5">${t.title}</p>
+                    </div>
+                    <span class="text-xs text-slate-400 group-hover:text-brand-700 transition font-bold">Cek ↗</span>
+                </div>
+            `;
+        }).join('');
+
+    } catch (err) {
+        console.error('Gagal memuat riwayat lokal:', err);
+    }
+}
+
+function fillAndTrack(code) {
+    const input = document.getElementById('inputTicketCode');
+    if (input) {
+        input.value = code;
+        document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
+    }
+}
+
+function clearLocalHistory() {
+    localStorage.removeItem('bem_upnvj_my_tickets');
+    document.getElementById('localHistoryContainer').classList.add('hidden');
+    showToast('Riwayat perangkat dibersihkan', 'success');
+}
+
+// ==========================================
+// 4. MODAL & TOAST HELPERS
 // ==========================================
 function copyTicketCode() {
-    const codeText = document.getElementById('displayTicketCode')?.innerText;
-    if (codeText) {
-        navigator.clipboard.writeText(codeText);
-        showToast('Kode Tiket berhasil disalin!', 'success');
-    }
+    if (!generatedTicketCode) return;
+    navigator.clipboard.writeText(generatedTicketCode);
+    showToast('Kode tiket berhasil disalin!', 'success');
 }
 
 function closeSuccessModal() {
-    document.getElementById('successTicketModal')?.classList.add('hidden');
-}
-
-function toggleMobileMenu() {
-    const menu = document.getElementById('mobileMenu');
-    const iconHamburger = document.getElementById('iconHamburger');
-    const iconClose = document.getElementById('iconClose');
-
-    if (menu) menu.classList.toggle('hidden');
-    if (iconHamburger) iconHamburger.classList.toggle('hidden');
-    if (iconClose) iconClose.classList.toggle('hidden');
+    document.getElementById('successTicketModal').classList.add('hidden');
+    switchTab('track');
+    loadLocalTicketHistory();
+    const inputCode = document.getElementById('inputTicketCode');
+    if (inputCode) {
+        inputCode.value = generatedTicketCode;
+        document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
+    }
 }
 
 function showToast(message, type = 'success') {
