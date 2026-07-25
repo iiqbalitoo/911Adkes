@@ -8,7 +8,7 @@
     <!-- 🖼️ FAVICON -->
     <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVjmazzw7RUttyEOhoc37OPk0839_qp7orpq9D4hu1Vw&s/">
 
-    <!-- 🔤 GOOGLE FONTS (Plus Jakarta Sans) -->
+    <!-- 🔤 GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
@@ -16,22 +16,15 @@
     <!-- 🎨 TAILWIND CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- ⚙️ KONFIGURASI TAILWIND CSS -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
                     colors: {
                         brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#10b981',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#022c22',
+                            50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981', 
+                            700: '#047857', 800: '#065f46', 900: '#022c22'
                         }
                     }
                 }
@@ -40,72 +33,59 @@
     </script>
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
-    <!-- NAVBAR MAIN -->
+    <!-- NAVBAR -->
     <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-3 group">
-                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition duration-300">
-                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
+                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden">
+                    <img src="Profil Kemhas.jpg" alt="Logo" class="w-full h-full object-cover">
                 </div>
                 <div>
-                    <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition">Bidang Kemahasiswaan</h1>
+                    <h1 class="font-bold text-sm leading-tight text-slate-900">Bidang Kemahasiswaan</h1>
                     <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
                 </div>
             </a>
-
             <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
                 <a href="index.html" class="hover:text-brand-700 transition py-1">Beranda Utama</a>
                 <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil Bidang</a>
                 <a href="struktur.html" class="text-brand-700 font-bold py-1">Struktur Organisasi</a>
                 <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Transparansi Publik</a>
-                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 duration-200 flex items-center gap-2">
-                    <span>Buat Laporan</span>
-                </a>
+                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm">Buat Laporan</a>
             </div>
         </div>
     </nav>
 
-    <!-- HEADER SECTION -->
+    <!-- HEADER -->
     <section class="py-12 bg-gradient-to-b from-brand-50 to-slate-50 border-b border-slate-200/80">
         <div class="max-w-4xl mx-auto px-4 text-center">
-            <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
-                Fungsionaris & Pengurus
-            </span>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">
-                Struktur Organisasi Bidang Kemahasiswaan
-            </h1>
-            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">
-                Mengenal jajaran Pengurus Inti (PI), Badan Pengurus Harian (BPH), dan fungsionaris departemen yang siap mengawal aspirasi Keluarga Mahasiswa UPNVJ.
-            </p>
+            <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-3 py-1 rounded-full uppercase tracking-wider">Fungsionaris & Pengurus</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Struktur Organisasi Bidang Kemahasiswaan</h1>
+            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">Mengenal jajaran Pengurus Inti (PI), Badan Pengurus Harian (BPH), dan fungsionaris departemen.</p>
         </div>
     </section>
 
     <!-- MAIN CONTENT -->
     <main class="max-w-6xl mx-auto px-4 py-12 space-y-16">
         
-        <!-- SECTION 1: PENGURUS INTI (PI) -->
+        <!-- PENGURUS INTI (PI) -->
         <div>
             <div class="text-center mb-8">
                 <span class="text-[11px] font-bold text-brand-700 uppercase tracking-widest bg-brand-50 px-3 py-1 rounded-full border border-brand-100">Pimpinan Utama</span>
                 <h2 class="text-xl font-extrabold text-slate-900 mt-2">Pengurus Inti (PI) Bidang Kemahasiswaan</h2>
-                <p class="text-xs text-slate-500 mt-1">Penanggung jawab utama arah gerak strategis dan manajerial bidang.</p>
             </div>
-            
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-xl mx-auto">
-                <!-- Kepala Bidang -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm hover:shadow-md transition">
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
                     <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Alifhatta.jpg" alt="Alif Hatta" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
+                        <img src="Alifhatta.jpg" alt="Alif Hatta" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
                     </div>
                     <h3 class="font-bold text-slate-900 text-sm">Alif Hatta</h3>
                     <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Bidang</p>
                 </div>
-                <!-- Wakil Kepala Bidang -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm hover:shadow-md transition">
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
                     <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Alfarel.jpg" alt="Alfarel Prince Yacoeb" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
+                        <img src="Alfarel.jpg" alt="Alfarel Prince Yacoeb" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
                     </div>
                     <h3 class="font-bold text-slate-900 text-sm">Alfarel Prince Yacoeb</h3>
                     <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Wakil Kepala Bidang</p>
@@ -115,290 +95,41 @@
 
         <hr class="border-slate-200">
 
-        <!-- SECTION 2: BADAN PENGURUS HARIAN (BPH) / KEPALA DEPARTEMEN -->
+        <!-- BPH / KEPALA DEPARTEMEN -->
         <div>
             <div class="text-center mb-8">
                 <span class="text-[11px] font-bold text-brand-700 uppercase tracking-widest bg-brand-50 px-3 py-1 rounded-full border border-brand-100">Koordinasi Departemen</span>
                 <h2 class="text-xl font-extrabold text-slate-900 mt-2">Badan Pengurus Harian (BPH)</h2>
-                <p class="text-xs text-slate-500 mt-1">Kepala Departemen yang memimpin jalannya program kerja masing-masing lini.</p>
             </div>
-            
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                <!-- Kadept Adkesma -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm hover:shadow-md transition">
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
                     <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Sammanda.jpg" alt="Nabila Putri Sammanda" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
+                        <img src="Sammanda.jpg" alt="Nabila Putri Sammanda" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
                     </div>
                     <h3 class="font-bold text-slate-900 text-sm">Nabila Putri Sammanda</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Advokasi & Kesejahteraan Mahasiswa</p>
+                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kadept Adkesma</p>
                 </div>
-                <!-- Kadept Simawa -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm hover:shadow-md transition">
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
                     <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Alifandika.jpg" alt="Alif Andika" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
+                        <img src="Alifandika.jpg" alt="Alif Andika" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
                     </div>
                     <h3 class="font-bold text-slate-900 text-sm">Alif Andika</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Sinergitas Mahasiswa</p>
+                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kadept Simawa</p>
                 </div>
-                <!-- Kadept Risalum -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm hover:shadow-md transition">
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
                     <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
-                        <img src="Nurfi.jpg" alt="Nurfi Indriati" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
+                        <img src="Nurfi.jpg" alt="Nurfi Indriati" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/112x144/f1f5f9/64748b?text=Foto';">
                     </div>
                     <h3 class="font-bold text-slate-900 text-sm">Nurfi Indriati</h3>
-                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Riset & Analisis Isu Kampus</p>
+                    <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kadept Risalum</p>
                 </div>
             </div>
         </div>
 
         <hr class="border-slate-200">
 
-        <!-- SECTION 3: FUNGSIONARIS DEPARTEMEN ADVOKASI & KESEJAHTERAAN MAHASISWA (11 Orang) -->
-        <div>
-            <div class="mb-6 border-l-4 border-brand-700 pl-3">
-                <h2 class="text-lg font-extrabold text-slate-900">Fungsionaris Departemen Advokasi & Kesejahteraan Mahasiswa</h2>
-                <p class="text-xs text-slate-500">11 Fungsionaris Pengurus</p>
-            </div>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                <!-- 1. Sifa Aulia -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Sifa Aulia" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Sifa Aulia</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 2. Sayyid Verrel -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Sayyid Verrel" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Sayyid Verrel</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 3. Nadindra Raffi Putra Darmawan -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Nadindra Raffi Putra Darmawan" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Nadindra Raffi Putra Darmawan</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 4. Muhammad Iqbal Rizqullah -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Muhammad Iqbal Rizqullah" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Muhammad Iqbal Rizqullah</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 5. Muhammad Fawazulhaq -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Muhammad Fawazulhaq" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Muhammad Fawazulhaq</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 6. Keyn Dian Ailsa -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Keyn Dian Ailsa" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Keyn Dian Ailsa</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 7. Hizkia Marcell Manurung -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Hizkia Marcell Manurung" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Hizkia Marcell Manurung</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 8. Haura Putri Nabilah -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Haura Putri Nabilah" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Haura Putri Nabilah</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 9. Fayza Arzmy Niafaran -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Fayza Arzmy Niafaran" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Fayza Arzmy Niafaran</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 10. Akmal Ghozi Zaafarani -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Akmal Ghozi Zaafarani" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Akmal Ghozi Zaafarani</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 11. Abigail Jessalyn Paripurna -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Abigail Jessalyn Paripurna" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Abigail Jessalyn Paripurna</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-            </div>
-        </div>
-
-        <hr class="border-slate-200">
-
-        <!-- SECTION 4: FUNGSIONARIS DEPARTEMEN SINERGITAS MAHASISWA (6 Orang) -->
-        <div>
-            <div class="mb-6 border-l-4 border-brand-700 pl-3">
-                <h2 class="text-lg font-extrabold text-slate-900">Fungsionaris Departemen Sinergitas Mahasiswa</h2>
-                <p class="text-xs text-slate-500">6 Fungsionaris Pengurus</p>
-            </div>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-                <!-- 1. Najwa Tsamarah Dewi -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Najwa Tsamarah Dewi" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Najwa Tsamarah Dewi</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 2. Najwa Fatihah -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Najwa Fatihah" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Najwa Fatihah</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 3. Najla Luqiyana Khaas -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Najla Luqiyana Khaas" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Najla Luqiyana Khaas</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 4. M. Azka Haidar Aslam -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="M. Azka Haidar Aslam" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">M. Azka Haidar Aslam</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 5. Kelvin Marvel Sinulingga -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Kelvin Marvel Sinulingga" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Kelvin Marvel Sinulingga</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 6. Adinda Fauzi -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Adinda Fauzi" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Adinda Fauzi</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-            </div>
-        </div>
-
-        <hr class="border-slate-200">
-
-        <!-- SECTION 5: FUNGSIONARIS DEPARTEMEN RISET & ANALISIS ISU KAMPUS (4 Orang) -->
-        <div>
-            <div class="mb-6 border-l-4 border-brand-700 pl-3">
-                <h2 class="text-lg font-extrabold text-slate-900">Fungsionaris Departemen Riset & Analisis Isu Kampus</h2>
-                <p class="text-xs text-slate-500">4 Fungsionaris Pengurus</p>
-            </div>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <!-- 1. Shafira Ramadhani -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Shafira Ramadhani" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Shafira Ramadhani</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 2. Muhammad Farras Hazim -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Muhammad Farras Hazim" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Muhammad Farras Hazim</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 3. Hanina Ratna Luckyta -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Hanina Ratna Luckyta" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Hanina Ratna Luckyta</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-                <!-- 4. Ghasya Aurelia -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                            <img src="" alt="Ghasya Aurelia" class="w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-xs">Ghasya Aurelia</h4>
-                    </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
-                </div>
-            </div>
-        </div>
+        <!-- CONTAINER DINAMIS FUNGSIONARIS -->
+        <div id="departmentContainer"></div>
 
     </main>
 
@@ -409,5 +140,78 @@
         </div>
     </footer>
 
+    <!-- SCRIPT RENDER OTOMATIS (SUPAYA HTML TIDAK PANJANG) -->
+    <script>
+        const departments = [
+            {
+                title: "Fungsionaris Departemen Advokasi & Kesejahteraan Mahasiswa",
+                gridClass: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+                staff: [
+                    { name: "Sifa Aulia", photo: "Cipa.jpg" },
+                    { name: "Sayyid Verrel", photo: "Verrel.jpg" },
+                    { name: "Nadindra Raffi Putra Darmawan", photo: "Nanda.jpg" },
+                    { name: "Muhammad Iqbal Rizqullah", photo: "Iqbal.jpg" },
+                    { name: "Muhammad Fawazulhaq", photo: "Fawaz.jpg" },
+                    { name: "Keyn Dian Ailsa", photo: "Keyn.jpg" },
+                    { name: "Hizkia Marcell Manurung", photo: "Marcel.jpg" },
+                    { name: "Haura Putri Nabilah", photo: "Haura.jpg" },
+                    { name: "Fayza Arzmy Niafaran", photo: "Fayza.jpg" },
+                    { name: "Akmal Ghozi Zaafarani", photo: "Akmal.jpg" },
+                    { name: "Abigail Jessalyn Paripurna", photo: "Bigel.jpg" }
+                ]
+            },
+            {
+                title: "Fungsionaris Departemen Sinergitas Mahasiswa",
+                gridClass: "grid-cols-2 sm:grid-cols-3 md:grid-cols-6",
+                staff: [
+                    { name: "Najwa Tsamarah Dewi", photo: "Tsam.jpg" },
+                    { name: "Najwa Fatihah", photo: "Najwa.jpg" },
+                    { name: "Najla Luqiyana Khaas", photo: "Najel.jpg" },
+                    { name: "M. Azka Haidar Aslam", photo: "Darras.jpg" },
+                    { name: "Kelvin Marvel Sinulingga", photo: "Kelvin.jpg" },
+                    { name: "Adinda Fauzi", photo: "Adinda.jpg" }
+                ]
+            },
+            {
+                title: "Fungsionaris Departemen Riset & Analisis Isu Kampus",
+                gridClass: "grid-cols-2 sm:grid-cols-2 md:grid-cols-4",
+                staff: [
+                    { name: "Shafira Ramadhani", photo: "Sasa.jpg" },
+                    { name: "Muhammad Farras Hazim", photo: "Farras.jpg" },
+                    { name: "Hanina Ratna Luckyta", photo: "Hanina.jpg" },
+                    { name: "Ghasya Aurelia", photo: "Ghasya.jpg" }
+                ]
+            }
+        ];
+
+        const container = document.getElementById('departmentContainer');
+
+        departments.forEach(dept => {
+            let htmlCards = dept.staff.map(member => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                            <img src="${member.photo}" alt="${member.name}" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-xs">${member.name}</h4>
+                    </div>
+                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
+                </div>
+            `).join('');
+
+            container.innerHTML += `
+                <div>
+                    <div class="mb-6 border-l-4 border-brand-700 pl-3">
+                        <h2 class="text-lg font-extrabold text-slate-900">${dept.title}</h2>
+                        <p class="text-xs text-slate-500">${dept.staff.length} Fungsionaris Pengurus</p>
+                    </div>
+                    <div class="grid ${dept.gridClass} gap-4">
+                        ${htmlCards}
+                    </div>
+                </div>
+                <hr class="border-slate-200">
+            `;
+        });
+    </script>
 </body>
 </html>
