@@ -26,15 +26,26 @@
     <meta property="twitter:description" content="Suarakan aspirasimu dan pantau penanganan aduan secara real-time melalui Portal Resmi Kemahasiswaan BEM UPNVJ.">
     <meta property="twitter:image" content="https://kemahasiswaanbemupnvj.vercel.app/Profil%20Kemhas.jpg">
 
-    <!-- 1. TAILWIND CSS CDN -->
+    <!-- 🔤 GOOGLE FONTS (Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+    <!-- 🎨 TAILWIND CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ⚙️ KONFIGURASI TAILWIND CSS (DABUNGAN PALET WARNA & FONT) -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
                     colors: {
                         brand: {
-                            100: '#e6f4ea',
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
                             500: '#10b981',
                             700: '#047857',
                             800: '#065f46',
@@ -46,7 +57,7 @@
         }
     </script>
 
-    <!-- 2. SUPABASE JS SDK (Wajib di Atas Sebelum app.js) -->
+    <!-- ⚡ SUPABASE JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
@@ -127,74 +138,74 @@
                     </button>
                 </div>
 
-                <!-- FORM 1: BUAT LAPORAN BARU (DENGAN IDENTITAS MAHASISWA) -->
-<form id="formAduanMain" onsubmit="submitLaporan(event)" class="space-y-4">
-    
-    <!-- 1. IDENTITAS PELAPOR -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
-            <input type="text" id="formName" placeholder="Contoh: Budi Santoso" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-slate-400 font-normal">(Kosongkan jika Maba/belum ada)</span></label>
-            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
-        </div>
-    </div>
+                <!-- FORM 1: BUAT LAPORAN BARU -->
+                <form id="formAduanMain" onsubmit="submitLaporan(event)" class="space-y-4">
+                    
+                    <!-- IDENTITAS PELAPOR -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                            <input type="text" id="formName" placeholder="Contoh: Budi Santoso" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-slate-400 font-normal">(Kosongkan jika Maba/belum ada)</span></label>
+                            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Fakultas <span class="text-red-500">*</span></label>
-            <select id="formFaculty" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
-                <option value="" disabled selected>-- Pilih Fakultas --</option>
-                <option value="FIK">Fakultas Ilmu Komputer (FIK)</option>
-                <option value="FEB">Fakultas Ekonomi & Bisnis (FEB)</option>
-                <option value="FH">Fakultas Hukum (FH)</option>
-                <option value="FISIP">Fakultas Ilmu Sosial & Ilmu Politik (FISIP)</option>
-                <option value="FK">Fakultas Kedokteran (FK)</option>
-                <option value="FT">Fakultas Teknik (FT)</option>
-                <option value="FIKES">Fakultas Ilmu Kesehatan (FIKES)</option>
-            </select>
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-red-500">*</span></label>
-            <input type="text" id="formStudyProgram" placeholder="Contoh: S1 Informatika" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
-        </div>
-    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Fakultas <span class="text-red-500">*</span></label>
+                            <select id="formFaculty" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
+                                <option value="" disabled selected>-- Pilih Fakultas --</option>
+                                <option value="FIK">Fakultas Ilmu Komputer (FIK)</option>
+                                <option value="FEB">Fakultas Ekonomi & Bisnis (FEB)</option>
+                                <option value="FH">Fakultas Hukum (FH)</option>
+                                <option value="FISIP">Fakultas Ilmu Sosial & Ilmu Politik (FISIP)</option>
+                                <option value="FK">Fakultas Kedokteran (FK)</option>
+                                <option value="FT">Fakultas Teknik (FT)</option>
+                                <option value="FIKES">Fakultas Ilmu Kesehatan (FIKES)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-red-500">*</span></label>
+                            <input type="text" id="formStudyProgram" placeholder="Contoh: S1 Informatika" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
+                        </div>
+                    </div>
 
-    <hr class="border-slate-100 my-2">
+                    <hr class="border-slate-100 my-2">
 
-    <!-- 2. DETAIL MASALAH -->
-    <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Masalah <span class="text-red-500">*</span></label>
-        <select id="formCategory" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
-            <option value="AKADEMIK">Perkuliahan / Layanan Akademik</option>
-            <option value="UKT_FINANSIAL">UKT / Penyesuaian Finansial / Beasiswa</option>
-            <option value="FASILITAS">Fasilitas & Sarana Prasarana Kampus</option>
-            <option value="KEAMANAN_DIGITAL">Penipuan / Gangguan Keamanan Digital</option>
-            <option value="ASPIRASI_GENERAL">Aspirasi General / Saran</option>
-        </select>
-    </div>
+                    <!-- DETAIL MASALAH -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Masalah <span class="text-red-500">*</span></label>
+                        <select id="formCategory" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
+                            <option value="AKADEMIK">Perkuliahan / Layanan Akademik</option>
+                            <option value="UKT_FINANSIAL">UKT / Penyesuaian Finansial / Beasiswa</option>
+                            <option value="FASILITAS">Fasilitas & Sarana Prasarana Kampus</option>
+                            <option value="KEAMANAN_DIGITAL">Penipuan / Gangguan Keamanan Digital</option>
+                            <option value="ASPIRASI_GENERAL">Aspirasi General / Saran</option>
+                        </select>
+                    </div>
 
-    <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Masalah <span class="text-red-500">*</span></label>
-        <input type="text" id="formTitle" placeholder="Misal: Kendala Input KRS / KTM Hilang" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
-    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Masalah <span class="text-red-500">*</span></label>
+                        <input type="text" id="formTitle" placeholder="Misal: Kendala Input KRS / KTM Hilang" class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required>
+                    </div>
 
-    <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Detail Masalah <span class="text-red-500">*</span></label>
-        <textarea id="formDescription" rows="3" placeholder="Jelaskan secara rinci kronologi masalah kamu..." class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required></textarea>
-    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Detail Masalah <span class="text-red-500">*</span></label>
+                        <textarea id="formDescription" rows="3" placeholder="Jelaskan secara rinci kronologi masalah kamu..." class="w-full text-xs p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none" required></textarea>
+                    </div>
 
-    <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti Lampiran (Opsional)</label>
-        <input type="file" id="formAttachment" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100">
-    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti Lampiran (Opsional)</label>
+                        <input type="file" id="formAttachment" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100">
+                    </div>
 
-    <button type="submit" id="btnSubmitLaporan" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition">
-        Kirim Laporan
-    </button>
-</form>
+                    <button type="submit" id="btnSubmitLaporan" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition">
+                        Kirim Laporan
+                    </button>
+                </form>
 
                 <!-- FORM 2: TRACKING STATUS TIKET -->
                 <form id="formTrackMain" onsubmit="trackLaporan(event)" class="space-y-4 hidden">
@@ -422,75 +433,73 @@
         </div>
     </section>
 
-<!-- =================================================== -->
-<!-- SEKSYEN ADKESNEWS INTEGRASI DIRECT INSTAGRAM      -->
-<!-- =================================================== -->
-<section id="faq" class="py-16 bg-slate-50 border-t border-slate-200 scroll-mt-10">
-    <div class="max-w-6xl mx-auto px-4">
-        
-        <!-- JUDUL SEKSYEN -->
-        <div class="text-center mb-10">
-            <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
-                AdkesNews Live Feeds
-            </span>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
-                Pusat Informasi & Panduan Layanan Mahasiswa
-            </h2>
-            <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
-                Terintegrasi langsung dari Instagram resmi Adkesma. Bisa digeser dan dibaca langsung dari website!
-            </p>
-        </div>
-
-        <!-- GRID CONTAINER INTEGRASI IG -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 items-start">
+    <!-- SEKSYEN ADKESNEWS INTEGRASI DIRECT INSTAGRAM -->
+    <section id="faq" class="py-16 bg-slate-50 border-t border-slate-200 scroll-mt-10">
+        <div class="max-w-6xl mx-auto px-4">
             
-            <!-- POST 1: INFORMASI BEASISWA -->
-            <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px]">
-                <blockquote 
-                    class="instagram-media" 
-                    data-instgrm-captioned 
-                    data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" 
-                    data-instgrm-version="14" 
-                    style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                </blockquote>
+            <!-- JUDUL SEKSYEN -->
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
+                    AdkesNews Live Feeds
+                </span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
+                    Pusat Informasi & Panduan Layanan Mahasiswa
+                </h2>
+                <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
+                    Terintegrasi langsung dari Instagram resmi Adkesma. Bisa digeser dan dibaca langsung dari website!
+                </p>
             </div>
 
-            <!-- POST 2: BANDING UKT -->
-            <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px]">
-                <blockquote 
-                    class="instagram-media" 
-                    data-instgrm-captioned 
-                    data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" 
-                    data-instgrm-version="14" 
-                    style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                </blockquote>
+            <!-- GRID CONTAINER INTEGRASI IG -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 items-start">
+                
+                <!-- POST 1: INFORMASI BEASISWA -->
+                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px]">
+                    <blockquote 
+                        class="instagram-media" 
+                        data-instgrm-captioned 
+                        data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" 
+                        data-instgrm-version="14" 
+                        style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                    </blockquote>
+                </div>
+
+                <!-- POST 2: BANDING UKT -->
+                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px]">
+                    <blockquote 
+                        class="instagram-media" 
+                        data-instgrm-captioned 
+                        data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" 
+                        data-instgrm-version="14" 
+                        style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                    </blockquote>
+                </div>
+
+                <!-- POST 3: RESET PASSWORD MAHASISWA -->
+                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px]">
+                    <blockquote 
+                        class="instagram-media" 
+                        data-instgrm-captioned 
+                        data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" 
+                        data-instgrm-version="14" 
+                        style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
+                    </blockquote>
+                </div>
+
             </div>
 
-            <!-- POST 3: RESET PASSWORD MAHASISWA -->
-            <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center min-h-[450px]">
-                <blockquote 
-                    class="instagram-media" 
-                    data-instgrm-captioned 
-                    data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" 
-                    data-instgrm-version="14" 
-                    style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;">
-                </blockquote>
+            <!-- TOMBOL PROFIL UTAMA -->
+            <div class="text-center">
+                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition">
+                    <span>🏛️ Buka Instagram Adkesma (@kemahasiswaan_bemupnvj)</span> ↗
+                </a>
             </div>
 
         </div>
 
-        <!-- TOMBOL PROFIL UTAMA -->
-        <div class="text-center">
-            <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition">
-                <span>🏛️ Buka Instagram Adkesma (@kemahasiswaan_bemupnvj)</span> ↗
-            </a>
-        </div>
-
-    </div>
-
-    <!-- SCRIPT RESMI INSTAGRAM (MESIN UTAMA UNTUK NARIK COVER & SLIDER SECARA LIVE) -->
-    <script async src="https://www.instagram.com/embed.js"></script>
-</section>
+        <!-- SCRIPT RESMI INSTAGRAM -->
+        <script async src="https://www.instagram.com/embed.js"></script>
+    </section>
 
     <!-- SEKSYEN KANAL ADUAN & MEDIA SOSIAL -->
     <section id="hotline" class="py-16 bg-white border-t border-slate-200 scroll-mt-10">
@@ -695,7 +704,7 @@
         }
     </script>
 
-    <!-- 3. PANGGIL FILE APP.JS HANYA DI BAGIAN PALING BAWAH BODY -->
+    <!-- PANGGIL FILE APP.JS HANYA DI BAGIAN PALING BAWAH BODY -->
     <script src="app.js"></script>
 </body>
 </html>
