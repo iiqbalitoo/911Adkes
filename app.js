@@ -104,7 +104,6 @@ async function trackLaporan(event) {
     btnTrack.innerText = 'Mencari Tiket...';
     resultContainer.classList.add('hidden');
 
-    // Tutup channel chat sebelumnya jika ada
     if (userChatSubscription) {
         supabaseClient.removeChannel(userChatSubscription);
         userChatSubscription = null;
@@ -171,7 +170,7 @@ async function trackLaporan(event) {
                     <div id="userChatMessagesList" class="h-48 overflow-y-auto p-3 bg-white border border-slate-200 rounded-xl space-y-2 mb-2 flex flex-col">
                         <div class="text-center text-slate-400 py-4 text-xs">Memuat pesan...</div>
                     </div>
-                    <form onsubmit="sendUserMessage(event, '${ticket.ticket_code}')" class="flex gap-2">
+                    <form id="userChatForm" class="flex gap-2">
                         <input type="text" id="userChatInput" placeholder="Ketik pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500" required>
                         <button type="submit" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
                     </form>
@@ -180,7 +179,11 @@ async function trackLaporan(event) {
         `;
         resultContainer.classList.remove('hidden');
 
-        // Muat pesan chat dan aktifkan real-time subscription
+        // Pasang Event Listener secara aman ke form dinamis
+        document.getElementById('userChatForm').addEventListener('submit', function(e) {
+            sendUserMessage(e, ticket.ticket_code);
+        });
+
         loadUserMessages(ticket.ticket_code);
         subscribeUserRealtimeChat(ticket.ticket_code);
 
@@ -192,7 +195,6 @@ async function trackLaporan(event) {
         btnTrack.innerHTML = `<span>Cek Progres Laporan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>`;
     }
 }
-
 // ==========================================
 // 3. LIVE CHAT MAHASISWA (USER SIDE)
 // ==========================================
