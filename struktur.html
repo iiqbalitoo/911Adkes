@@ -140,34 +140,34 @@
         </div>
     </footer>
 
-    <!-- SCRIPT RENDER OTOMATIS (SUPAYA HTML TIDAK PANJANG) -->
+ <!-- SCRIPT RENDER OTOMATIS DENGAN SPACING LEBIH LONGGAR -->
     <script>
         const departments = [
             {
                 title: "Fungsionaris Departemen Advokasi & Kesejahteraan Mahasiswa",
                 gridClass: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
                 staff: [
-                    { name: "Sifa Aulia", photo: "Cipa.jpg" },
+                    { name: "Sifa Aulia", photo: "Sasa.jpg" },
                     { name: "Sayyid Verrel", photo: "Verrel.jpg" },
                     { name: "Nadindra Raffi Putra Darmawan", photo: "Nanda.jpg" },
                     { name: "Muhammad Iqbal Rizqullah", photo: "Iqbal.jpg" },
-                    { name: "Muhammad Fawazulhaq", photo: "Fawaz.jpg" },
+                    { name: "Muhammad Fawazulhaq", photo: "Fawazulhaq.jpg" },
                     { name: "Keyn Dian Ailsa", photo: "Keyn.jpg" },
                     { name: "Hizkia Marcell Manurung", photo: "Marcel.jpg" },
                     { name: "Haura Putri Nabilah", photo: "Haura.jpg" },
                     { name: "Fayza Arzmy Niafaran", photo: "Fayza.jpg" },
                     { name: "Akmal Ghozi Zaafarani", photo: "Akmal.jpg" },
-                    { name: "Abigail Jessalyn Paripurna", photo: "Bigel.jpg" }
+                    { name: "Abigail Jessalyn Paripurna", photo: "Abigail.jpg" }
                 ]
             },
             {
                 title: "Fungsionaris Departemen Sinergitas Mahasiswa",
                 gridClass: "grid-cols-2 sm:grid-cols-3 md:grid-cols-6",
                 staff: [
-                    { name: "Najwa Tsamarah Dewi", photo: "Tsam.jpg" },
-                    { name: "Najwa Fatihah", photo: "Najwa.jpg" },
+                    { name: "Najwa Tsamarah Dewi", photo: "Najwa.jpg" },
+                    { name: "Najwa Fatihah", photo: "NajwaF.jpg" },
                     { name: "Najla Luqiyana Khaas", photo: "Najel.jpg" },
-                    { name: "M. Azka Haidar Aslam", photo: "Darras.jpg" },
+                    { name: "M. Azka Haidar Aslam", photo: "Azka.jpg" },
                     { name: "Kelvin Marvel Sinulingga", photo: "Kelvin.jpg" },
                     { name: "Adinda Fauzi", photo: "Adinda.jpg" }
                 ]
@@ -176,7 +176,7 @@
                 title: "Fungsionaris Departemen Riset & Analisis Isu Kampus",
                 gridClass: "grid-cols-2 sm:grid-cols-2 md:grid-cols-4",
                 staff: [
-                    { name: "Shafira Ramadhani", photo: "Sasa.jpg" },
+                    { name: "Shafira Ramadhani", photo: "Shafira.jpg" },
                     { name: "Muhammad Farras Hazim", photo: "Farras.jpg" },
                     { name: "Hanina Ratna Luckyta", photo: "Hanina.jpg" },
                     { name: "Ghasya Aurelia", photo: "Ghasya.jpg" }
@@ -188,28 +188,28 @@
 
         departments.forEach(dept => {
             let htmlCards = dept.staff.map(member => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
                     <div>
                         <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                             <img src="${member.photo}" alt="${member.name}" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/96x128/f1f5f9/64748b?text=Foto';">
                         </div>
-                        <h4 class="font-bold text-slate-900 text-xs">${member.name}</h4>
+                        <h4 class="font-bold text-slate-900 text-xs leading-snug">${member.name}</h4>
                     </div>
-                    <p class="text-[10px] text-brand-700 font-medium mt-1">Fungsionaris</p>
+                    <p class="text-[10px] text-brand-700 font-medium mt-2">Fungsionaris</p>
                 </div>
             `).join('');
 
             container.innerHTML += `
-                <div>
-                    <div class="mb-6 border-l-4 border-brand-700 pl-3">
+                <div class="space-y-6">
+                    <div class="border-l-4 border-brand-700 pl-3">
                         <h2 class="text-lg font-extrabold text-slate-900">${dept.title}</h2>
                         <p class="text-xs text-slate-500">${dept.staff.length} Fungsionaris Pengurus</p>
                     </div>
-                    <div class="grid ${dept.gridClass} gap-4">
+                    <div class="grid ${dept.gridClass} gap-6">
                         ${htmlCards}
                     </div>
                 </div>
-                <hr class="border-slate-200">
+                <hr class="border-slate-200 my-12">
             `;
         });
     </script>
