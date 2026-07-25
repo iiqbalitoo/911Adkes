@@ -422,74 +422,117 @@
         </div>
     </section>
 
-    <!-- SEKSYEN PANDUAN & FAQ -->
-    <section id="faq" class="py-16 bg-slate-50 border-t border-slate-200 scroll-mt-10">
-        <div class="max-w-4xl mx-auto px-4">
-            <div class="text-center mb-12">
-                <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
-                    Pusat Informasi & FAQ
-                </span>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
-                    Panduan Layanan Mahasiswa
-                </h2>
-                <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
-                    Temukan jawaban cepat untuk kendala akademik, administrasi, hingga pengurusan berkas kampus.
-                </p>
-            </div>
-
-            <div class="space-y-4">
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                    <details class="group">
-                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                            <span>💳 Bagaimana alur pengurusan KTM yang hilang atau rusak?</span>
-                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                        </summary>
-                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
-                            <p>1. Buat **Surat Keterangan Kehilangan** dari Kepolisian terdekat (jika KTM hilang).</p>
-                            <p>2. Siapkan bukti KTM fisik yang rusak (jika kondisi KTM rusak).</p>
-                            <p>3. Ajukan permohonan penggantian melalui Bagian Kemahasiswaan Rektorat / Dekanat dengan membawa KTP dan Slip Pembayaran UKT terakhir.</p>
-                        </div>
-                    </details>
-                </div>
-
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                    <details class="group">
-                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                            <span>💰 Mengalami kendala pembayaran atau mau banding UKT?</span>
-                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                        </summary>
-                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
-                            <p>Aduan penyesuaian UKT atau permohonan cicilan dibuka sesuai jadwal kalender akademik rektorat. Kamu bisa mengunggah berkas pendukung (Surat Kematian/PHK Orang Tua, Slip Gaji) saat pengisian formulir evaluasi UKT.</p>
-                        </div>
-                    </details>
-                </div>
-
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                    <details class="group">
-                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                            <span>💻 Kendala presensi/absen di LeADS atau error sistem kampus?</span>
-                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                        </summary>
-                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
-                            <p>Segera lakukan *screenshot* bukti error beserta jam kejadian. Laporkan kendala tersebut melalui hotline aduan website ini dengan memilih kategori **"Perkuliahan / Layanan Akademik"** agar dikawal oleh Advokasi BEM ke pihak UPT TIK.</p>
-                        </div>
-                    </details>
-                </div>
-
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition">
-                    <details class="group">
-                        <summary class="flex justify-between items-center font-bold text-slate-800 text-sm cursor-pointer list-none">
-                            <span>🔒 Apakah identitas pelapor aduan dijamin aman?</span>
-                            <span class="transition group-open:rotate-180 text-brand-700">▼</span>
-                        </summary>
-                        <div class="text-xs text-slate-600 mt-3 leading-relaxed border-t border-slate-100 pt-3">
-                            <p>Sangat aman! Kamu bisa memilih opsi **"Kirim Secara Anonim"** saat membuat laporan baru. Identitasmu tidak akan tercatat dan aduan tetap akan diproses dengan kerahasiaan penuh oleh Tim Adkesma.</p>
-                        </div>
-                    </details>
-                </div>
-            </div>
+    <!-- =================================================== -->
+<!-- SEKSYEN PANDUAN & FAQ VISUAL (ADKESNEWS)           -->
+<!-- =================================================== -->
+<section id="faq" class="py-16 bg-slate-50 border-t border-slate-200 scroll-mt-10">
+    <div class="max-w-6xl mx-auto px-4">
+        
+        <!-- JUDUL SEKSYEN -->
+        <div class="text-center mb-10">
+            <span class="text-xs font-bold text-brand-700 bg-brand-100 px-3 py-1 rounded-full uppercase tracking-wider">
+                AdkesNews Visual & Panduan
+            </span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
+                Pusat Informasi & Panduan Layanan Mahasiswa
+            </h2>
+            <p class="text-xs md:text-sm text-slate-500 max-w-lg mx-auto">
+                Pelajari alur birokrasi dan solusi kendala kampus melalui postingan edukatif resmi AdkesNews.
+            </p>
         </div>
-    </section>
+
+        <!-- GRID CARD ADKESNEWS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            
+            <!-- CARD 1: PANDUAN KTM HILANG / RUSAK -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+                <div>
+                    <!-- Gambar Banner/Poster AdkesNews -->
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?q=80&w=600&auto=format&fit=crop" alt="Panduan Pengurusan KTM" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-3 left-3 bg-brand-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">
+                            💳 Layanan KTM
+                        </span>
+                    </div>
+                    <!-- Teks Detail -->
+                    <div class="p-5">
+                        <h3 class="font-bold text-slate-900 text-sm mb-2 group-hover:text-brand-700 transition">
+                            Alur Pengurusan KTM Hilang atau Rusak
+                        </h3>
+                        <p class="text-slate-500 text-xs leading-relaxed line-clamp-3">
+                            Simak tahapan lengkap penerbitan ulang KTM mulai dari pembuatan Surat Kehilangan di Kepolisian hingga pengajuan ke Dekanat/Rektorat.
+                        </p>
+                    </div>
+                </div>
+                <!-- Tombol Direct Link Instagram -->
+                <div class="p-5 pt-0">
+                    <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-brand-700 hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition">
+                        <span>📸 Lihat di Instagram</span> ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- CARD 2: PANDUAN BANDING & EVALUASI UKT -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+                <div>
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=600&auto=format&fit=crop" alt="Banding & Cicilan UKT" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-3 left-3 bg-brand-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">
+                            💰 Finansial UKT
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-slate-900 text-sm mb-2 group-hover:text-brand-700 transition">
+                            Panduan Penyesuaian & Cicilan Pembayaran UKT
+                        </h3>
+                        <p class="text-slate-500 text-xs leading-relaxed line-clamp-3">
+                            Informasi seputar berkas persyaratan, jadwal gelombang evaluasi UKT, dan alur pengajuan bantuan finansial mahasiswa.
+                        </p>
+                    </div>
+                </div>
+                <div class="p-5 pt-0">
+                    <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-brand-700 hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition">
+                        <span>📸 Lihat di Instagram</span> ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- CARD 3: KENDALA LEADS & ABSENSI AKADEMIK -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+                <div>
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600&auto=format&fit=crop" alt="Kendala LeADS" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-3 left-3 bg-brand-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">
+                            💻 Perkuliahan
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-slate-900 text-sm mb-2 group-hover:text-brand-700 transition">
+                            Solusi Error LeADS & Kendala Presensi Perkuliahan
+                        </h3>
+                        <p class="text-slate-500 text-xs leading-relaxed line-clamp-3">
+                            Langkah cepat saat LeADS bermasalah, tata cara klaim presensi, dan kontak pengawalan Advokasi ke UPT TIK UPNVJ.
+                        </p>
+                    </div>
+                </div>
+                <div class="p-5 pt-0">
+                    <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-brand-700 hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition">
+                        <span>📸 Lihat di Instagram</span> ↗
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TOMBOL BUKA INSTAGRAM ADKESNEWS -->
+        <div class="text-center">
+            <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition">
+                <span>🏛️ Jelajahi Seluruh Konten AdkesNews di @kemahasiswaan_bemupnvj</span> ↗
+            </a>
+        </div>
+
+    </div>
+</section>
 
     <!-- SEKSYEN KANAL ADUAN & MEDIA SOSIAL -->
     <section id="hotline" class="py-16 bg-white border-t border-slate-200 scroll-mt-10">
