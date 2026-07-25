@@ -112,7 +112,7 @@
         </div>
     </nav>
 
-<!-- HERO SECTION: HOTLINE WIDGET DENGAN BACKGROUND FOTO KEMHAS BERSAMA & GREENISH TINT -->
+    <!-- HERO SECTION: HOTLINE WIDGET DENGAN BACKGROUND FOTO KEMHAS BERSAMA & GREENISH TINT -->
     <section id="hotline" class="py-12 md:py-16 relative overflow-hidden">
         
         <!-- BACKGROUND IMAGE FOTO KEMHAS BERSAMA DENGAN BLUR & GREENISH OVERLAY -->
@@ -162,12 +162,16 @@
                             <input type="text" id="formName" placeholder="Contoh: Budi Santoso" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-slate-400 font-normal">(Kosongkan jika Maba)</span></label>
-                            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp / HP <span class="text-red-500">*</span></label>
+                            <input type="tel" id="formPhone" placeholder="Contoh: 081234567890" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-slate-400 font-normal">(Kosongkan jika Maba)</span></label>
+                            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition">
+                        </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Fakultas <span class="text-red-500">*</span></label>
                             <select id="formFaculty" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
@@ -181,10 +185,11 @@
                                 <option value="FIKES">Fakultas Ilmu Kesehatan (FIKES)</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-red-500">*</span></label>
-                            <input type="text" id="formStudyProgram" placeholder="Contoh: S1 Informatika" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
-                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi <span class="text-red-500">*</span></label>
+                        <input type="text" id="formStudyProgram" placeholder="Contoh: S1 Informatika" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                     </div>
 
                     <hr class="border-slate-100 my-2">
@@ -239,6 +244,7 @@
             </div>
         </div>
     </section>
+
     <!-- SECTION: ALUR PELAPORAN 3 LANGKAH -->
     <section class="py-12 bg-white border-b border-slate-200/80">
         <div class="max-w-5xl mx-auto px-4">
