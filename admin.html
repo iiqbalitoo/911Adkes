@@ -19,7 +19,7 @@
     <!-- 🎨 TAILWIND CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- ⚙️ KONFIGURASI TAILWIND CSS (FUSION FONT & COLOR BRAND) -->
+    <!-- ⚙️ KONFIGURASI TAILWIND CSS -->
     <script>
         tailwind.config = {
             theme: {
@@ -144,9 +144,9 @@
                         <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
                             <th class="p-4">Kode Tiket</th>
                             <th class="p-4">Tanggal</th>
+                            <th class="p-4">Pelapor & Kontak</th>
                             <th class="p-4">Kategori</th>
                             <th class="p-4">Judul Masalah</th>
-                            <th class="p-4">Sifat Pelapor</th>
                             <th class="p-4">Status</th>
                             <th class="p-4 text-right">Aksi</th>
                         </tr>
@@ -175,6 +175,15 @@
             <p id="modalCategory" class="text-xs text-slate-500 mb-4">Kategori: -</p>
 
             <hr class="border-slate-100 mb-4">
+
+            <!-- INFORMASI LENGKAP PELAPOR & KONTAK WA (UNTUK PENDAMPINGAN) -->
+            <div class="mb-4 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 text-xs space-y-1.5">
+                <h4 class="font-bold text-emerald-900 mb-2">👤 Informasi & Kontak Pelapor</h4>
+                <p><strong>Nama:</strong> <span id="modalName" class="text-slate-700">-</span></p>
+                <p><strong>NIM:</strong> <span id="modalNim" class="text-slate-700">-</span></p>
+                <p><strong>Fakultas / Prodi:</strong> <span id="modalFacultyProdi" class="text-slate-700">-</span></p>
+                <p class="pt-1"><strong>No. WhatsApp:</strong> <a id="modalPhoneLink" href="#" target="_blank" class="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shadow-sm">-</a></p>
+            </div>
 
             <!-- Detail Isi Aduan -->
             <div class="mb-6 space-y-3 text-xs">
