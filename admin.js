@@ -141,7 +141,6 @@ function renderTickets() {
             day: 'numeric', month: 'short', year: 'numeric'
         });
 
-        // Format link WhatsApp cepat
         const phoneClean = ticket.phone ? ticket.phone.replace(/\D/g, '') : '';
         const waLink = phoneClean ? `https://wa.me/${phoneClean.startsWith('0') ? '62' + phoneClean.slice(1) : phoneClean}` : '#';
 
@@ -170,7 +169,49 @@ function renderTickets() {
 }
 
 // ==========================================
-// 6. OPEN & CLOSE MODAL DETAIL TIKET
+// 6. EKSPOR DATA REKAPITULASI KE CSV
+// ==========================================
+function exportToCSV() {
+    if (!allTickets || allTickets.length === 0) {
+        showToast('Tidak ada data aduan untuk diekspor!', 'error');
+        return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Kode Tiket,Tanggal,Nama Pelapor,NIM,Fakultas,Program Studi,No WhatsApp,Kategori,Judul Masalah,Status\n";
+
+    allTickets.forEach(t => {
+        const date = new Date(t.created_at).toLocaleDateString('id-ID');
+        const row = [
+            t.ticket_code || '',
+            date,
+            `"${(t.full_name || 'Tanpa Nama').replace(/"/g, '""')}"`,
+            t.nim || '-',
+            t.faculty || '-',
+            `"${(t.study_program || '-').replace(/"/g, '""')}"`,
+            t.phone || '-',
+            t.category || '-',
+            `"${(t.title || '').replace(/"/g, '""')}"`,
+            t.status || ''
+        ].join(",");
+        
+        csvContent += row + "\r\n";
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Rekap_Aduan_Adkesma_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    
+    link.click();
+    document.body.removeChild(link);
+
+    showToast('Data rekapitulasi berhasil diunduh!', 'success');
+}
+
+// ==========================================
+// 7. OPEN & CLOSE MODAL DETAIL TIKET
 // ==========================================
 async function openDetailModal(ticketId) {
     selectedTicketId = ticketId;
@@ -190,7 +231,6 @@ async function openDetailModal(ticketId) {
         document.getElementById('modalCategory').innerText = `Kategori: ${ticket.category}`;
         document.getElementById('modalDescription').innerText = ticket.description;
 
-        // Detail Identitas & Kontak Pelapor
         document.getElementById('modalName').innerText = ticket.full_name || '-';
         document.getElementById('modalNim').innerText = ticket.nim || 'Maba / Belum Ada';
         document.getElementById('modalFacultyProdi').innerText = `${ticket.faculty || '-'} / ${ticket.study_program || '-'}`;
@@ -244,7 +284,7 @@ function closeModal() {
 }
 
 // ==========================================
-// 7. HANDLE UPDATE STATUS & BALASAN
+// 8. HANDLE UPDATE STATUS & BALASAN
 // ==========================================
 async function handleUpdateStatus(event) {
     event.preventDefault();
@@ -283,7 +323,7 @@ async function handleUpdateStatus(event) {
 }
 
 // ==========================================
-// 8. TOAST NOTIFICATION HELPER
+// 9. TOAST NOTIFICATION HELPER
 // ==========================================
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
