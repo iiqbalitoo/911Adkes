@@ -5,37 +5,72 @@ const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const ADMIN_PIN = '123456'; 
 let selectedTicketId = null;
 let currentFilter = 'ALL';
 let allTickets = [];
 let adminPresenceChannel = null;
 
 // ==========================================
-// 1. VERIFIKASI PIN ADMIN & AKTIFKAN PRESENCE
+// 1. LOGIN ADMIN PAKAI SUPABASE AUTH
 // ==========================================
-function verifyPin(event) {
+async function loginAdmin(event) {
     event.preventDefault();
-    const inputPin = document.getElementById('adminPinInput').value;
-    const errorMsg = document.getElementById('pinErrorMsg');
-    const pinModal = document.getElementById('pinModal');
+    const email = document.getElementById('adminEmailInput').value;
+    const password = document.getElementById('adminPasswordInput').value;
+    const errorMsg = document.getElementById('loginErrorMsg');
+    const btnLogin = document.getElementById('btnLoginAdmin');
 
-    if (inputPin === ADMIN_PIN) {
-        pinModal.classList.add('hidden');
+    errorMsg.classList.add('hidden');
+    btnLogin.disabled = true;
+    btnLogin.innerText = 'Memverifikasi...';
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) throw error;
+
+        document.getElementById('loginModal').classList.add('hidden');
         showToast('Berhasil masuk sebagai Admin!', 'success');
-        
-        // Aktifkan sinyal online/standby ke halaman publik
+
         initAdminPresence();
-        
         loadTickets();
-    } else {
+
+    } catch (err) {
+        errorMsg.innerText = '❌ Email atau password salah.';
         errorMsg.classList.remove('hidden');
-        document.getElementById('adminPinInput').value = '';
+    } finally {
+        btnLogin.disabled = false;
+        btnLogin.innerText = 'Masuk Dashboard';
     }
 }
 
+// Cek apakah admin sudah login sebelumnya (session tersimpan)
+async function checkExistingSession() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    if (session) {
+        document.getElementById('loginModal').classList.add('hidden');
+        initAdminPresence();
+        loadTickets();
+    } else {
+        document.getElementById('loginModal').classList.remove('hidden');
+    }
+}
+
+async function logoutAdmin() {
+    await supabaseClient.auth.signOut();
+    if (adminPresenceChannel) {
+        supabaseClient.removeChannel(adminPresenceChannel);
+        adminPresenceChannel = null;
+    }
+    location.reload();
+}
+
 // ==========================================
-// KODE REALTIME ADMIN PRESENCE (AGAR STATUS ONLINE BERFUNGSI)
+// KODE REALTIME ADMIN PRESENCE
 // ==========================================
 function initAdminPresence() {
     if (adminPresenceChannel) return;
@@ -54,7 +89,6 @@ function initAdminPresence() {
                 online_at: new Date().toISOString(),
                 role: 'Tim Pengurus Adkesma Standby'
             });
-            console.log("Status Admin: Terdeteksi Online di Server Realtime");
         }
     });
 }
@@ -98,13 +132,13 @@ async function loadTickets() {
         if (error) throw error;
 
         allTickets = tickets || [];
-        
+
         updateKPIStats();
         renderTickets();
 
     } catch (err) {
         console.error('Error loading tickets:', err);
-        tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-500 font-medium">Gagal memuat data: ${err.message}</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-500 font-medium">Gagal memuat data: ${escapeHtml(err.message)}</td></tr>`;
     }
 }
 
@@ -148,6 +182,19 @@ function updateKPIStats() {
 }
 
 // ==========================================
+// HELPER: ESCAPE HTML (CEGAH XSS)
+// ==========================================
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+// ==========================================
 // 6. RENDER TABEL DENGAN FILTER & SEARCH
 // ==========================================
 function renderTickets() {
@@ -163,8 +210,8 @@ function renderTickets() {
     }
 
     if (searchQuery !== '') {
-        filtered = filtered.filter(t => 
-            (t.ticket_code && t.ticket_code.toLowerCase().includes(searchQuery)) || 
+        filtered = filtered.filter(t =>
+            (t.ticket_code && t.ticket_code.toLowerCase().includes(searchQuery)) ||
             (t.title && t.title.toLowerCase().includes(searchQuery)) ||
             (t.full_name && t.full_name.toLowerCase().includes(searchQuery))
         );
@@ -193,17 +240,17 @@ function renderTickets() {
 
         return `
             <tr class="hover:bg-slate-50/80 transition">
-                <td class="p-4 font-bold text-brand-800">${ticket.ticket_code}</td>
+                <td class="p-4 font-bold text-brand-800">${escapeHtml(ticket.ticket_code)}</td>
                 <td class="p-4 text-slate-500">${createdDate}</td>
                 <td class="p-4">
-                    <div class="font-bold text-slate-800">${ticket.full_name || 'Tanpa Nama'}</div>
-                    <div class="text-[10px] text-slate-400">NIM: ${ticket.nim || '-'} (${ticket.faculty || '-'})</div>
-                    ${ticket.phone ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold hover:underline mt-0.5">💬 ${ticket.phone}</a>` : ''}
+                    <div class="font-bold text-slate-800">${escapeHtml(ticket.full_name || 'Tanpa Nama')}</div>
+                    <div class="text-[10px] text-slate-400">NIM: ${escapeHtml(ticket.nim || '-')} (${escapeHtml(ticket.faculty || '-')})</div>
+                    ${ticket.phone ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold hover:underline mt-0.5">💬 ${escapeHtml(ticket.phone)}</a>` : ''}
                 </td>
-                <td class="p-4 font-medium text-slate-700">${ticket.category}</td>
-                <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${ticket.title}</td>
+                <td class="p-4 font-medium text-slate-700">${escapeHtml(ticket.category)}</td>
+                <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${escapeHtml(ticket.title)}</td>
                 <td class="p-4">
-                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${ticket.status}</span>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${escapeHtml(ticket.status)}</span>
                 </td>
                 <td class="p-4 text-right">
                     <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
@@ -241,7 +288,7 @@ function exportToCSV() {
             `"${(t.title || '').replace(/"/g, '""')}"`,
             t.status || ''
         ].join(",");
-        
+
         csvContent += row + "\r\n";
     });
 
@@ -250,7 +297,7 @@ function exportToCSV() {
     link.setAttribute("href", encodedUri);
     link.setAttribute("download", `Rekap_Aduan_Adkesma_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
-    
+
     link.click();
     document.body.removeChild(link);
 
@@ -320,7 +367,6 @@ async function openDetailModal(ticketId) {
 
         modal.classList.remove('hidden');
 
-        // Buka chat realtime untuk tiket ini
         openAdminChat(ticket.ticket_code);
 
     } catch (err) {
@@ -387,7 +433,7 @@ function showToast(message, type = 'success') {
 
     toast.innerHTML = `
         <span>${type === 'success' ? '✅' : '❌'}</span>
-        <span>${message}</span>
+        <span>${escapeHtml(message)}</span>
     `;
 
     container.appendChild(toast);
@@ -460,7 +506,7 @@ function renderAdminMessagesList(messages) {
     chatList.innerHTML = messages.map(m => {
         const isAdmin = m.sender_type === 'admin';
         const isAi = m.sender_type === 'ai';
-        
+
         let bubbleAlign = 'mr-auto bg-white text-slate-800 border border-slate-200';
         if (isAdmin) bubbleAlign = 'ml-auto bg-brand-700 text-white';
         else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
@@ -471,7 +517,7 @@ function renderAdminMessagesList(messages) {
             <div class="max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}">
                 <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
                 <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
-                    ${m.message}
+                    ${escapeHtml(m.message)}
                 </div>
             </div>
         `;
@@ -504,7 +550,6 @@ async function sendAdminMessage(event, ticketCode) {
 
         if (error) throw error;
 
-        // Otomatis ubah status tiket jadi 'IN_REVIEW' jika masih 'PENDING'
         await supabaseClient
             .from('tickets')
             .update({ status: 'IN_REVIEW' })
@@ -553,7 +598,7 @@ function subscribeAdminRealtimeChat(ticketCode) {
             newBubble.innerHTML = `
                 <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
                 <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
-                    ${m.message}
+                    ${escapeHtml(m.message)}
                 </div>
             `;
             chatList.appendChild(newBubble);
@@ -561,3 +606,10 @@ function subscribeAdminRealtimeChat(ticketCode) {
         })
         .subscribe();
 }
+
+// ==========================================
+// 12. CEK SESSION SAAT HALAMAN DIBUKA
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    checkExistingSession();
+});
