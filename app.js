@@ -8,7 +8,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let generatedTicketCode = '';
 
 // ==========================================
-// 1. SUBMIT LAPORAN BARU
+// 1. SUBMIT LAPORAN BARU (DISINKRONKAN DENGAN DATABASE)
 // ==========================================
 async function submitLaporan(event) {
     event.preventDefault();
@@ -50,16 +50,10 @@ async function submitLaporan(event) {
             attachmentUrl = publicUrlData.publicUrl;
         }
 
-        // Generate Kode Tiket Unik (4 digit agar lebih aman)
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        const ticketCode = `ADK-2026-${randomNum}`;
-        generatedTicketCode = ticketCode;
-
-        // Simpan ke database Supabase
-        const { error: insertError } = await supabaseClient
+        // SIMPAN KE SUPABASE DAN AMBIL KODE TIKET RESMI DARI DATABASE (BERURUTAN)
+        const { data: insertedData, error: insertError } = await supabaseClient
             .from('tickets')
             .insert([{
-                ticket_code: ticketCode,
                 full_name: name,
                 phone: phone,
                 nim: nim,
@@ -70,14 +64,20 @@ async function submitLaporan(event) {
                 description: description,
                 attachment_url: attachmentUrl,
                 status: 'PENDING'
-            }]);
+            }])
+            .select()
+            .single();
 
         if (insertError) throw insertError;
 
-        // Simpan kode tiket ke localStorage perangkat
+        // Ambil kode tiket yang benar-benar dibuat oleh database (misal: ADK-2026-020)
+        const ticketCode = insertedData.ticket_code;
+        generatedTicketCode = ticketCode;
+
+        // Simpan kode tiket asli ke localStorage perangkat
         saveTicketToLocal(ticketCode);
 
-        // Tampilkan Modal Sukses
+        // Tampilkan Modal Sukses dengan kode yang akurat
         document.getElementById('displayTicketCode').innerText = ticketCode;
         document.getElementById('successTicketModal').classList.remove('hidden');
 
