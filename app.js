@@ -165,7 +165,7 @@ async function trackLaporan(event) {
                     <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-1.5">
                         💬 Live Chat Diskusi dengan Tim Adkesma
                     </h4>
-                    <div id="userChatMessagesList" class="h-56 overflow-y-auto p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 mb-3 flex flex-col shadow-inner">
+                    <div id="userChatMessagesList" class="h-56 overflow-y-auto p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 mb-3 flex flex-col shadow-inner custom-scrollbar">
                         <div class="text-center text-slate-400 py-6 text-xs font-medium">Memuat pesan...</div>
                     </div>
                     <div class="flex gap-2">
@@ -471,6 +471,178 @@ function initAdminPresenceListener() {
         .subscribe();
 }
 
+// ==========================================
+// 7. HALAMAN TRANSPARANSI PUBLIK
+// ==========================================
+async function loadPublicTransparency() {
+    const tableBody = document.getElementById('publicTableBody');
+    if (!tableBody) return;
+    
+    try {
+        const { data: tickets, error } = await supabaseClient
+            .from('tickets')
+            .select('ticket_code, created_at, category, title, status')
+            .order('created_at', { ascending: false });
+            
+        if (error) throw error;
+        const allTickets = tickets || [];
+        
+        // Update Statistik di halaman Transparansi
+        const statTotal = document.getElementById('pubStatTotal');
+        const statPending = document.getElementById('pubStatPending');
+        const statProcess = document.getElementById('pubStatProcess');
+        const statResolved = document.getElementById('pubStatResolved');
+        
+        if (statTotal) statTotal.innerText = allTickets.length;
+        if (statPending) statPending.innerText = allTickets.filter(t => t.status === 'PENDING').length;
+        if (statProcess) statProcess.innerText = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
+        if (statResolved) statResolved.innerText = allTickets.filter(t => t.status === 'RESOLVED').length;
+        
+        if (allTickets.length === 0) { 
+            tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; 
+            return; 
+        }
+
+        // Tampilkan hanya 10 laporan terbaru
+        tableBody.innerHTML = allTickets.slice(0, 10).map(t => {
+            const badgeColor = {
+                'PENDING': 'text-amber-700 bg-amber-50 border-amber-200',
+                'IN_REVIEW': 'text-sky-700 bg-sky-50 border-sky-200',
+                'AUDIENSI': 'text-indigo-700 bg-indigo-50 border-indigo-200',
+                'RESOLVED': 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                'REJECTED': 'text-red-700 bg-red-50 border-red-200'
+            }[t.status] || 'text-slate-700 bg-slate-50 border-slate-200';
+
+            return `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100 last:border-0">
+                    <td class="p-4 font-bold text-brand-800">${t.ticket_code}</td>
+                    <td class="p-4 text-slate-500">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
+                    <td class="p-4">${t.category}</td>
+                    <td class="p-4 font-bold max-w-[200px] truncate">${t.title}</td>
+                    <td class="p-4 text-right">
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border shadow-sm ${badgeColor}">${t.status}</span>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) { 
+        console.error('Error muat transparansi:', err); 
+        tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-500">Gagal memuat data.</td></tr>`; 
+    }
+}
+
+// ==========================================
+// 8. DEVELOPER DASHBOARD LOGIC
+// ==========================================
+async function loadDevDashboardData() {
+    const tableBody = document.getElementById('devTableBody');
+    const totalMasuk = document.getElementById('devTotalMasuk');
+    
+    if (!tableBody) return;
+    tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Memuat data developer...</td></tr>`;
+
+    try {
+        const { data: tickets, error } = await supabaseClient
+            .from('tickets')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        
+        if (totalMasuk) totalMasuk.innerText = tickets.length;
+
+        if (tickets.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs font-medium">Database kosong. Belum ada aduan masuk.</td></tr>`;
+            return;
+        }
+
+        tableBody.innerHTML = tickets.map(t => {
+            const badgeColor = {
+                'PENDING': 'bg-amber-50 text-amber-700 border-amber-200',
+                'IN_REVIEW': 'bg-sky-50 text-sky-700 border-sky-200',
+                'AUDIENSI': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'RESOLVED': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'REJECTED': 'bg-red-50 text-red-700 border-red-200'
+            }[t.status] || 'bg-slate-50 text-slate-700 border-slate-200';
+
+            const createdDate = new Date(t.created_at).toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric'
+            });
+
+            return `
+                <tr class="hover:bg-slate-50 transition group border-b border-slate-100 last:border-0">
+                    <td class="py-4 px-6 font-bold text-brand-700">${t.ticket_code}</td>
+                    <td class="py-4 px-6 text-slate-500 text-xs">${createdDate}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-slate-900">${t.full_name}</div>
+                        <div class="text-[11px] text-slate-500 mb-1">NIM: ${t.nim || '-'} (${t.faculty})</div>
+                        <div class="text-[11px] text-brand-600 font-semibold">📞 ${t.phone}</div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">${t.category}</div>
+                        <div class="font-bold text-slate-900 text-xs whitespace-normal max-w-xs line-clamp-2">${t.title}</div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <span class="border text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider ${badgeColor}">${t.status}</span>
+                    </td>
+                    <td class="py-4 px-6 text-right space-x-2">
+                        <button onclick="hapusLaporanPermanent('${t.ticket_code}')" class="bg-white border border-red-200 text-red-600 hover:bg-red-50 font-bold text-[11px] px-3 py-2 rounded-lg transition shadow-sm inline-flex items-center gap-1.5" title="Hapus Permanen">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Hapus Permanen
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('Gagal memuat data dev:', err);
+        tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-red-500 font-bold text-xs">Gagal memuat database.</td></tr>`;
+    }
+}
+
+// Fitur Hapus Permanen untuk Developer
+async function hapusLaporanPermanent(ticketCode) {
+    const konfirmasi = confirm(`⚠️ PERINGATAN DEVELOPER ⚠️\n\nApakah Anda yakin ingin menghapus laporan ${ticketCode} secara PERMANEN?\n\nTindakan ini tidak dapat dibatalkan.`);
+    if (!konfirmasi) return;
+
+    try {
+        // Hapus langsung dari tabel 'tickets'. 
+        // *Note: Pastikan di Supabase database Anda, tabel relasi seperti 'messages' sudah diset ON DELETE CASCADE terhadap 'ticket_code'.
+        const { error } = await supabaseClient
+            .from('tickets')
+            .delete()
+            .eq('ticket_code', ticketCode);
+
+        if (error) throw error;
+
+        alert(`SUKSES: Laporan ${ticketCode} berhasil dihapus permanen.`);
+        
+        // Refresh tabel di dashboard
+        loadDevDashboardData();
+
+    } catch (err) {
+        console.error('Error deleting ticket:', err);
+        alert('GAGAL: Terjadi kesalahan saat menghapus laporan - ' + err.message);
+    }
+}
+
+
+// ==========================================
+// INISIALISASI SAAT HALAMAN DIMUAT (ROUTER SEDERHANA)
+// ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    initAdminPresenceListener();
+    // Jalankan listener online/offline admin (khusus halaman beranda)
+    if (document.getElementById('adminDotStatus')) {
+        initAdminPresenceListener();
+    }
+
+    // Jalankan fetch data transparansi (jika di halaman transparansi)
+    if (document.getElementById('publicTableBody')) {
+        loadPublicTransparency();
+    }
+
+    // Jalankan fetch data developer (jika di halaman dev-dashboard)
+    if (document.getElementById('devTableBody')) {
+        loadDevDashboardData();
+    }
 });
