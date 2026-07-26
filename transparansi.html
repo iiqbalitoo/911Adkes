@@ -20,6 +20,13 @@
             }
         }
     </script>
+    <style>
+        /* Styling untuk scrollbar khusus pada tabel */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
     <nav class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-40">
@@ -53,12 +60,19 @@
         </div>
 
         <div class="bg-white rounded-3xl border shadow-sm overflow-hidden p-6">
-            <h3 class="font-extrabold text-slate-900 text-base mb-4">Riwayat Penanganan Aduan Kampus</h3>
-            <div class="overflow-x-auto">
+            <h3 class="font-extrabold text-slate-900 text-base mb-4">Riwayat Penanganan Aduan Kampus (10 Terakhir)</h3>
+            
+            <!-- Wrapper Tabel diubah jadi scrollable & max-height -->
+            <div class="max-h-[400px] overflow-y-auto custom-scrollbar border rounded-xl">
                 <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50 border-b text-slate-500 font-bold uppercase text-[10px]">
-                            <th class="p-3.5">Kode Tiket</th><th class="p-3.5">Tanggal</th><th class="p-3.5">Kategori</th><th class="p-3.5">Judul</th><th class="p-3.5 text-right">Status</th>
+                    <!-- Thead dibuat sticky -->
+                    <thead class="sticky top-0 bg-slate-50 z-10 shadow-sm">
+                        <tr class="text-slate-500 font-bold uppercase text-[10px] border-b">
+                            <th class="p-4">Kode Tiket</th>
+                            <th class="p-4">Tanggal</th>
+                            <th class="p-4">Kategori</th>
+                            <th class="p-4">Judul</th>
+                            <th class="p-4 text-right">Status</th>
                         </tr>
                     </thead>
                     <tbody id="publicTableBody" class="divide-y">
@@ -83,18 +97,28 @@
                 const { data: tickets, error } = await supabaseClient.from('tickets').select('ticket_code, created_at, category, title, status').order('created_at', { ascending: false });
                 if (error) throw error;
                 const allTickets = tickets || [];
+                
+                // Kalkulasi statistik menggunakan seluruh data
                 document.getElementById('pubStatTotal').innerText = allTickets.length;
                 document.getElementById('pubStatPending').innerText = allTickets.filter(t => t.status === 'PENDING').length;
                 document.getElementById('pubStatProcess').innerText = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
                 document.getElementById('pubStatResolved').innerText = allTickets.filter(t => t.status === 'RESOLVED').length;
-                if (allTickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; return; }
-                tableBody.innerHTML = allTickets.map(t => `
+                
+                if (allTickets.length === 0) { 
+                    tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; 
+                    return; 
+                }
+
+                // Rendering data dibatasi menggunakan .slice(0, 10)
+                tableBody.innerHTML = allTickets.slice(0, 10).map(t => `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="p-3.5 font-bold text-brand-800">${t.ticket_code}</td>
-                        <td class="p-3.5 text-slate-500">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
-                        <td class="p-3.5">${t.category}</td>
-                        <td class="p-3.5 font-bold">${t.title}</td>
-                        <td class="p-3.5 text-right"><span class="text-[10px] font-bold px-2.5 py-1 rounded-full border">${t.status}</span></td>
+                        <td class="p-4 font-bold text-brand-800">${t.ticket_code}</td>
+                        <td class="p-4 text-slate-500">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
+                        <td class="p-4">${t.category}</td>
+                        <td class="p-4 font-bold">${t.title}</td>
+                        <td class="p-4 text-right">
+                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border bg-white shadow-sm">${t.status}</span>
+                        </td>
                     </tr>
                 `).join('');
             } catch (err) { console.error(err); }
