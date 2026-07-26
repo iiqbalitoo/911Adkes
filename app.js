@@ -13,7 +13,6 @@ let userChatSubscription = null;
 // ==========================================
 async function submitLaporan(event) {
     event.preventDefault();
-
     const btnSubmit = document.getElementById('btnSubmitLaporan');
     btnSubmit.disabled = true;
     btnSubmit.innerHTML = 'Memproses Aduan... <span class="animate-pulse">⏳</span>';
@@ -28,58 +27,35 @@ async function submitLaporan(event) {
         const title = document.getElementById('formTitle').value;
         const description = document.getElementById('formDescription').value;
         const fileInput = document.getElementById('formAttachment');
-
         let attachmentUrl = null;
 
-        if (fileInput.files.length > 0) {
+        if (fileInput && fileInput.files.length > 0) {
             const file = fileInput.files[0];
             const fileExt = file.name.split('.').pop();
             const fileName = `lampiran_${Date.now()}.${fileExt}`;
             
-            const { data: uploadData, error: uploadError } = await supabaseClient.storage
-                .from('attachments')
-                .upload(fileName, file);
-
+            const { error: uploadError } = await supabaseClient.storage.from('attachments').upload(fileName, file);
             if (uploadError) throw uploadError;
 
-            const { data: publicUrlData } = supabaseClient.storage
-                .from('attachments')
-                .getPublicUrl(fileName);
-
+            const { data: publicUrlData } = supabaseClient.storage.from('attachments').getPublicUrl(fileName);
             attachmentUrl = publicUrlData.publicUrl;
         }
 
         const { data: insertedData, error: insertError } = await supabaseClient
             .from('tickets')
-            .insert([{
-                full_name: name,
-                phone: phone,
-                nim: nim,
-                faculty: faculty,
-                study_program: studyProgram,
-                category: category,
-                title: title,
-                description: description,
-                attachment_url: attachmentUrl,
-                status: 'PENDING'
-            }])
-            .select()
-            .single();
+            .insert([{ full_name: name, phone: phone, nim: nim, faculty: faculty, study_program: studyProgram, category: category, title: title, description: description, attachment_url: attachmentUrl, status: 'PENDING' }])
+            .select().single();
 
         if (insertError) throw insertError;
 
-        const ticketCode = insertedData.ticket_code;
-        generatedTicketCode = ticketCode;
+        generatedTicketCode = insertedData.ticket_code;
+        saveTicketToLocal(generatedTicketCode);
 
-        saveTicketToLocal(ticketCode);
-
-        document.getElementById('displayTicketCode').innerText = ticketCode;
+        document.getElementById('displayTicketCode').innerText = generatedTicketCode;
         document.getElementById('successTicketModal').classList.remove('hidden');
-
         document.getElementById('formAduanMain').reset();
 
     } catch (err) {
-        console.error('Error submitting:', err);
         showToast('Gagal mengirim laporan: ' + err.message, 'error');
     } finally {
         btnSubmit.disabled = false;
@@ -91,14 +67,12 @@ async function submitLaporan(event) {
 // 2. TRACKING STATUS TIKET & LIVE CHAT USER
 // ==========================================
 async function trackLaporan(event) {
-    event.preventDefault();
-
+    if(event) event.preventDefault();
     const ticketCodeInput = document.getElementById('inputTicketCode').value.trim().toUpperCase();
     const resultContainer = document.getElementById('trackingResultContainer');
     const btnTrack = document.getElementById('btnTrackCode');
 
     if (!ticketCodeInput) return;
-
     btnTrack.disabled = true;
     btnTrack.innerText = 'Mencari Tiket...';
     resultContainer.classList.add('hidden');
@@ -109,28 +83,19 @@ async function trackLaporan(event) {
     }
 
     try {
-        const { data: tickets, error } = await supabaseClient
-            .from('tickets')
-            .select('*')
-            .ilike('ticket_code', `%${ticketCodeInput}%`);
+        const { data: tickets, error } = await supabaseClient.from('tickets').select('*').ilike('ticket_code', `%${ticketCodeInput}%`);
 
         if (error || !tickets || tickets.length === 0) {
-            resultContainer.innerHTML = `
-                <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-600 font-bold text-center shadow-sm">
-                    ❌ Kode Tiket <strong>"${ticketCodeInput}"</strong> tidak ditemukan. Pastikan kode yang dimasukkan sudah benar.
-                </div>
-            `;
+            resultContainer.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-600 font-bold text-center shadow-sm">❌ Kode Tiket <strong>"${ticketCodeInput}"</strong> tidak ditemukan.</div>`;
             resultContainer.classList.remove('hidden');
             return;
         }
 
-        renderTrackingResult(tickets[0]); // Pindahkan render ke fungsi terpisah agar bisa dipanggil saat live update
-        
+        renderTrackingResult(tickets[0]);
         loadUserMessages(tickets[0].ticket_code);
         subscribeUserRealtimeChat(tickets[0].ticket_code);
 
     } catch (err) {
-        console.error('Tracking error:', err);
         showToast('Terjadi kesalahan saat melacak tiket.', 'error');
     } finally {
         btnTrack.disabled = false;
@@ -150,9 +115,7 @@ function renderTrackingResult(ticket) {
         'REJECTED': 'bg-red-100 text-red-800 border-red-200'
     }[ticket.status] || 'bg-slate-100 text-slate-800 border-slate-200';
 
-    const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
-        day: 'numeric', month: 'long', year: 'numeric'
-    });
+    const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
     resultContainer.innerHTML = `
         <div class="p-5 bg-white border border-slate-200 rounded-3xl text-xs space-y-4 text-left shadow-lg shadow-slate-200/50" id="currentTrackedTicket" data-code="${ticket.ticket_code}">
@@ -172,7 +135,6 @@ function renderTrackingResult(ticket) {
                 <span class="text-[10px] text-brand-700 font-extrabold uppercase tracking-wider block mb-1.5">⚡ Tindak Lanjut Tim Adkesma:</span>
                 <p class="text-slate-700 text-xs font-medium italic leading-relaxed">${ticket.admin_notes || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
             </div>
-            <!-- KOLOM LIVE CHAT -->
             <div class="mt-2 pt-4 border-t border-slate-100">
                 <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-1.5">💬 Live Chat Diskusi</h4>
                 <div id="userChatMessagesList" class="h-56 overflow-y-auto p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 mb-3 flex flex-col shadow-inner custom-scrollbar"></div>
@@ -190,7 +152,6 @@ function renderTrackingResult(ticket) {
 // ==========================================
 // 3. LIVE CHAT MAHASISWA & ADMIN PRESENCE
 // ==========================================
-// (Bagian chat dan admin presence tidak diubah, tetap sama seperti sebelumnya)
 async function sendUserMessageDirect(ticketCode) {
     const input = document.getElementById('userChatInput');
     if (!input || !input.value.trim()) return;
@@ -236,7 +197,6 @@ function subscribeUserRealtimeChat(ticketCode) {
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `ticket_code=eq.${ticketCode}` }, payload => {
             const chatList = document.getElementById('userChatMessagesList');
             if (chatList && chatList.querySelector('.text-center')) chatList.innerHTML = '';
-            
             const m = payload.new;
             const isStudent = m.sender_type === 'student';
             const newBubble = document.createElement('div');
@@ -271,21 +231,19 @@ function saveTicketToLocal(ticketCode) {
     }
 }
 async function loadLocalTicketHistory() {
-    // Fungsi ini dipanggil dari button tabTrackBtn
     const container = document.getElementById('localHistoryContainer');
     const listEl = document.getElementById('localTicketList');
     if (!container || !listEl) return;
-
     const myTickets = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
     if (myTickets.length === 0) { container.classList.add('hidden'); return; }
-
     container.classList.remove('hidden');
     listEl.innerHTML = `<div class="text-[10px] font-bold text-slate-400">Memuat riwayat...</div>`;
-
     try {
         const { data: tickets } = await supabaseClient.from('tickets').select('*').in('ticket_code', myTickets);
-        if (!tickets || tickets.length === 0) return;
-        
+        if (!tickets || tickets.length === 0) {
+             listEl.innerHTML = `<div class="text-[11px] text-slate-400 font-medium">Tidak ada data tiket aktif.</div>`;
+             return;
+        }
         listEl.innerHTML = tickets.map(t => {
             const badge = {'PENDING':'text-amber-800','IN_REVIEW':'text-sky-800','RESOLVED':'text-emerald-800'}[t.status] || 'text-slate-800';
             return `
@@ -332,7 +290,7 @@ function showToast(message, type = 'success') {
 }
 
 // ==========================================
-// 5. RENDER FUNGSI HALAMAN (TRANSPARANSI & DEV)
+// 5. RENDER FUNGSI HALAMAN (TRANSPARANSI & SUPERADMIN)
 // ==========================================
 async function loadPublicTransparency() {
     const tableBody = document.getElementById('publicTableBody');
@@ -355,91 +313,96 @@ async function loadPublicTransparency() {
     } catch (err) {}
 }
 
-async function loadDevDashboardData() {
-    const tableBody = document.getElementById('devTableBody');
+async function loadSuperadminDashboardData() {
+    const tableBody = document.getElementById('superadminTableBody'); // Sesuai dengan HTML baru
     if (!tableBody) return;
     try {
-        const { data: tickets } = await supabaseClient.from('tickets').select('*').order('created_at', { ascending: false });
-        if (document.getElementById('devTotalMasuk')) document.getElementById('devTotalMasuk').innerText = tickets.length;
-        if (tickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Kosong.</td></tr>`; return; }
+        tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Memuat data dari database...</td></tr>`;
+        const { data: tickets, error } = await supabaseClient.from('tickets').select('*').order('created_at', { ascending: false });
+        
+        if (error) throw error;
+        
+        if (document.getElementById('superadminTotalMasuk')) document.getElementById('superadminTotalMasuk').innerText = tickets.length;
+        
+        if (tickets.length === 0) { 
+            tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Kosong. Belum ada pengaduan.</td></tr>`; 
+            return; 
+        }
 
         tableBody.innerHTML = tickets.map(t => {
+            const badgeColor = {
+                'PENDING': 'bg-amber-50 text-amber-700 border-amber-200',
+                'IN_REVIEW': 'bg-sky-50 text-sky-700 border-sky-200',
+                'AUDIENSI': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'RESOLVED': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'REJECTED': 'bg-red-50 text-red-700 border-red-200'
+            }[t.status] || 'bg-slate-50 text-slate-700 border-slate-200';
+            
             return `
                 <tr class="hover:bg-slate-50 transition group border-b border-slate-100">
                     <td class="py-4 px-6 font-bold text-brand-700">${t.ticket_code}</td>
-                    <td class="py-4 px-6 text-slate-500 text-xs">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
-                    <td class="py-4 px-6"><div class="font-bold text-slate-900">${t.full_name}</div><div class="text-[11px] text-brand-600 font-semibold">📞 ${t.phone}</div></td>
-                    <td class="py-4 px-6"><div class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${t.title}</div></td>
-                    <td class="py-4 px-6"><span class="border text-[10px] font-extrabold px-2 py-1 rounded-full uppercase">${t.status}</span></td>
+                    <td class="py-4 px-6 text-slate-500 text-xs">${new Date(t.created_at).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'})}</td>
+                    <td class="py-4 px-6"><div class="font-bold text-slate-900">${t.full_name}</div><div class="text-[11px] text-slate-500 mb-1">NIM: ${t.nim || '-'} (${t.faculty})</div><div class="text-[11px] text-brand-600 font-semibold">📞 ${t.phone}</div></td>
+                    <td class="py-4 px-6"><div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">${t.category}</div><div class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${t.title}</div></td>
+                    <td class="py-4 px-6"><span class="border text-[10px] font-extrabold px-2 py-1 rounded-full uppercase ${badgeColor}">${t.status}</span></td>
                     <td class="py-4 px-6 text-right"><button onclick="hapusLaporanPermanent('${t.ticket_code}')" class="bg-white border border-red-200 text-red-600 hover:bg-red-50 font-bold text-[11px] px-3 py-2 rounded-lg transition shadow-sm">Hapus Permanen</button></td>
                 </tr>`;
         }).join('');
-    } catch (err) {}
+    } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-red-500 text-xs">Gagal memuat data.</td></tr>`; 
+    }
 }
 
 async function hapusLaporanPermanent(ticketCode) {
-    if (!confirm(`Yakin hapus PERMANEN ${ticketCode}?`)) return;
+    if (!confirm(`⚠️ Yakin hapus PERMANEN tiket ${ticketCode}?\n\nData akan terhapus dari semua sistem.`)) return;
     try {
-        // Hapus laporan dari database
         const { error } = await supabaseClient.from('tickets').delete().eq('ticket_code', ticketCode);
         if (error) throw error;
         
-        // Hapus dari local storage jika kebetulan tersimpan di browser developer
         let myTickets = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
         myTickets = myTickets.filter(code => code !== ticketCode);
         localStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(myTickets));
         
         showToast('Berhasil dihapus', 'success');
-        // Tidak perlu panggil loadDevDashboardData() lagi, 
-        // karena GlobalListener di bawah akan otomatis mendeteksi perubahan dan me-refresh layar.
-    } catch (err) { alert('Gagal hapus: ' + err.message); }
+        
+        // Sengaja tidak ditaruh loadSuperadminDashboardData() di sini, 
+        // biar listener realtime di bawah yang memicu refresh (jika Realtime aktif).
+        // Tapi untuk jaga-jaga kalau realtime Supabase mati, kita refresh manual:
+        loadSuperadminDashboardData(); 
+        
+    } catch (err) { showToast('Gagal hapus: ' + err.message, 'error'); }
 }
 
 // ==========================================
 // 6. GLOBAL TICKET REALTIME SYNC (KUNCI SINKRONISASI)
 // ==========================================
 function initGlobalTicketListener() {
-    // Channel ini akan mendengarkan setiap operasi INSERT, UPDATE, dan DELETE di tabel tickets
     supabaseClient
         .channel('global_ticket_changes')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, payload => {
-            console.log('Perubahan database terdeteksi:', payload.eventType);
+            console.log('🔄 Data Tersinkronisasi secara Realtime:', payload.eventType);
 
-            // 1. Jika layar Transparansi Publik sedang dibuka, refresh otomatis
-            if (document.getElementById('publicTableBody')) {
-                loadPublicTransparency();
-            }
+            // 1. Refresh Transparansi
+            if (document.getElementById('publicTableBody')) loadPublicTransparency();
 
-            // 2. Jika layar Developer Dashboard sedang dibuka, refresh otomatis
-            if (document.getElementById('devTableBody')) {
-                loadDevDashboardData();
-            }
+            // 2. Refresh Superadmin
+            if (document.getElementById('superadminTableBody')) loadSuperadminDashboardData();
 
-            // 3. Jika layar Admin Dashboard sedang dibuka, refresh (Misal ID adminTableBody ada)
-            if (document.getElementById('adminTableBody')) {
-                // panggil fungsi load admin Anda di sini, misal: loadAdminDashboardData()
-            }
+            // 3. (Jika Anda punya halaman Admin, sesuaikan ID tabelnya di sini)
+            // if (document.getElementById('adminTableBody')) loadAdminDashboardData();
 
-            // 4. Jika user sedang Tracking tiket yang baru saja diubah/dihapus
+            // 4. Update panel tracking pelapor
             const currentTracked = document.getElementById('currentTrackedTicket');
             if (currentTracked) {
                 const activeCode = currentTracked.getAttribute('data-code');
-                
-                // Jika tiket yang dihapus adalah tiket yang sedang di-track user
                 if (payload.eventType === 'DELETE' && payload.old.ticket_code === activeCode) {
-                    document.getElementById('trackingResultContainer').innerHTML = `
-                        <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-600 font-bold text-center">
-                            ❌ Laporan ini telah dihapus permanen oleh sistem.
-                        </div>
-                    `;
-                } 
-                // Jika tiket yang di-update adalah tiket yang sedang di-track user
-                else if (payload.eventType === 'UPDATE' && payload.new.ticket_code === activeCode) {
+                    document.getElementById('trackingResultContainer').innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-600 font-bold text-center">❌ Laporan ini telah dihapus permanen oleh sistem.</div>`;
+                } else if (payload.eventType === 'UPDATE' && payload.new.ticket_code === activeCode) {
                     renderTrackingResult(payload.new);
                 }
             }
             
-            // 5. Update local history riwayat di sisi User Homepage
+            // 5. Update local history
             if (document.getElementById('localHistoryContainer') && !document.getElementById('localHistoryContainer').classList.contains('hidden')) {
                 loadLocalTicketHistory(); 
             }
@@ -449,13 +412,13 @@ function initGlobalTicketListener() {
 
 
 // ==========================================
-// INISIALISASI
+// INISIALISASI KETIKA HALAMAN DIBUKA
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('adminDotStatus')) initAdminPresenceListener();
     if (document.getElementById('publicTableBody')) loadPublicTransparency();
-    if (document.getElementById('devTableBody')) loadDevDashboardData();
+    if (document.getElementById('superadminTableBody')) loadSuperadminDashboardData();
     
-    // Panggil Realtime Listener secara global
+    // Wajib: Nyalakan listener Global agar sync antar halaman otomatis berjalan!
     initGlobalTicketListener();
 });
