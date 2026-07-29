@@ -46,20 +46,9 @@ INSERT INTO admin_users (email, role) VALUES ('admin@adkesma.com', 'admin') ON C
 INSERT INTO admin_users (email, role) VALUES ('superadmin@adkesma.com', 'superadmin') ON CONFLICT (email) DO NOTHING;
 
 ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "admin_users_select_self" ON admin_users;
 CREATE POLICY "admin_users_select_self" ON admin_users FOR SELECT TO authenticated USING (true);
 -- note: cuma user yg sudah login (authenticated) yg bisa cek daftar admin
-
--- 1. HAPUS POLICY LAMA (kalau ada)
-DROP POLICY IF EXISTS "tickets_insert_anon" ON tickets;
-DROP POLICY IF EXISTS "tickets_select_own" ON tickets;
-DROP POLICY IF EXISTS "tickets_delete_anon" ON tickets;
-DROP POLICY IF EXISTS "tickets_update_admin" ON tickets;
-DROP POLICY IF EXISTS "messages_insert_anon" ON messages;
-DROP POLICY IF EXISTS "messages_select_anon" ON messages;
-DROP POLICY IF EXISTS "messages_delete_admin" ON messages;
-DROP POLICY IF EXISTS "storage_insert_anon" ON storage.objects;
-DROP POLICY IF EXISTS "storage_select_anon" ON storage.objects;
-DROP POLICY IF EXISTS "storage_delete_admin" ON storage.objects;
 
 -- 2. AKTIFKAN RLS
 ALTER TABLE tickets ENABLE ROW LEVEL SECURITY;
@@ -70,22 +59,26 @@ ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 -- ==========================================
 
 -- INSERT: anon boleh (buat laporan baru)
+DROP POLICY IF EXISTS "tickets_insert_anon" ON tickets;
 CREATE POLICY "tickets_insert_anon" ON tickets
   FOR INSERT TO anon
   WITH CHECK (true);
 
 -- SELECT: anon TIDAK boleh (gunakan RPC function public_get_ticket)
 -- Untuk tracking & statistik publik, panggil RPC function
+DROP POLICY IF EXISTS "tickets_select_anon" ON tickets;
 CREATE POLICY "tickets_select_anon" ON tickets
   FOR SELECT TO anon
   USING (false);
 
 -- UPDATE: hanya authenticated admin
+DROP POLICY IF EXISTS "tickets_update_admin" ON tickets;
 CREATE POLICY "tickets_update_admin" ON tickets
   FOR UPDATE TO authenticated
   USING (true) WITH CHECK (true);
 
 -- DELETE: hanya authenticated admin
+DROP POLICY IF EXISTS "tickets_delete_admin" ON tickets;
 CREATE POLICY "tickets_delete_admin" ON tickets
   FOR DELETE TO authenticated
   USING (true);
@@ -171,6 +164,7 @@ GRANT EXECUTE ON FUNCTION public_get_messages TO anon;
 -- ==========================================
 
 -- INSERT: anon boleh
+DROP POLICY IF EXISTS "messages_insert_anon" ON messages;
 CREATE POLICY "messages_insert_anon" ON messages
   FOR INSERT TO anon
   WITH CHECK (true);
@@ -181,6 +175,7 @@ CREATE POLICY "messages_select_anon" ON messages
   USING (false);
 
 -- DELETE: hanya authenticated admin
+DROP POLICY IF EXISTS "messages_delete_admin" ON messages;
 CREATE POLICY "messages_delete_admin" ON messages
   FOR DELETE TO authenticated
   USING (true);
@@ -190,16 +185,19 @@ CREATE POLICY "messages_delete_admin" ON messages
 -- ==========================================
 
 -- Upload: anon boleh, tapi batasi tipe & ukuran via aplikasi
+DROP POLICY IF EXISTS "storage_insert_anon" ON storage.objects;
 CREATE POLICY "storage_insert_anon" ON storage.objects
   FOR INSERT TO anon
   WITH CHECK (bucket_id = 'attachments');
 
 -- Baca: anon boleh
+DROP POLICY IF EXISTS "storage_select_anon" ON storage.objects;
 CREATE POLICY "storage_select_anon" ON storage.objects
   FOR SELECT TO anon
   USING (bucket_id = 'attachments');
 
 -- Hapus: hanya admin
+DROP POLICY IF EXISTS "storage_delete_admin" ON storage.objects;
 CREATE POLICY "storage_delete_admin" ON storage.objects
   FOR DELETE TO authenticated
   USING (bucket_id = 'attachments');
