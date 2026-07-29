@@ -170,6 +170,7 @@ CREATE POLICY "messages_insert_anon" ON messages
   WITH CHECK (true);
 
 -- SELECT: anon boleh (chat berdasarkan ticket_code)
+DROP POLICY IF EXISTS "messages_select_anon" ON messages;
 CREATE POLICY "messages_select_anon" ON messages
   FOR SELECT TO anon
   USING (false);
