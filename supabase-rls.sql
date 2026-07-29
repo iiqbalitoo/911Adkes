@@ -3,6 +3,19 @@
 -- JALANKAN DI SUPABASE SQL EDITOR
 -- ==========================================
 
+-- 0. TABEL INSTAGRAM FEEDS (auto-sync)
+CREATE TABLE IF NOT EXISTS instagram_feeds (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  ig_id TEXT UNIQUE NOT NULL,
+  permalink TEXT NOT NULL,
+  caption TEXT,
+  thumbnail_url TEXT NOT NULL,
+  created_at_ig TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+ALTER TABLE instagram_feeds ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "feeds_select_anon" ON instagram_feeds FOR SELECT TO anon USING (true);
+
 -- 0. TABEL UTAMA & SEQUENCE
 CREATE TABLE IF NOT EXISTS tickets (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,

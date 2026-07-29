@@ -482,7 +482,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            var adkesPosts = [
+            var fallbackPosts = [
                 { url: 'https://www.instagram.com/p/DbP8V_PiUmF/', mid: 3949640792033282437 },
                 { url: 'https://www.instagram.com/p/DbF1_NBiXOU/', mid: 3946798088236659604 },
                 { url: 'https://www.instagram.com/p/DbDHcYEiaZP/', mid: 3946030434823546447 },
@@ -497,25 +497,25 @@
                 { url: 'https://www.instagram.com/p/DYt2KvqiQnZ/', mid: 3904014684885944793 }
             ];
 
-            adkesPosts.sort(function(a, b) { return b.mid - a.mid; });
+            function buildSwiper(posts) {
+                posts.sort(function(a, b) { return b.mid - a.mid; });
+                var container = document.getElementById('adkesnewsContainer');
+                container.innerHTML = '';
 
-            var container = document.getElementById('adkesnewsContainer');
-            container.innerHTML = '';
+                var prevBtn = document.createElement('button');
+                prevBtn.className = 'swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
+                prevBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>';
 
-            var prevBtn = document.createElement('button');
-            prevBtn.className = 'swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
-            prevBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>';
+                var nextBtn = document.createElement('button');
+                nextBtn.className = 'swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
+                nextBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>';
 
-            var nextBtn = document.createElement('button');
-            nextBtn.className = 'swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
-            nextBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>';
+                var swiperDiv = document.createElement('div');
+                swiperDiv.className = 'swiper adkesnewsSwiper !pb-12';
+                var wrapper = document.createElement('div');
+                wrapper.className = 'swiper-wrapper items-start';
 
-            var swiperDiv = document.createElement('div');
-            swiperDiv.className = 'swiper adkesnewsSwiper !pb-12';
-            var wrapper = document.createElement('div');
-            wrapper.className = 'swiper-wrapper items-start';
-
-            adkesPosts.forEach(function(post) {
+                posts.forEach(function(post) {
                     var slide = document.createElement('div');
                     slide.className = 'swiper-slide';
                     slide.innerHTML = '<div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden">'
@@ -524,26 +524,38 @@
                     wrapper.appendChild(slide);
                 });
 
-            swiperDiv.appendChild(wrapper);
-            var pagination = document.createElement('div');
-            pagination.className = 'swiper-pagination';
-            swiperDiv.appendChild(pagination);
-            container.appendChild(prevBtn);
-            container.appendChild(nextBtn);
-            container.appendChild(swiperDiv);
+                swiperDiv.appendChild(wrapper);
+                var pagination = document.createElement('div');
+                pagination.className = 'swiper-pagination';
+                swiperDiv.appendChild(pagination);
+                container.appendChild(prevBtn);
+                container.appendChild(nextBtn);
+                container.appendChild(swiperDiv);
 
-            new Swiper('.adkesnewsSwiper', {
-                slidesPerView: 1, spaceBetween: 24, loop: true,
-                autoplay: { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
-                pagination: { el: '.swiper-pagination', clickable: true },
-                navigation: { nextEl: '.swiper-btn-next', prevEl: '.swiper-btn-prev' },
-                breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
-            });
+                new Swiper('.adkesnewsSwiper', {
+                    slidesPerView: 1, spaceBetween: 24, loop: true,
+                    autoplay: { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
+                    pagination: { el: '.swiper-pagination', clickable: true },
+                    navigation: { nextEl: '.swiper-btn-next', prevEl: '.swiper-btn-prev' },
+                    breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+                });
 
                 var instagramScript = document.createElement('script');
                 instagramScript.src = 'https://www.instagram.com/embed.js';
                 instagramScript.async = true;
                 document.body.appendChild(instagramScript);
+            }
+
+            supabaseClient.from('instagram_feeds').select('permalink, created_at_ig').order('created_at_ig', { ascending: false }).limit(20).then(function(r) {
+                if (r.data && r.data.length > 0) {
+                    var feeds = r.data.map(function(f) { return { url: f.permalink, mid: new Date(f.created_at_ig).getTime() }; });
+                    buildSwiper(feeds);
+                } else {
+                    buildSwiper(fallbackPosts);
+                }
+            }).catch(function() {
+                buildSwiper(fallbackPosts);
+            });
         });
 
         var observer = new IntersectionObserver(function(entries) {
