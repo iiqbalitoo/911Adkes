@@ -46,9 +46,8 @@ INSERT INTO admin_users (email, role) VALUES ('admin@adkesma.com', 'admin') ON C
 INSERT INTO admin_users (email, role) VALUES ('superadmin@adkesma.com', 'superadmin') ON CONFLICT (email) DO NOTHING;
 
 ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "admin_users_select_self" ON admin_users FOR SELECT TO anon USING (true);
--- note: siapa pun bisa cek apakah suatu email terdaftar sebagai admin (lewat tracking)
--- ini diperlukan agar client-side bisa verifikasi role sebelum kasih akses
+CREATE POLICY "admin_users_select_self" ON admin_users FOR SELECT TO authenticated USING (true);
+-- note: cuma user yg sudah login (authenticated) yg bisa cek daftar admin
 
 -- 1. HAPUS POLICY LAMA (kalau ada)
 DROP POLICY IF EXISTS "tickets_insert_anon" ON tickets;

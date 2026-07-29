@@ -157,9 +157,9 @@
             const mobileMenu = document.getElementById('mobileMenu');
             const iconHamburger = document.getElementById('iconHamburger');
             const iconClose = document.getElementById('iconClose');
-            mobileMenu.classList.toggle('hidden');
-            iconHamburger.classList.toggle('hidden');
-            iconClose.classList.toggle('hidden');
+            if (mobileMenu) mobileMenu.classList.toggle('hidden');
+            if (iconHamburger) iconHamburger.classList.toggle('hidden');
+            if (iconClose) iconClose.classList.toggle('hidden');
         }
 
         function initialsPlaceholder(name) {

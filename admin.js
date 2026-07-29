@@ -306,20 +306,22 @@ function exportToCSV() {
     let csvContent = "data:text/csv;charset=utf-8,";
         csvContent += "Kode Tiket,Tanggal,Nama Pelapor,NIM,Fakultas,Program Studi,LINE ID,Email,Kategori,Judul Masalah,Status\n";
 
+    function csvSafe(v) { var s = String(v || ''); if (s.match(/^[=+\-@]/)) s = "'" + s; return s.replace(/"/g, '""'); }
+
     allTickets.forEach(t => {
         const date = new Date(t.created_at).toLocaleDateString('id-ID');
         const row = [
-            t.ticket_code || '',
-            date,
-            `"${(t.full_name || 'Tanpa Nama').replace(/"/g, '""')}"`,
-            t.nim || '-',
-            t.faculty || '-',
-            `"${(t.study_program || '-').replace(/"/g, '""')}"`,
-            t.line_id || '-',
-            t.email || '-',
-            t.category || '-',
-            `"${(t.title || '').replace(/"/g, '""')}"`,
-            t.status || ''
+            csvSafe(t.ticket_code),
+            csvSafe(date),
+            `"${csvSafe(t.full_name || 'Tanpa Nama')}"`,
+            csvSafe(t.nim),
+            csvSafe(t.faculty),
+            `"${csvSafe(t.study_program)}"`,
+            csvSafe(t.line_id),
+            csvSafe(t.email),
+            csvSafe(t.category),
+            `"${csvSafe(t.title)}"`,
+            csvSafe(t.status)
         ].join(",");
 
         csvContent += row + "\r\n";

@@ -66,7 +66,7 @@ async function submitLaporan(event) {
             if (file.size > maxSize) { throw new Error('Ukuran file maksimal 5MB'); }
             const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
             if (!allowedTypes.includes(file.type)) { throw new Error('Tipe file tidak didukung. Gunakan JPG, PNG, GIF, PDF, atau DOC.'); }
-            const fileExt = file.name.split('.').pop();
+            const fileExt = file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '');
             const fileName = `lampiran_${Date.now()}.${fileExt}`;
             const filePath = `${fileName}`;
 
@@ -86,7 +86,7 @@ async function submitLaporan(event) {
         function genTicketCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let c = '';
-            for (let i = 0; i < 4; i++) c += chars[Math.floor(Math.random() * chars.length)];
+            for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
             return 'TK-' + c;
         }
 
@@ -174,7 +174,7 @@ async function trackLaporan(event) {
     try {
         const { data: tickets, error } = await supabaseClient
             .from('tickets')
-            .select('*')
+            .select('ticket_code, title, category, status, created_at, admin_notes')
             .eq('ticket_code', ticketCodeInput)
             .eq('email', trackEmail);
 
