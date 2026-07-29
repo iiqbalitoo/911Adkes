@@ -16,7 +16,13 @@
     <style>
         .anim-fade-in { animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
-        .menu-slide { transition: all 0.3s ease-out; overflow: hidden; }
+        .anim-up { animation: fadeUp 0.5s ease-out forwards; opacity: 0; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:translateY(0) } }
+        .staff-card { transition: all 0.3s ease; }
+        .staff-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -8px rgba(4,120,87,0.15); }
+        .staff-card:hover img { transform: scale(1.08); }
+        .staff-card img { transition: transform 0.4s ease; }
+        .section-in { transition: all 0.6s ease-out; }
     </style>
     <script>
         tailwind.config = {
@@ -366,17 +372,18 @@
 
             container.innerHTML = departments.map((dept, i) => `
                 ${i > 0 ? '<hr class="border-slate-200 my-12">' : ''}
-                <div class="space-y-6">
+                <div class="space-y-6 section-in">
                     <div class="border-l-4 border-brand-700 pl-3">
                         <h2 class="text-lg font-extrabold text-slate-900">${escapeHtml(dept.title)}</h2>
                         <p class="text-xs text-slate-500">${dept.staff.length} Fungsionaris Pengurus</p>
                     </div>
                     <div class="grid ${dept.gridClass} gap-6">
-                        ${dept.staff.map(member => `
-                            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 text-center shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        ${dept.staff.map((member, idx) => `
+                            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 text-center shadow-sm staff-card flex flex-col justify-between" style="opacity:0;transition:all 0.5s ease-out;transition-delay:${idx * 0.08}s">
                                 <div>
-                                    <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                                        <img src="${escapeHtml(member.photo)}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=initialsPlaceholder('${escapeHtml(member.name)}')">
+                                    <div class="w-24 h-32 mx-auto mb-3 rounded-xl overflow-hidden bg-brand-50 border border-slate-200 relative flex items-center justify-center">
+                                        <div class="initials-placeholder absolute inset-0 flex items-center justify-center text-brand-700 font-extrabold text-xl bg-brand-100">${escapeHtml(member.name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase())}</div>
+                                        <img data-src="${escapeHtml(member.photo)}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover object-top relative z-10 opacity-0 transition-opacity duration-500" onerror="this.classList.add('hidden')" loading="lazy">
                                     </div>
                                     <h4 class="font-bold text-slate-900 text-xs leading-snug">${escapeHtml(member.name)}</h4>
                                 </div>
@@ -392,6 +399,43 @@
                 div.textContent = str;
                 return div.innerHTML;
             }
+
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.05 });
+
+            document.querySelectorAll('.staff-card').forEach(function(el, i) {
+                observer.observe(el);
+            });
+
+            document.querySelectorAll('.staff-card img[data-src]').forEach(function(img) {
+                var imgObserver = new IntersectionObserver(function(e) {
+                    if (e[0].isIntersecting) {
+                        img.src = img.getAttribute('data-src');
+                        img.onload = function() { img.style.opacity = '1'; img.previousElementSibling.style.opacity = '0'; };
+                        imgObserver.unobserve(img);
+                    }
+                }, { rootMargin: '100px' });
+                imgObserver.observe(img);
+            });
+
+            document.querySelectorAll('.section-in').forEach(function(el, i) {
+                var secObserver = new IntersectionObserver(function(e) {
+                    if (e[0].isIntersecting) {
+                        e[0].target.style.opacity = '1';
+                        e[0].target.style.transform = 'translateY(0)';
+                        secObserver.unobserve(e[0].target);
+                    }
+                }, { threshold: 0.1 });
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                secObserver.observe(el);
+            });
         })();
     </script>
 </body>
