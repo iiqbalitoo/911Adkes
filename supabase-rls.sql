@@ -86,14 +86,14 @@ CREATE POLICY "tickets_delete_admin" ON tickets
 -- ==========================================
 -- RPC FUNCTION: public_get_ticket (tracking mahasiswa)
 -- ==========================================
-CREATE OR REPLACE FUNCTION public_get_ticket(p_ticket_code TEXT, p_email TEXT)
+CREATE OR REPLACE FUNCTION public_get_ticket(p_ticket_code TEXT, p_nim TEXT)
 RETURNS TABLE(ticket_code TEXT, title TEXT, category TEXT, status TEXT, created_at TIMESTAMPTZ, admin_notes TEXT)
 SECURITY DEFINER
 LANGUAGE SQL
 AS $$
   SELECT ticket_code, title, category, status, created_at, admin_notes 
   FROM tickets 
-  WHERE ticket_code = p_ticket_code AND email = p_email;
+  WHERE ticket_code = p_ticket_code AND nim = p_nim;
 $$;
 GRANT EXECUTE ON FUNCTION public_get_ticket TO anon;
 

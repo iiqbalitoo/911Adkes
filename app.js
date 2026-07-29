@@ -49,8 +49,7 @@ async function submitLaporan(event) {
     try {
         const name = document.getElementById('formName').value;
         const lineId = document.getElementById('formLineId').value;
-        const nim = document.getElementById('formNIM').value || null;
-        const email = document.getElementById('formEmail').value;
+        const nim = document.getElementById('formNIM').value;
         const faculty = document.getElementById('formFaculty').value;
         const studyProgram = document.getElementById('formStudyProgram').value;
         const category = document.getElementById('formCategory').value;
@@ -97,7 +96,6 @@ async function submitLaporan(event) {
                 ticket_code: ticketCode,
                 full_name: name,
                 line_id: lineId,
-                email: email,
                 nim: nim,
                 faculty: faculty,
                 study_program: studyProgram,
@@ -117,7 +115,7 @@ async function submitLaporan(event) {
                     .from('tickets')
                     .insert([{
                         ticket_code: ticketCode,
-                        full_name: name, line_id: lineId, email: email, nim: nim,
+                        full_name: name, line_id: lineId, nim: nim,
                         faculty: faculty, study_program: studyProgram, category: category,
                         title: title, description: description, attachment_url: attachmentUrl,
                         status: 'PENDING'
@@ -156,11 +154,11 @@ async function trackLaporan(event) {
     event.preventDefault();
 
     const ticketCodeInput = document.getElementById('inputTicketCode').value.trim().toUpperCase();
-    const trackEmail = document.getElementById('inputTrackEmail').value.trim().toLowerCase();
+    const trackNim = document.getElementById('inputTrackNim').value.trim();
     const resultContainer = document.getElementById('trackingResultContainer');
     const btnTrack = document.getElementById('btnTrackCode');
 
-    if (!ticketCodeInput || !trackEmail) return;
+    if (!ticketCodeInput || !trackNim) return;
 
     btnTrack.disabled = true;
     btnTrack.innerText = 'Mencari Tiket...';
@@ -173,12 +171,12 @@ async function trackLaporan(event) {
 
     try {
         const { data: tickets, error } = await supabaseClient
-            .rpc('public_get_ticket', { p_ticket_code: ticketCodeInput, p_email: trackEmail });
+            .rpc('public_get_ticket', { p_ticket_code: ticketCodeInput, p_nim: trackNim });
 
         if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
                 <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
-                    ❌ Kode Tiket atau Email tidak cocok. Pastikan keduanya benar.
+                    ❌ Kode Tiket atau NIM tidak cocok. Pastikan keduanya benar.
                 </div>
             `;
             resultContainer.classList.remove('hidden');
@@ -420,9 +418,9 @@ function subscribeUserRealtimeChat(ticketCode) {
 // ==========================================
 function saveTicketToLocal(ticketCode) {
     let myTickets = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
-    const email = document.getElementById('formEmail').value;
-    const entry = JSON.stringify({ code: ticketCode, email: email });
-    function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, email: '' } : p; } catch (x) { return { code: e, email: '' }; } }
+    const nim = document.getElementById('formNIM').value;
+    const entry = JSON.stringify({ code: ticketCode, nim: nim });
+    function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, nim: '' } : p; } catch (x) { return { code: e, nim: '' }; } }
     if (!myTickets.some(function(e) { return parseEntry(e).code === ticketCode; })) {
         myTickets.unshift(entry);
         if (myTickets.length > 5) myTickets.pop();
@@ -442,9 +440,9 @@ async function loadLocalTicketHistory() {
         return;
     }
 
-    function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, email: '' } : p; } catch (x) { return { code: String(e).replace(/^"+|"+$/g,''), email: '' }; } }
+    function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, nim: '' } : p; } catch (x) { return { code: String(e).replace(/^"+|"+$/g,''), nim: '' }; } }
     const myTickets = raw.map(function(e) { return parseEntry(e).code; });
-    const myEmails = raw.map(function(e) { return parseEntry(e).email; });
+    const myNims = raw.map(function(e) { return parseEntry(e).nim; });
 
     container.classList.remove('hidden');
     listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Memuat riwayat perangkat...</div>`;
@@ -470,9 +468,9 @@ async function loadLocalTicketHistory() {
             }[t.status] || 'bg-slate-100 text-slate-800';
 
             const tc = escapeHtml(t.ticket_code);
-            const em = escapeHtml(myEmails[idx] || '');
+            const nm = escapeHtml(myNims[idx] || '');
             return `
-                <div onclick="fillAndTrack('${tc}', '${em}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
+                <div onclick="fillAndTrack('${tc}', '${nm}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-extrabold text-brand-800">${tc}</span>
@@ -490,10 +488,10 @@ async function loadLocalTicketHistory() {
     }
 }
 
-function fillAndTrack(code, email) {
+function fillAndTrack(code, nim) {
     document.getElementById('inputTicketCode').value = code;
-    if (document.getElementById('inputTrackEmail')) {
-        document.getElementById('inputTrackEmail').value = email || '';
+    if (document.getElementById('inputTrackNim')) {
+        document.getElementById('inputTrackNim').value = nim || '';
     }
     document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
 }
@@ -518,9 +516,9 @@ function closeSuccessModal() {
     switchTab('track');
     loadLocalTicketHistory();
     document.getElementById('inputTicketCode').value = generatedTicketCode;
-    const trackEmail = document.getElementById('formEmail') ? document.getElementById('formEmail').value : '';
-    if (document.getElementById('inputTrackEmail')) {
-        document.getElementById('inputTrackEmail').value = trackEmail;
+    const trackNim = document.getElementById('formNIM') ? document.getElementById('formNIM').value : '';
+    if (document.getElementById('inputTrackNim')) {
+        document.getElementById('inputTrackNim').value = trackNim;
     }
     document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
 }
@@ -621,9 +619,9 @@ document.addEventListener('DOMContentLoaded', () => {
         var migrated = old.map(function(e) {
             if (typeof e === 'string') {
                 try { var p = JSON.parse(e); if (typeof p === 'object' && p.code) return e; } catch (x) {}
-                return JSON.stringify({ code: e.replace(/^"+|"+$/g,''), email: '' });
+                return JSON.stringify({ code: e.replace(/^"+|"+$/g,''), nim: '' });
             }
-            return JSON.stringify({ code: String(e), email: '' });
+            return JSON.stringify({ code: String(e), nim: '' });
         });
         localStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(migrated));
     } catch (x) {}

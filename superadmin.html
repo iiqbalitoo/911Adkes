@@ -312,7 +312,6 @@
                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(t.full_name)}</div>
                                 <div class="text-[11px] text-slate-500">NIM: ${escapeHtml(t.nim || '-')} (${escapeHtml(t.faculty || '-')})</div>
                                 ${lineInfo}
-                                ${t.email ? `<span class="text-[11px] text-slate-500 mt-0.5 block">${escapeHtml(t.email)}</span>` : ''}
                             </td>
                             <td class="py-4 px-6">
                                 <div class="text-[10px] font-extrabold text-slate-400 uppercase">${escapeHtml(t.category)}</div>
@@ -418,10 +417,10 @@
             if (!visible.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
             let csv = "data:text/csv;charset=utf-8,";
             function csvSafe(v) { var s = String(v || ''); if (s.match(/^[=+\-@]/)) s = "'" + s; return s; }
-            csv += "Kode Tiket,Tanggal,Nama,NIM,Fakultas,Prodi,LINE ID,Email,Kategori,Judul,Status\n";
+            csv += "Kode Tiket,Tanggal,Nama,NIM,Fakultas,Prodi,LINE ID,Kategori,Judul,Status\n";
             visible.forEach(t => {
                 const date = new Date(t.created_at).toLocaleDateString('id-ID');
-                csv += [csvSafe(t.ticket_code), date, '"'+csvSafe(t.full_name)+'"', csvSafe(t.nim), csvSafe(t.faculty), '"'+csvSafe(t.study_program)+'"', csvSafe(t.line_id), csvSafe(t.email), csvSafe(t.category), '"'+csvSafe(t.title)+'"', csvSafe(t.status)].join(",") + "\r\n";
+                csv += [csvSafe(t.ticket_code), date, '"'+csvSafe(t.full_name)+'"', csvSafe(t.nim), csvSafe(t.faculty), '"'+csvSafe(t.study_program)+'"', csvSafe(t.line_id), csvSafe(t.category), '"'+csvSafe(t.title)+'"', csvSafe(t.status)].join(",") + "\r\n";
             });
             const link = document.createElement("a");
             link.setAttribute("href", encodeURI(csv));
