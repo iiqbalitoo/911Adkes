@@ -79,11 +79,11 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 border-b text-slate-500 font-bold uppercase text-[10px]">
-                            <th class="p-3.5">Kode Tiket</th><th class="p-3.5">Tanggal</th><th class="p-3.5">Kategori</th><th class="p-3.5">Judul</th><th class="p-3.5 text-right">Status</th>
+                            <th class="p-3.5">Tanggal</th><th class="p-3.5">Kategori</th><th class="p-3.5">Judul</th><th class="p-3.5 text-right">Status</th>
                         </tr>
                     </thead>
                     <tbody id="publicTableBody" class="divide-y">
-                        <tr><td colspan="5" class="p-8 text-center text-slate-400">Memuat data...</td></tr>
+                        <tr><td colspan="4" class="p-8 text-center text-slate-400">Memuat data...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -123,18 +123,17 @@
             const tableBody = document.getElementById('publicTableBody');
             if (!tableBody) return;
             try {
-                const { data: tickets, error } = await supabaseClient.from('tickets').select('ticket_code, created_at, category, title, status').order('created_at', { ascending: false });
+                const { data: tickets, error } = await supabaseClient.from('tickets').select('created_at, category, title, status').order('created_at', { ascending: false });
                 if (error) throw error;
                 const allTickets = tickets || [];
                 document.getElementById('pubStatTotal').innerText = allTickets.length;
                 document.getElementById('pubStatPending').innerText = allTickets.filter(t => t.status === 'PENDING').length;
                 document.getElementById('pubStatProcess').innerText = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
                 document.getElementById('pubStatResolved').innerText = allTickets.filter(t => t.status === 'RESOLVED').length;
-                if (allTickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; return; }
+                if (allTickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; return; }
                 var displayTickets = allTickets.slice(0, 10);
                 tableBody.innerHTML = displayTickets.map(t => `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="p-3.5 font-bold text-brand-800">${escapeHtml(t.ticket_code)}</td>
                         <td class="p-3.5 text-slate-500">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
                         <td class="p-3.5">${escapeHtml(t.category)}</td>
                         <td class="p-3.5 font-bold">${escapeHtml(t.title)}</td>
@@ -142,7 +141,7 @@
                     </tr>
                 `).join('');
             } catch (err) { 
-                document.getElementById('publicTableBody').innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500 text-xs">Gagal memuat data: ' + err.message + '</td></tr>';
+                document.getElementById('publicTableBody').innerHTML = '<tr><td colspan="4" class="p-8 text-center text-red-500 text-xs">Gagal memuat data: ' + err.message + '</td></tr>';
                 console.error(err); 
             }
         }
