@@ -173,10 +173,7 @@ async function trackLaporan(event) {
 
     try {
         const { data: tickets, error } = await supabaseClient
-            .from('tickets')
-            .select('ticket_code, title, category, status, created_at, admin_notes')
-            .eq('ticket_code', ticketCodeInput)
-            .eq('email', trackEmail);
+            .rpc('public_get_ticket', { p_ticket_code: ticketCodeInput, p_email: trackEmail });
 
         if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
@@ -295,10 +292,7 @@ async function loadUserMessages(ticketCode) {
 
     try {
         const { data: messages, error } = await supabaseClient
-            .from('messages')
-            .select('*')
-            .eq('ticket_code', ticketCode)
-            .order('created_at', { ascending: true });
+            .rpc('public_get_messages', { p_ticket_code: ticketCode });
 
         if (error) throw error;
 
@@ -457,9 +451,7 @@ async function loadLocalTicketHistory() {
 
     try {
         const { data: tickets, error } = await supabaseClient
-            .from('tickets')
-            .select('*')
-            .in('ticket_code', myTickets);
+            .rpc('public_get_my_tickets', { p_codes: myTickets });
 
         if (error) throw error;
 

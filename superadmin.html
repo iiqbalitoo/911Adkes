@@ -167,6 +167,8 @@
                 if (!adminCheck) throw new Error('Email tidak terdaftar sebagai admin.');
                 if (adminCheck.role !== 'superadmin') throw new Error('Akses ditolak. Hanya superadmin yang bisa masuk.');
 
+                window._saRole = 'superadmin';
+
                 document.getElementById('superadminLoginModal').classList.add('hidden');
                 showToast('Berhasil masuk sebagai Superadmin!', 'success');
                 initAdminPresence();
@@ -189,6 +191,7 @@
                 .eq('email', session.user.email)
                 .maybeSingle();
             if (adminCheck && adminCheck.role === 'superadmin') {
+                window._saRole = 'superadmin';
                 document.getElementById('superadminLoginModal').classList.add('hidden');
                 initAdminPresence();
                 loadSuperadminData();
@@ -211,6 +214,7 @@
 
         async function logoutSuperadmin() {
             await supabaseClient.auth.signOut();
+            window._saRole = null;
             if (adminPresenceChannel) { supabaseClient.removeChannel(adminPresenceChannel); adminPresenceChannel = null; }
             document.getElementById('superadminTableBody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Sesi berakhir.</td></tr>';
             document.getElementById('superadminLoginModal').classList.remove('hidden');
@@ -354,7 +358,10 @@
             return Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
         }
 
+        function checkSaRole() { if (!window._saRole) { showToast('Akses ditolak. Login ulang.', 'error'); return false; } return true; }
+
         async function batchUpdateStatus() {
+            if (!checkSaRole()) return;
             const ids = getSelectedIds();
             if (!ids.length) return;
             const status = document.getElementById('batchStatusSelect').value;
@@ -380,6 +387,7 @@
         }
 
         async function batchDelete() {
+            if (!checkSaRole()) return;
             const ids = getSelectedIds();
             if (!ids.length) return;
             if (!confirm('⚠️ Hapus PERMANEN ' + ids.length + ' tiket? Semua chat terkait juga akan dihapus!')) return;
@@ -394,6 +402,7 @@
         }
 
         async function hapus(id) {
+            if (!checkSaRole()) return;
             if (!confirm('⚠️ Hapus tiket + semua chat secara PERMANEN?')) return;
             try {
                 await deleteTicketAndMessages(id);

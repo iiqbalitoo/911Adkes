@@ -413,6 +413,7 @@ async function handleUpdateStatus(event) {
     event.preventDefault();
 
     if (!selectedTicketId) return;
+    if (!window._adminRole) { showToast('Akses ditolak. Silakan login ulang.', 'error'); return; }
 
     const newStatus = document.getElementById('updateStatusSelect').value;
     const newNotes = document.getElementById('updateNotesInput').value;
