@@ -3,131 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transparansi Publik | Bidang Kemahasiswaan BEM UPNVJ</title>
-    <meta name="description" content="Transparansi publik Bidang Kemahasiswaan BEM UPN Veteran Jakarta — laporan keuangan, kegiatan, dan dokumentasi.">
-
-    <meta property="og:title" content="Transparansi Publik Bidang Kemahasiswaan BEM UPNVJ">
-    <meta property="og:description" content="Laporan keuangan, kegiatan, dan dokumentasi Bidang Kemahasiswaan BEM UPN Veteran Jakarta.">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="https://placehold.co/1200x630/022c22/ffffff?text=Transparansi">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23047857'/%3E%3Ctext x='16' y='22' font-size='16' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'%3EBK%3C/text%3E%3C/svg%3E">
-
+    <title>Statistik Aduan | BEM UPNVJ</title>
+    <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVjmazzw7RUttyEOhoc37OPk0839_qp7orpq9D4hu1Vw&s/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0',
-                            500: '#10b981', 700: '#047857', 800: '#065f46', 900: '#022c22'
-                        }
-                    }
+                    colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981', 700: '#047857', 800: '#065f46', 900: '#022c22' } }
                 }
             }
         }
     </script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
-    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
+    <nav class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="index.html" class="flex items-center gap-3 group" aria-label="Beranda">
-                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden">
-                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan" class="w-full h-full object-cover" loading="lazy" decoding="async">
-                </div>
-                <div>
-                    <h1 class="font-bold text-sm leading-tight text-slate-900">Bidang Kemahasiswaan</h1>
-                    <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
-                </div>
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center"><img src="Profil Kemhas.jpg" alt="Logo" class="w-full h-full object-cover"></div>
+                <div><h1 class="font-bold text-sm text-slate-900">Bidang Kemahasiswaan</h1><p class="text-[10px] text-brand-700 font-semibold">BEM UPNVJ</p></div>
             </a>
-            <button id="menuToggle" class="md:hidden p-2 rounded-lg hover:bg-slate-100 transition" aria-label="Toggle menu" aria-expanded="false">
-                <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button>
-            <div id="navMenu" class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600" role="navigation" aria-label="Navigasi utama">
-                <a href="index.html" class="hover:text-brand-700 transition py-1">Beranda Utama</a>
-                <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil Bidang</a>
-                <a href="struktur.html" class="hover:text-brand-700 transition py-1">Struktur Organisasi</a>
-                <a href="transparansi.html" class="text-brand-700 font-bold py-1" aria-current="page">Transparansi Publik</a>
-                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm">Buat Laporan</a>
+            <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+                <a href="index.html" class="hover:text-brand-700">Beranda</a>
+                <a href="profil.html" class="hover:text-brand-700">Profil Bidang</a>
+                <a href="struktur.html" class="hover:text-brand-700">Struktur Organisasi</a>
+                <a href="transparansi.html" class="text-brand-700 font-bold">Transparansi Publik</a>
             </div>
         </div>
     </nav>
 
-    <section class="py-12 bg-gradient-to-b from-brand-50 to-slate-50 border-b border-slate-200/80">
+    <section class="py-12 bg-gradient-to-b from-brand-50 to-slate-50 border-b">
         <div class="max-w-4xl mx-auto px-4 text-center">
-            <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-3 py-1 rounded-full uppercase tracking-wider">Akuntabilitas</span>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Transparansi Publik</h1>
-            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">Komitmen kami terhadap keterbukaan informasi dan akuntabilitas publik.</p>
+            <span class="text-xs font-bold text-brand-700 bg-white border px-3 py-1 rounded-full uppercase">Akuntabilitas Terbuka</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Transparansi Publik & Statistik Aduan</h1>
         </div>
     </section>
 
-    <main class="max-w-4xl mx-auto px-4 py-12 space-y-16">
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            <div class="bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-slate-400 uppercase">Total</span><h3 id="pubStatTotal" class="text-3xl font-extrabold text-slate-900 mt-2">-</h3></div>
+            <div class="bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-amber-600 uppercase">Pending</span><h3 id="pubStatPending" class="text-3xl font-extrabold text-amber-700 mt-2">-</h3></div>
+            <div class="bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-sky-600 uppercase">Proses</span><h3 id="pubStatProcess" class="text-3xl font-extrabold text-sky-700 mt-2">-</h3></div>
+            <div class="bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-emerald-600 uppercase">Tuntas</span><h3 id="pubStatResolved" class="text-3xl font-extrabold text-emerald-700 mt-2">-</h3></div>
+        </div>
 
-        <section>
-            <h2 class="text-xl font-extrabold text-slate-900 mb-6 text-center">Laporan Keuangan</h2>
-            <div class="bg-white rounded-3xl border border-slate-200/80 p-8 shadow-sm text-center">
-                <div class="w-16 h-16 bg-brand-100 text-brand-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </div>
-                <p class="text-sm text-slate-600">Laporan keuangan akan segera tersedia.</p>
+        <div class="bg-white rounded-3xl border shadow-sm overflow-hidden p-6">
+            <h3 class="font-extrabold text-slate-900 text-base mb-4">Riwayat Penanganan Aduan Kampus</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b text-slate-500 font-bold uppercase text-[10px]">
+                            <th class="p-3.5">Kode Tiket</th><th class="p-3.5">Tanggal</th><th class="p-3.5">Kategori</th><th class="p-3.5">Judul</th><th class="p-3.5 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="publicTableBody" class="divide-y">
+                        <tr><td colspan="5" class="p-8 text-center text-slate-400">Memuat data...</td></tr>
+                    </tbody>
+                </table>
             </div>
-        </section>
-
-        <section>
-            <h2 class="text-xl font-extrabold text-slate-900 mb-6 text-center">Dokumentasi Kegiatan</h2>
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm text-center">
-                    <div class="w-full h-48 rounded-2xl overflow-hidden bg-slate-100 mb-4">
-                        <div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Belum ada foto</div>
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Kegiatan Advokasi</h3>
-                    <p class="text-xs text-slate-500 mt-1"> Dokumentasi menyusul</p>
-                </div>
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm text-center">
-                    <div class="w-full h-48 rounded-2xl overflow-hidden bg-slate-100 mb-4">
-                        <div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Belum ada foto</div>
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Kegiatan Sinergitas</h3>
-                    <p class="text-xs text-slate-500 mt-1">Dokumentasi menyusul</p>
-                </div>
-            </div>
-        </section>
-
-        <section>
-            <h2 class="text-xl font-extrabold text-slate-900 mb-6 text-center">Rapat & Keputusan</h2>
-            <div class="bg-white rounded-3xl border border-slate-200/80 p-8 shadow-sm text-center">
-                <div class="w-16 h-16 bg-brand-100 text-brand-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </div>
-                <p class="text-sm text-slate-600">Notulen rapat dan dokumen keputusan akan segera tersedia.</p>
-            </div>
-        </section>
-
+        </div>
     </main>
 
-    <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800 mt-16">
-        <div class="max-w-6xl mx-auto px-4 text-center text-slate-500">
-            &copy; 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved.
-        </div>
-    </footer>
-
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js"></script>
-    <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
+    <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t mt-16 text-center">© 2026 BEM UPNVJ. All rights reserved.</footer>
 
     <script>
-        document.getElementById('menuToggle').addEventListener('click', function() {
-            const menu = document.getElementById('navMenu');
-            const expanded = this.getAttribute('aria-expanded') === 'true';
-            menu.classList.toggle('hidden');
-            this.setAttribute('aria-expanded', !expanded);
-        });
+        const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function loadPublicTransparency() {
+            const tableBody = document.getElementById('publicTableBody');
+            if (!tableBody) return;
+            try {
+                const { data: tickets, error } = await supabaseClient.from('tickets').select('ticket_code, created_at, category, title, status').order('created_at', { ascending: false });
+                if (error) throw error;
+                const allTickets = tickets || [];
+                document.getElementById('pubStatTotal').innerText = allTickets.length;
+                document.getElementById('pubStatPending').innerText = allTickets.filter(t => t.status === 'PENDING').length;
+                document.getElementById('pubStatProcess').innerText = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
+                document.getElementById('pubStatResolved').innerText = allTickets.filter(t => t.status === 'RESOLVED').length;
+                if (allTickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; return; }
+                tableBody.innerHTML = allTickets.map(t => `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3.5 font-bold text-brand-800">${t.ticket_code}</td>
+                        <td class="p-3.5 text-slate-500">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
+                        <td class="p-3.5">${t.category}</td>
+                        <td class="p-3.5 font-bold">${t.title}</td>
+                        <td class="p-3.5 text-right"><span class="text-[10px] font-bold px-2.5 py-1 rounded-full border">${t.status}</span></td>
+                    </tr>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+        document.addEventListener('DOMContentLoaded', loadPublicTransparency);
     </script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js"></script>
+    <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
 </body>
 </html>
