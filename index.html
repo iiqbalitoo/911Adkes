@@ -12,7 +12,7 @@
     <meta name="author" content="BEM UPN Veteran Jakarta">
 
     <!-- 🖼️ FAVICON -->
-    <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVjmazzw7RUttyEOhoc37OPk0839_qp7orpq9D4hu1Vw&s/">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23047857'/%3E%3Ctext x='16' y='22' font-size='14' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'%3EBK%3C/text%3E%3C/svg%3E">
 
     <!-- 📱 OPEN GRAPH / SOCIAL PREVIEW -->
     <meta property="og:type" content="website">
@@ -70,7 +70,7 @@
             <!-- LOGO & TITLE -->
             <a href="index.html" class="flex items-center gap-3 group">
                 <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition duration-300">
-                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/40x40/166534/ffffff?text=Logo';">
+                    <img src="Profil Kemhas.jpg" alt="Logo Bidang Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition">Bidang Kemahasiswaan</h1>
@@ -80,9 +80,8 @@
 
             <!-- MENU DESKTOP -->
             <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-                <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil Bidang</a>
-                <a href="struktur.html" class="hover:text-brand-700 transition py-1">Struktur Organisasi</a>
-                <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Transparansi Publik</a>
+                <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil & Organisasi</a>
+                <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Statistik Aduan</a>
                 <a href="#faq" class="hover:text-brand-700 transition py-1">AdkesNews Feeds</a>
                 <a href="#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 duration-200 flex items-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
@@ -104,9 +103,8 @@
 
         <!-- MENU DROPDOWN MOBILE -->
         <div id="mobileMenu" class="hidden md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-xl">
-            <a href="profil.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil Bidang</a>
-            <a href="struktur.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Struktur Organisasi</a>
-            <a href="transparansi.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Transparansi Publik</a>
+            <a href="profil.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil & Organisasi</a>
+            <a href="transparansi.html" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Statistik Aduan</a>
             <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">AdkesNews Feeds</a>
             <a href="#hotline" onclick="toggleMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-2.5 rounded-xl shadow-sm mt-2">
                 Hotline Aduan
@@ -158,21 +156,29 @@
                 </div>
 
                 <form id="formAduanMain" onsubmit="submitLaporan(event)" class="space-y-4">
+                    <div style="position:absolute;left:-9999px" aria-hidden="true">
+                        <input type="text" id="formWebsite" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
                             <input type="text" id="formName" placeholder="Contoh: Budi Santoso" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp / HP <span class="text-red-500">*</span></label>
-                            <input type="tel" id="formPhone" placeholder="Contoh: 081234567890" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ID Line <span class="text-red-500">*</span></label>
+                            <input type="text" id="formLineId" placeholder="Contoh: budisantoso_27" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">NIM <span class="text-slate-400 font-normal">(Kosongkan jika Maba)</span></label>
-                            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition">
+                            <input type="text" id="formNIM" placeholder="Contoh: 2310512000" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Email Mahasiswa <span class="text-red-500">*</span></label>
+                            <input type="email" id="formEmail" placeholder="contoh@upnvj.ac.id" pattern=".+@upnvj\.ac\.id" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
+                            <p class="text-[10px] text-slate-400 mt-1">Gunakan email UPNVJ (@upnvj.ac.id)</p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Fakultas <span class="text-red-500">*</span></label>
@@ -219,7 +225,8 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti Lampiran (Opsional)</label>
-                        <input type="file" id="formAttachment" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100 transition cursor-pointer">
+                        <input type="file" id="formAttachment" accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100 transition cursor-pointer">
+                        <p class="text-[10px] text-slate-400 mt-1">Format: JPG, PNG, GIF, PDF, DOC. Maks 5MB.</p>
                     </div>
 
                     <button type="submit" id="btnSubmitLaporan" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
@@ -230,8 +237,12 @@
 
                 <form id="formTrackMain" onsubmit="trackLaporan(event)" class="space-y-4 hidden">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Tiket Pengaduan</label>
-                        <input type="text" id="inputTicketCode" placeholder="Contoh: ADK-2026-001" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none uppercase transition" required>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Tiket Pengaduan <span class="text-red-500">*</span></label>
+                        <input type="text" id="inputTicketCode" placeholder="Contoh: TK-A3K9" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none uppercase transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Saat Daftar <span class="text-red-500">*</span></label>
+                        <input type="email" id="inputTrackEmail" placeholder="contoh@upnvj.ac.id" class="w-full text-xs p-3 bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" required>
                     </div>
 
                     <button type="submit" id="btnTrackCode" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
@@ -305,32 +316,8 @@
                 </p>
             </div>
 
-            <div class="relative px-2 md:px-8 mb-10 group">
-                <button class="swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
-                </button>
-
-                <button class="swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 focus:outline-none">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-                </button>
-
-                <div class="swiper adkesnewsSwiper !pb-12">
-                    <div class="swiper-wrapper items-start">
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbF1_NBiXOU/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbDHcYEiaZP/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Da41fPXCSdn/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Dawc1tgCco9/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaZme6WCZBR/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DaCW7mBCX2n/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZolI3FpgBD/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZey9uaiddd/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZZ3vZICTER/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DZG3yhmiQdA/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DYt2KvqiQnZ/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                        <div class="swiper-slide"><div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex justify-center hover:shadow-md transition overflow-hidden"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DbP8V_PiUmF/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote></div></div>
-                    </div>
-                    <div class="swiper-pagination"></div>
-                </div>
+            <div id="adkesnewsContainer" class="relative px-2 md:px-8 mb-10 group">
+                <div class="text-center text-slate-400 text-xs py-8">Memuat feed Instagram...</div>
             </div>
 
             <div class="text-center">
@@ -362,9 +349,8 @@
             <div>
                 <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Navigasi Cepat</h4>
                 <ul class="space-y-2 text-xs">
-                    <li><a href="profil.html" class="hover:text-emerald-400 transition">Profil Bidang Kemahasiswaan</a></li>
-                    <li><a href="struktur.html" class="hover:text-emerald-400 transition">Struktur Organisasi</a></li>
-                    <li><a href="transparansi.html" class="hover:text-emerald-400 transition">Transparansi Publik</a></li>
+                    <li><a href="profil.html" class="hover:text-emerald-400 transition">Profil & Organisasi</a></li>
+                    <li><a href="transparansi.html" class="hover:text-emerald-400 transition">Statistik Aduan</a></li>
                     <li><a href="#faq" class="hover:text-emerald-400 transition">AdkesNews Feeds</a></li>
                     <li><a href="#hotline" class="hover:text-emerald-400 transition">Hotline & Aduan</a></li>
                 </ul>
@@ -396,7 +382,7 @@
         </div>
 
         <div class="max-w-6xl mx-auto px-4 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
-            © 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved.
+            &copy; 2026 Bidang Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. — Made by <strong>iiqbalitoo</strong>
         </div>
     </footer>
 
@@ -415,7 +401,7 @@
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 flex items-center justify-between">
                 <div class="text-left">
                     <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">Kode Tiket Anda</span>
-                    <span id="displayTicketCode" class="text-lg font-extrabold text-brand-800 tracking-wider">ADK-XXXX-XXX</span>
+                    <span id="displayTicketCode" class="text-lg font-extrabold text-brand-800 tracking-wider">TK-XXXX</span>
                 </div>
                 <button onclick="copyTicketCode()" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5 active:scale-95">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
@@ -452,6 +438,7 @@
                 trackForm.classList.add('hidden');
                 laporBtn.className = "pb-3 px-4 text-xs md:text-sm font-bold border-b-2 border-brand-700 text-brand-800 transition flex items-center gap-2";
                 trackBtn.className = "pb-3 px-4 text-xs md:text-sm font-bold text-slate-400 hover:text-slate-600 transition flex items-center gap-2";
+                sessionStorage.setItem('formStartTime', Date.now().toString());
             } else {
                 laporForm.classList.add('hidden');
                 trackForm.classList.remove('hidden');
@@ -462,32 +449,71 @@
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script async src="https://www.instagram.com/embed.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const swiper = new Swiper('.adkesnewsSwiper', {
-                slidesPerView: 1,
-                spaceBetween: 24,
-                loop: true,
-                autoplay: {
-                    delay: 2000,
-                    disableOnInteraction: false,
-                    pauseOnMouseEnter: true
-                },
-                pagination: {
-                    el: '.swiper-pagination',
-                    clickable: true,
-                },
-                navigation: {
-                    nextEl: '.swiper-btn-next',
-                    prevEl: '.swiper-btn-prev',
-                },
-                breakpoints: {
-                    640: { slidesPerView: 2 },
-                    1024: { slidesPerView: 3 }
-                }
+            var adkesPosts = [
+                { url: 'https://www.instagram.com/p/DbP8V_PiUmF/', mid: 3949640792033282437 },
+                { url: 'https://www.instagram.com/p/DbF1_NBiXOU/', mid: 3946798088236659604 },
+                { url: 'https://www.instagram.com/p/DbDHcYEiaZP/', mid: 3946030434823546447 },
+                { url: 'https://www.instagram.com/p/Da41fPXCSdn/', mid: 3943136717024339815 },
+                { url: 'https://www.instagram.com/p/Dawc1tgCco9/', mid: 3940776510239656509 },
+                { url: 'https://www.instagram.com/p/DaCW7mBCX2n/', mid: 3942000000000000000 },
+                { url: 'https://www.instagram.com/p/DaZme6WCZBR/', mid: 3934344999483314257 },
+                { url: 'https://www.instagram.com/p/DZolI3FpgBD/', mid: 3920546812253306947 },
+                { url: 'https://www.instagram.com/p/DZey9uaiddd/', mid: 3918000000000000000 },
+                { url: 'https://www.instagram.com/p/DZZ3vZICTER/', mid: 3916406500327239953 },
+                { url: 'https://www.instagram.com/p/DZG3yhmiQdA/', mid: 3911058691029796672 },
+                { url: 'https://www.instagram.com/p/DYt2KvqiQnZ/', mid: 3904014684885944793 }
+            ];
+
+            adkesPosts.sort(function(a, b) { return b.mid - a.mid; });
+
+            var container = document.getElementById('adkesnewsContainer');
+            container.innerHTML = '';
+
+            var prevBtn = document.createElement('button');
+            prevBtn.className = 'swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
+            prevBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>';
+
+            var nextBtn = document.createElement('button');
+            nextBtn.className = 'swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
+            nextBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>';
+
+            var swiperDiv = document.createElement('div');
+            swiperDiv.className = 'swiper adkesnewsSwiper !pb-12';
+            var wrapper = document.createElement('div');
+            wrapper.className = 'swiper-wrapper items-start';
+
+            adkesPosts.forEach(function(post) {
+                    var slide = document.createElement('div');
+                    slide.className = 'swiper-slide';
+                    slide.innerHTML = '<div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden">'
+                        + '<blockquote class="instagram-media" data-instgrm-permalink="' + post.url + '" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:0; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>'
+                        + '</div>';
+                    wrapper.appendChild(slide);
+                });
+
+            swiperDiv.appendChild(wrapper);
+            var pagination = document.createElement('div');
+            pagination.className = 'swiper-pagination';
+            swiperDiv.appendChild(pagination);
+            container.appendChild(prevBtn);
+            container.appendChild(nextBtn);
+            container.appendChild(swiperDiv);
+
+            new Swiper('.adkesnewsSwiper', {
+                slidesPerView: 1, spaceBetween: 24, loop: true,
+                autoplay: { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
+                pagination: { el: '.swiper-pagination', clickable: true },
+                navigation: { nextEl: '.swiper-btn-next', prevEl: '.swiper-btn-prev' },
+                breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
             });
+
+            var instagramScript = document.createElement('script');
+            instagramScript.src = 'https://www.instagram.com/embed.js';
+            instagramScript.async = true;
+            document.body.appendChild(instagramScript);
         });
     </script>
 

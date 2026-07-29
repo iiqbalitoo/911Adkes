@@ -9,6 +9,8 @@ let selectedTicketId = null;
 let currentFilter = 'ALL';
 let allTickets = [];
 let adminPresenceChannel = null;
+let adminPage = 0;
+const ADMIN_PAGE_SIZE = 50;
 
 // ==========================================
 // 1. LOGIN ADMIN PAKAI SUPABASE AUTH
@@ -32,6 +34,16 @@ async function loginAdmin(event) {
 
         if (error) throw error;
 
+        const { data: adminCheck, error: adminError } = await supabaseClient
+            .from('admin_users')
+            .select('role')
+            .eq('email', email)
+            .maybeSingle();
+        if (adminError) throw adminError;
+        if (!adminCheck) throw new Error('Email tidak terdaftar sebagai admin.');
+
+        window._adminRole = adminCheck.role;
+
         document.getElementById('loginModal').classList.add('hidden');
         showToast('Berhasil masuk sebagai Admin!', 'success');
 
@@ -39,7 +51,7 @@ async function loginAdmin(event) {
         loadTickets();
 
     } catch (err) {
-        errorMsg.innerText = '❌ Email atau password salah.';
+        errorMsg.innerText = '❌ ' + err.message;
         errorMsg.classList.remove('hidden');
     } finally {
         btnLogin.disabled = false;
@@ -51,12 +63,27 @@ async function loginAdmin(event) {
 async function checkExistingSession() {
     const { data: { session } } = await supabaseClient.auth.getSession();
 
-    if (session) {
+    if (!session) {
+        document.getElementById('loginModal').classList.remove('hidden');
+        return;
+    }
+
+    const { data: adminCheck } = await supabaseClient
+        .from('admin_users')
+        .select('role')
+        .eq('email', session.user.email)
+        .maybeSingle();
+
+    if (adminCheck) {
+        window._adminRole = adminCheck.role;
         document.getElementById('loginModal').classList.add('hidden');
         initAdminPresence();
         loadTickets();
     } else {
+        await supabaseClient.auth.signOut();
         document.getElementById('loginModal').classList.remove('hidden');
+        document.getElementById('loginErrorMsg').innerText = '❌ Email tidak terdaftar sebagai admin.';
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
     }
 }
 
@@ -121,20 +148,27 @@ async function loadTickets() {
     const tableBody = document.getElementById('ticketTableBody');
     if (!tableBody) return;
 
-    tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td></tr>`;
 
     try {
+        const { count } = await supabaseClient.from('tickets').select('id', { count: 'exact', head: true });
         const { data: tickets, error } = await supabaseClient
             .from('tickets')
             .select('*')
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false })
+            .range(adminPage * ADMIN_PAGE_SIZE, (adminPage + 1) * ADMIN_PAGE_SIZE - 1);
 
         if (error) throw error;
 
         allTickets = tickets || [];
 
-        updateKPIStats();
+        updateKPIStats(count || 0);
         renderTickets();
+
+        const totalPages = Math.ceil((count || 0) / ADMIN_PAGE_SIZE);
+        const paginationRow = document.createElement('tr');
+        paginationRow.innerHTML = `<td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' — <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' — <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
+        tableBody.innerHTML += paginationRow.outerHTML;
 
     } catch (err) {
         console.error('Error loading tickets:', err);
@@ -164,8 +198,8 @@ async function manualRefresh() {
 // ==========================================
 // 5. UPDATE STATISTIK KPI
 // ==========================================
-function updateKPIStats() {
-    const total = allTickets.length;
+function updateKPIStats(totalCount) {
+    const total = totalCount || allTickets.length;
     const pending = allTickets.filter(t => t.status === 'PENDING').length;
     const process = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
     const resolved = allTickets.filter(t => t.status === 'RESOLVED').length;
@@ -235,9 +269,6 @@ function renderTickets() {
             day: 'numeric', month: 'short', year: 'numeric'
         });
 
-        const phoneClean = ticket.phone ? ticket.phone.replace(/\D/g, '') : '';
-        const waLink = phoneClean ? `https://wa.me/${phoneClean.startsWith('0') ? '62' + phoneClean.slice(1) : phoneClean}` : '#';
-
         return `
             <tr class="hover:bg-slate-50/80 transition">
                 <td class="p-4 font-bold text-brand-800">${escapeHtml(ticket.ticket_code)}</td>
@@ -245,7 +276,8 @@ function renderTickets() {
                 <td class="p-4">
                     <div class="font-bold text-slate-800">${escapeHtml(ticket.full_name || 'Tanpa Nama')}</div>
                     <div class="text-[10px] text-slate-400">NIM: ${escapeHtml(ticket.nim || '-')} (${escapeHtml(ticket.faculty || '-')})</div>
-                    ${ticket.phone ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold hover:underline mt-0.5">💬 ${escapeHtml(ticket.phone)}</a>` : ''}
+                    ${ticket.line_id ? `<span class="inline-flex items-center gap-1 text-[10px] text-slate-600 mt-0.5">LINE: ${escapeHtml(ticket.line_id)}</span>` : ''}
+                    ${ticket.email ? `<span class="inline-flex items-center gap-1 text-[10px] text-slate-600 mt-0.5">${escapeHtml(ticket.email)}</span>` : ''}
                 </td>
                 <td class="p-4 font-medium text-slate-700">${escapeHtml(ticket.category)}</td>
                 <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${escapeHtml(ticket.title)}</td>
@@ -272,7 +304,7 @@ function exportToCSV() {
     }
 
     let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Kode Tiket,Tanggal,Nama Pelapor,NIM,Fakultas,Program Studi,No WhatsApp,Kategori,Judul Masalah,Status\n";
+        csvContent += "Kode Tiket,Tanggal,Nama Pelapor,NIM,Fakultas,Program Studi,LINE ID,Email,Kategori,Judul Masalah,Status\n";
 
     allTickets.forEach(t => {
         const date = new Date(t.created_at).toLocaleDateString('id-ID');
@@ -283,7 +315,8 @@ function exportToCSV() {
             t.nim || '-',
             t.faculty || '-',
             `"${(t.study_program || '-').replace(/"/g, '""')}"`,
-            t.phone || '-',
+            t.line_id || '-',
+            t.email || '-',
             t.category || '-',
             `"${(t.title || '').replace(/"/g, '""')}"`,
             t.status || ''
@@ -328,17 +361,8 @@ async function openDetailModal(ticketId) {
         document.getElementById('modalName').innerText = ticket.full_name || '-';
         document.getElementById('modalNim').innerText = ticket.nim || 'Maba / Belum Ada';
         document.getElementById('modalFacultyProdi').innerText = `${ticket.faculty || '-'} / ${ticket.study_program || '-'}`;
-
-        const phoneLinkEl = document.getElementById('modalPhoneLink');
-        if (ticket.phone) {
-            const clean = ticket.phone.replace(/\D/g, '');
-            const formattedWa = clean.startsWith('0') ? '62' + clean.slice(1) : clean;
-            phoneLinkEl.href = `https://wa.me/${formattedWa}`;
-            phoneLinkEl.innerText = ticket.phone;
-        } else {
-            phoneLinkEl.href = '#';
-            phoneLinkEl.innerText = 'Tidak ada nomor';
-        }
+        document.getElementById('modalLineId').innerText = ticket.line_id || '-';
+        document.getElementById('modalEmail').innerText = ticket.email || '-';
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800',
@@ -396,6 +420,13 @@ async function handleUpdateStatus(event) {
     btnSave.innerText = 'Menyimpan...';
 
     try {
+        const { data: ticketData, error: fetchError } = await supabaseClient
+            .from('tickets')
+            .select('ticket_code, line_id, title')
+            .eq('id', selectedTicketId)
+            .single();
+        if (fetchError) throw fetchError;
+
         const { error } = await supabaseClient
             .from('tickets')
             .update({
