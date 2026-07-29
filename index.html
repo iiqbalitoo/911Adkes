@@ -579,17 +579,12 @@
     </div>
 
     <script>
-        if (sessionStorage.getItem('introShown')) {
-            document.getElementById('introOverlay').classList.add('hidden');
-        } else {
-            setTimeout(function() {
-                var el = document.getElementById('introOverlay');
-                el.style.opacity = '0';
-                el.style.pointerEvents = 'none';
-                setTimeout(function() { el.classList.add('hidden'); }, 700);
-                sessionStorage.setItem('introShown', 'true');
-            }, 1200);
-        }
+        setTimeout(function() {
+            var el = document.getElementById('introOverlay');
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            setTimeout(function() { el.classList.add('hidden'); }, 700);
+        }, 1200);
     </script>
 
     <!-- TYPEBOT EMBED WIDGET -->
