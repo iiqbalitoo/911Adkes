@@ -175,7 +175,7 @@ async function trackLaporan(event) {
 
         if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
-                <div class="p-4 bg-red-50 border border-red-100 rounded-lg text-xs text-red-600 font-semibold text-center">
+                <div class="p-4 bg-stone-50 border border-stone-200 rounded-lg text-xs text-red-600 font-semibold text-center">
                     ❌ Kode Tiket atau NIM tidak cocok. Pastikan keduanya benar.
                 </div>
             `;
@@ -188,54 +188,51 @@ async function trackLaporan(event) {
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
             'IN_REVIEW': 'bg-blue-100 text-blue-800 border-blue-200',
-            'AUDIENSI': 'bg-purple-100 text-purple-800 border-purple-200',
+            'AUDIENSI': 'bg-teal-100 text-teal-800 border-teal-200',
             'RESOLVED': 'bg-emerald-100 text-emerald-800 border-emerald-200',
             'REJECTED': 'bg-red-100 text-red-800 border-red-200'
-        }[ticket.status] || 'bg-slate-100 text-slate-800 border-slate-200';
+        }[ticket.status] || 'bg-stone-100 text-stone-700 border-stone-200';
 
         const createdDate = new Date(ticket.created_at).toLocaleDateString('id-ID', {
             day: 'numeric', month: 'long', year: 'numeric'
         });
 
         // Menggunakan DIV alih-alih FORM untuk menghindari nested-form HTML error
-        resultContainer.innerHTML = `
-            <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-3 text-left shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                    <div>
-                        <span class="text-[10px] text-slate-400 uppercase font-bold block">Kode Tiket Ditemukan</span>
-                        <span class="font-extrabold text-brand-800 text-sm">${escapeHtml(ticket.ticket_code)}</span>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}">${escapeHtml(ticket.status)}</span>
-                </div>
-                <div>
-                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Judul & Kategori</span>
-                    <p class="font-bold text-slate-800">${escapeHtml(ticket.title)}</p>
-                    <p class="text-[11px] text-slate-500">Kategori: ${escapeHtml(ticket.category)}</p>
-                </div>
-                <div>
-                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Tanggal Dibuat</span>
-                    <p class="font-medium text-slate-700">${createdDate}</p>
-                </div>
-                <div class="p-3 bg-white rounded-xl border border-slate-200">
-                    <span class="text-[10px] text-brand-700 font-bold uppercase block mb-1">💬 Catatan / Tindak Lanjut Tim Adkesma:</span>
-                    <p class="text-slate-600 text-xs italic">${escapeHtml(ticket.admin_notes) || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
-                </div>
+         resultContainer.innerHTML = `
+             <div class="p-5 bg-white border border-stone-200 rounded-lg text-sm space-y-4 text-left">
+                 <div class="flex items-center justify-between border-b border-stone-200 pb-4">
+                     <div>
+                         <span class="text-[10px] text-stone-400 uppercase font-semibold block mb-1">Kode Tiket</span>
+                         <span class="font-display font-bold text-brand-700 text-2xl">${escapeHtml(ticket.ticket_code)}</span>
+                     </div>
+                     <span class="px-3 py-1.5 rounded-full text-[11px] font-semibold border ${badgeColor}">${escapeHtml(ticket.status)}</span>
+                 </div>
+                 <div>
+                     <span class="text-[10px] text-stone-400 uppercase font-semibold block mb-1">Judul Aduan</span>
+                     <p class="font-semibold text-stone-800 text-base">${escapeHtml(ticket.title)}</p>
+                     <p class="text-xs text-stone-500 mt-2">Kategori: <span class="font-medium">${escapeHtml(ticket.category)}</span></p>
+                 </div>
+                 <div>
+                     <span class="text-[10px] text-stone-400 uppercase font-semibold block mb-1">Tanggal Dibuat</span>
+                     <p class="font-medium text-stone-700 text-sm">${createdDate}</p>
+                 </div>
+                 <div class="p-4 bg-stone-50 rounded-lg border border-stone-200">
+                     <span class="text-[10px] text-stone-600 font-semibold uppercase block mb-2">Catatan Tim Kemahasiswaan:</span>
+                     <p class="text-stone-600 text-sm leading-relaxed">${escapeHtml(ticket.admin_notes) || 'Belum ada catatan pembaruan. Aduan sedang dalam antrean peninjauan.'}</p>
+                 </div>
 
-                <!-- KOLOM LIVE CHAT MAHASISWA (DIV WRAPPER) -->
-                <div class="mt-4 pt-4 border-t border-slate-200">
-                    <h4 class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-1.5">
-                        <span>💬 Live Chat Diskusi dengan Tim Adkesma</span>
-                    </h4>
-                    <div id="userChatMessagesList" class="h-48 overflow-y-auto p-3 bg-white border border-slate-200 rounded-xl space-y-2 mb-2 flex flex-col">
-                        <div class="text-center text-slate-400 py-4 text-xs">Memuat pesan...</div>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="userChatInput" placeholder="Ketik pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
-                        <button type="button" onclick="sendUserMessageDirect('${escapeHtml(ticket.ticket_code)}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
-                    </div>
-                </div>
-            </div>
-        `;
+                 <div class="mt-4 pt-4 border-t border-stone-200">
+                     <h4 class="text-sm font-semibold text-stone-900 mb-3">Diskusi dengan Tim Adkesma</h4>
+                     <div id="userChatMessagesList" class="h-44 overflow-y-auto p-3 bg-stone-50 border border-stone-200 rounded-lg space-y-2 mb-3 flex flex-col text-xs">
+                         <div class="text-center text-stone-400 py-3">Memuat pesan...</div>
+                     </div>
+                     <div class="flex gap-2">
+                         <input type="text" id="userChatInput" placeholder="Ketik pesan..." class="flex-1 text-sm p-2.5 bg-white border border-stone-200 rounded-lg outline-none focus:ring-1 focus:ring-brand-700/30 focus:border-brand-700">
+                         <button type="button" onclick="sendUserMessageDirect('${escapeHtml(ticket.ticket_code)}')" class="bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition">Kirim</button>
+                     </div>
+                 </div>
+             </div>
+         `;
         resultContainer.classList.remove('hidden');
 
         loadUserMessages(ticket.ticket_code);
@@ -307,31 +304,31 @@ async function loadUserMessages(ticketCode) {
 }
 
 function renderUserMessagesList(messages) {
-    const chatList = document.getElementById('userChatMessagesList');
-    if (!chatList) return;
+     const chatList = document.getElementById('userChatMessagesList');
+     if (!chatList) return;
 
-    chatList.innerHTML = messages.map(m => {
-        const isStudent = m.sender_type === 'student';
-        const isAi = m.sender_type === 'ai';
-        
-        let bubbleAlign = 'ml-auto bg-brand-700 text-white';
-        if (!isStudent && !isAi) bubbleAlign = 'mr-auto bg-slate-100 text-slate-800 border border-slate-200';
-        else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
+     chatList.innerHTML = messages.map(m => {
+         const isStudent = m.sender_type === 'student';
+         const isAi = m.sender_type === 'ai';
+         
+         let bubbleClass = 'ml-auto bg-brand-700 text-white';
+         if (!isStudent && !isAi) bubbleClass = 'mr-auto bg-stone-100 text-stone-800';
+         else if (isAi) bubbleClass = 'mr-auto bg-purple-50 text-purple-900 border border-purple-100';
 
-        const senderLabel = isStudent ? '👤 Anda (Mahasiswa)' : (isAi ? '🤖 Asisten AI' : '🛡️ Tim Pengurus Adkesma');
+         const senderLabel = isStudent ? 'Anda' : (isAi ? 'Asisten AI' : 'Tim Adkesma');
 
-        return `
-            <div class="max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}">
-                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-2.5 rounded-lg shadow-sm text-xs leading-relaxed ${bubbleAlign}">
-                    ${escapeHtml(m.message)}
-                </div>
-            </div>
-        `;
-        }).join('');
+         return `
+             <div class="max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}">
+                 <span class="text-[10px] font-medium text-stone-400 block mb-1">${senderLabel}</span>
+                 <div class="p-2 rounded-md text-xs leading-relaxed ${bubbleClass}">
+                     ${escapeHtml(m.message)}
+                 </div>
+             </div>
+         `;
+         }).join('');
 
-    chatList.scrollTop = chatList.scrollHeight;
-}
+     chatList.scrollTop = chatList.scrollHeight;
+ }
 
 async function sendUserMessage(event, ticketCode) {
     event.preventDefault();
@@ -390,25 +387,25 @@ function subscribeUserRealtimeChat(ticketCode) {
             }
 
             const m = payload.new;
-            const isStudent = m.sender_type === 'student';
-            const isAi = m.sender_type === 'ai';
+             const isStudent = m.sender_type === 'student';
+             const isAi = m.sender_type === 'ai';
 
-            let bubbleAlign = 'ml-auto bg-brand-700 text-white';
-            if (!isStudent && !isAi) bubbleAlign = 'mr-auto bg-slate-100 text-slate-800 border border-slate-200';
-            else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
+             let bubbleClass = 'ml-auto bg-brand-700 text-white';
+             if (!isStudent && !isAi) bubbleClass = 'mr-auto bg-stone-100 text-stone-800';
+             else if (isAi) bubbleClass = 'mr-auto bg-purple-50 text-purple-900 border border-purple-100';
 
-            const senderLabel = isStudent ? '👤 Anda (Mahasiswa)' : (isAi ? '🤖 Asisten AI' : '🛡️ Tim Pengurus Adkesma');
+             const senderLabel = isStudent ? 'Anda' : (isAi ? 'Asisten AI' : 'Tim Adkesma');
 
-            const newBubble = document.createElement('div');
-            newBubble.className = `max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}`;
-            newBubble.innerHTML = `
-                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-2.5 rounded-lg shadow-sm text-xs leading-relaxed ${bubbleAlign}">
-                    ${escapeHtml(m.message)}
-                </div>
-            `;
-            chatList.appendChild(newBubble);
-            chatList.scrollTop = chatList.scrollHeight;
+             const newBubble = document.createElement('div');
+             newBubble.className = `max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}`;
+             newBubble.innerHTML = `
+                 <span class="text-[10px] font-medium text-stone-400 block mb-1">${senderLabel}</span>
+                 <div class="p-2 rounded-md text-xs leading-relaxed ${bubbleClass}">
+                     ${escapeHtml(m.message)}
+                 </div>
+             `;
+             chatList.appendChild(newBubble);
+             chatList.scrollTop = chatList.scrollHeight;
         })
         .subscribe();
 }
@@ -458,30 +455,30 @@ async function loadLocalTicketHistory() {
             return;
         }
 
-        listEl.innerHTML = tickets.map(function(t, idx) {
-            const badgeColor = {
-                'PENDING': 'bg-amber-100 text-amber-800',
-                'IN_REVIEW': 'bg-blue-100 text-blue-800',
-                'AUDIENSI': 'bg-purple-100 text-purple-800',
-                'RESOLVED': 'bg-emerald-100 text-emerald-800',
-                'REJECTED': 'bg-red-100 text-red-800'
-            }[t.status] || 'bg-slate-100 text-slate-800';
+         listEl.innerHTML = tickets.map(function(t, idx) {
+             const badgeColor = {
+                 'PENDING': 'bg-amber-100 text-amber-800',
+                 'IN_REVIEW': 'bg-blue-100 text-blue-800',
+                 'AUDIENSI': 'bg-teal-100 text-teal-800',
+                 'RESOLVED': 'bg-emerald-100 text-emerald-800',
+                 'REJECTED': 'bg-red-100 text-red-800'
+             }[t.status] || 'bg-stone-100 text-stone-700';
 
-            const tc = escapeHtml(t.ticket_code);
-            const nm = escapeHtml(myNims[idx] || '');
-            return `
-                <div onclick="fillAndTrack('${tc}', '${nm}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-brand-800">${tc}</span>
-                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${escapeHtml(t.status)}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 truncate max-w-[240px] sm:max-w-xs mt-0.5">${escapeHtml(t.title)}</p>
-                    </div>
-                    <span class="text-xs text-slate-400 group-hover:text-brand-700 transition font-bold">Cek ↗</span>
-                </div>
-            `;
-        }).join('');
+             const tc = escapeHtml(t.ticket_code);
+             const nm = escapeHtml(myNims[idx] || '');
+             return `
+                 <div onclick="fillAndTrack('${tc}', '${nm}')" class="p-3 bg-stone-50 hover:bg-brand-50 border border-stone-200 rounded-md cursor-pointer transition flex items-center justify-between group">
+                     <div class="flex-1">
+                         <div class="flex items-center gap-2">
+                             <span class="text-sm font-bold text-brand-800">${tc}</span>
+                             <span class="text-[10px] font-medium px-1.5 py-0.5 rounded ${badgeColor}">${escapeHtml(t.status)}</span>
+                         </div>
+                         <p class="text-xs text-stone-600 truncate max-w-xs mt-1">${escapeHtml(t.title)}</p>
+                     </div>
+                     <span class="text-xs text-stone-400 group-hover:text-brand-700 transition font-medium ml-2">Cek →</span>
+                 </div>
+             `;
+         }).join('');
         
     } catch (err) {
         console.error('Gagal memuat riwayat lokal:', err);
@@ -564,11 +561,11 @@ function initAdminPresenceListener() {
             const isOnline = activeAdmins.length > 0;
 
             if (isOnline) {
-                dotStatus.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-                textStatus.innerHTML = "Tim Adkesma: <strong class='text-emerald-700'>Online / Standby</strong>";
+                dotStatus.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                textStatus.innerHTML = "Tim Adkesma: <strong class='text-emerald-500'>Online</strong>";
             } else {
-                dotStatus.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
-                textStatus.innerHTML = "Tim Adkesma: <span class='text-slate-500'>Offline (Pesan dibalas berkala)</span>";
+                dotStatus.className = "w-2 h-2 rounded-full bg-stone-400";
+                textStatus.innerHTML = "Tim Adkesma: <span class='text-stone-300'>Offline — pesan dibalas berkala</span>";
             }
         })
         .subscribe();
