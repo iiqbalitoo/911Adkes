@@ -18,10 +18,8 @@
         @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
         .anim-up { animation: fadeUp 0.5s ease-out forwards; opacity: 0; }
         @keyframes fadeUp { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:translateY(0) } }
-        .staff-card { transition: all 0.3s ease; }
-        .staff-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -8px rgba(4,120,87,0.15); }
-        .staff-card:hover img { transform: scale(1.08); }
-        .staff-card img { transition: transform 0.4s ease; }
+        .staff-card { transition: box-shadow 0.3s ease; }
+        .staff-card:hover { box-shadow: 0 8px 20px -8px rgba(4,120,87,0.18); }
         .section-in { transition: all 0.6s ease-out; }
     </style>
     <script>
@@ -59,7 +57,7 @@
                 <a href="index.html" class="hover:text-brand-700 transition py-1">Beranda Utama</a>
                 <a href="profil.html" class="text-brand-700 font-bold transition py-1 border-b-2 border-brand-700">Profil & Organisasi</a>
                 <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Statistik Aduan</a>
-                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2.5 rounded-xl transition shadow-md hover:shadow-lg hover:-translate-y-0.5 duration-200 flex items-center gap-2">
+                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2.5 rounded-lg transition shadow-md flex items-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                     <span>Buat Laporan</span>
                 </a>
@@ -91,7 +89,7 @@
 
     <section id="profil-detail" class="py-12 md:py-16">
         <div class="max-w-6xl mx-auto px-4">
-            <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center bg-white p-6 md:p-10 rounded-3xl border border-slate-200/80 shadow-sm">
+            <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center bg-white p-6 md:p-10 rounded-xl border border-slate-200 shadow-sm">
                 <div class="relative overflow-hidden rounded-2xl shadow-md group">
                     <img src="kem-has.JPG" alt="Kemahasiswaan BEM UPNVJ" class="w-full h-auto object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22%3E%3Crect width=%22800%22 height=%22600%22 fill=%22%23166534%22/%3E%3Ctext x=%22400%22 y=%22300%22 font-size=%2230%22 fill=%22%23fff%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-family=%22sans-serif%22%3ETim Kemahasiswaan%3C/text%3E%3C/svg%3E';">
                 </div>
@@ -141,7 +139,7 @@
                 <p class="text-slate-500 text-xs md:text-sm mt-2">Daftar program kerja nyata demi kemanfaatan seluruh Keluarga Mahasiswa UPNVJ.</p>
             </div>
 
-            <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white p-6 md:p-10 rounded-3xl shadow-lg mb-12">
+            <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white p-6 md:p-10 rounded-xl shadow-lg mb-12">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-brand-200 block mb-2">Visi Utama Kabinet Gelora Juang</span>
                 <h3 class="text-base md:text-lg font-bold leading-relaxed">
                     "Mewujudkan BEM UPNVJ sebagai wadah Pergerakan dan Pengembangan Kompetensi mahasiswa yang berorientasi pada Sinergitas, Pemberdayaan, dan Pembangunan berlandaskan nilai Intelektual, Inovatif, dan Berintegritas demi kemanfaatan UPNVJ, Masyarakat, dan Indonesia."
@@ -149,8 +147,7 @@
             </div>
 
             <div class="grid md:grid-cols-3 gap-8">
-                <div class="relative overflow-hidden bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-                    <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-125 duration-700"></div>
+                <div class="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
                     <div class="relative z-10">
                         <div class="flex items-start justify-between mb-4 gap-2">
                             <span class="text-[10px] font-bold text-brand-800 bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-100">Departemen Advokasi & Kesejahteraan Mahasiswa</span>
@@ -170,8 +167,7 @@
                     </div>
                 </div>
 
-                <div class="relative overflow-hidden bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-                    <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-sky-400/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-125 duration-700"></div>
+                <div class="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
                     <div class="relative z-10">
                         <div class="flex items-start justify-between mb-4 gap-2">
                             <span class="text-[10px] font-bold text-sky-800 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-100">Departemen Riset & Analisis Isu Kampus</span>
@@ -186,8 +182,7 @@
                     </div>
                 </div>
 
-                <div class="relative overflow-hidden bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-                    <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-amber-400/10 rounded-full blur-3xl pointer-events-none transition-transform group-hover:scale-125 duration-700"></div>
+                <div class="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
                     <div class="relative z-10">
                         <div class="flex items-start justify-between mb-4 gap-2">
                             <span class="text-[10px] font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-100">Departemen Sinergitas Mahasiswa</span>
@@ -221,15 +216,15 @@
                     <h2 class="text-xl font-extrabold text-slate-900 mt-2">Pengurus Inti</h2>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-xl mx-auto">
-                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                        <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-sm">
+                        <div class="w-28 h-36 mx-auto mb-4 rounded-lg overflow-hidden shadow-sm">
                             <img src="Alifhatta.jpg" alt="Alif Hatta" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=initialsPlaceholder('Alif Hatta')">
                         </div>
                         <h3 class="font-bold text-slate-900 text-sm">Alif Hatta</h3>
                         <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Bidang</p>
                     </div>
-                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                        <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-sm">
+                        <div class="w-28 h-36 mx-auto mb-4 rounded-lg overflow-hidden shadow-sm">
                             <img src="Alfarel.jpg" alt="Alfarel Prince Yacoeb" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=initialsPlaceholder('Alfarel Prince Yacoeb')">
                         </div>
                         <h3 class="font-bold text-slate-900 text-sm">Alfarel Prince Yacoeb</h3>
@@ -246,22 +241,22 @@
                     <h2 class="text-xl font-extrabold text-slate-900 mt-2">Badan Pengurus Harian</h2>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                        <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-sm">
+                        <div class="w-28 h-36 mx-auto mb-4 rounded-lg overflow-hidden shadow-sm">
                             <img src="Sammanda.jpg" alt="Nabila Putri Sammanda" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=initialsPlaceholder('Nabila Putri Sammanda')">
                         </div>
                         <h3 class="font-bold text-slate-900 text-sm">Nabila Putri Sammanda</h3>
                         <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Adkesma</p>
                     </div>
-                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                        <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-sm">
+                        <div class="w-28 h-36 mx-auto mb-4 rounded-lg overflow-hidden shadow-sm">
                             <img src="Alifandika.jpg" alt="Alif Andika" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=initialsPlaceholder('Alif Andika')">
                         </div>
                         <h3 class="font-bold text-slate-900 text-sm">Alif Andika</h3>
                         <p class="text-[11px] font-semibold text-brand-700 mt-0.5">Kepala Departemen Simawa</p>
                     </div>
-                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-sm">
-                        <div class="w-28 h-36 mx-auto mb-4 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 text-center shadow-sm">
+                        <div class="w-28 h-36 mx-auto mb-4 rounded-lg overflow-hidden shadow-sm">
                             <img src="Nurfi.jpg" alt="Nurfi Indriati" class="w-full h-full object-cover object-top" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=initialsPlaceholder('Nurfi Indriati')">
                         </div>
                         <h3 class="font-bold text-slate-900 text-sm">Nurfi Indriati</h3>

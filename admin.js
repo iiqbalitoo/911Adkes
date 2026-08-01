@@ -131,9 +131,9 @@ function filterByTab(status) {
         const btn = document.getElementById(`tab-${s}`);
         if (btn) {
             if (s === status) {
-                btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-brand-700 text-white shadow-sm";
+                btn.className = "px-5 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-brand-700 text-white shadow-sm";
             } else {
-                btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+                btn.className = "px-5 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
             }
         }
     });
@@ -458,14 +458,11 @@ function showToast(message, type = 'success') {
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
+    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-bold text-white shadow-md transition-all duration-300 transform translate-y-2 opacity-0 ${
         type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
     }`;
 
-    toast.innerHTML = `
-        <span>${type === 'success' ? '✅' : '❌'}</span>
-        <span>${escapeHtml(message)}</span>
-    `;
+    toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
 
     container.appendChild(toast);
 
@@ -547,7 +544,7 @@ function renderAdminMessagesList(messages) {
         return `
             <div class="max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}">
                 <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                <div class="p-3 rounded-lg shadow-sm text-xs leading-relaxed ${bubbleAlign}">
                     ${escapeHtml(m.message)}
                 </div>
             </div>
@@ -628,7 +625,7 @@ function subscribeAdminRealtimeChat(ticketCode) {
             newBubble.className = `max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}`;
             newBubble.innerHTML = `
                 <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                <div class="p-3 rounded-lg shadow-sm text-xs leading-relaxed ${bubbleAlign}">
                     ${escapeHtml(m.message)}
                 </div>
             `;

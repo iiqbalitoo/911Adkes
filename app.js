@@ -175,7 +175,7 @@ async function trackLaporan(event) {
 
         if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
-                <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
+                <div class="p-4 bg-red-50 border border-red-100 rounded-lg text-xs text-red-600 font-semibold text-center">
                     ❌ Kode Tiket atau NIM tidak cocok. Pastikan keduanya benar.
                 </div>
             `;
@@ -199,7 +199,7 @@ async function trackLaporan(event) {
 
         // Menggunakan DIV alih-alih FORM untuk menghindari nested-form HTML error
         resultContainer.innerHTML = `
-            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-3 text-left shadow-sm">
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-3 text-left shadow-sm">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                     <div>
                         <span class="text-[10px] text-slate-400 uppercase font-bold block">Kode Tiket Ditemukan</span>
@@ -323,7 +323,7 @@ function renderUserMessagesList(messages) {
         return `
             <div class="max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}">
                 <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-2.5 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                <div class="p-2.5 rounded-lg shadow-sm text-xs leading-relaxed ${bubbleAlign}">
                     ${escapeHtml(m.message)}
                 </div>
             </div>
@@ -403,7 +403,7 @@ function subscribeUserRealtimeChat(ticketCode) {
             newBubble.className = `max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}`;
             newBubble.innerHTML = `
                 <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-2.5 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
+                <div class="p-2.5 rounded-lg shadow-sm text-xs leading-relaxed ${bubbleAlign}">
                     ${escapeHtml(m.message)}
                 </div>
             `;
@@ -528,14 +528,11 @@ function showToast(message, type = 'success') {
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
+    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-bold text-white shadow-md transition-all duration-300 transform translate-y-2 opacity-0 ${
         type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
     }`;
 
-    toast.innerHTML = `
-        <span>${type === 'success' ? '✅' : '❌'}</span>
-        <span>${escapeHtml(message)}</span>
-    `;
+    toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
 
     container.appendChild(toast);
 
