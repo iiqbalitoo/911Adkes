@@ -7,14 +7,14 @@
   "theme_color": "#047857",
   "icons": [
     {
-      "src": "Profil Kemhas.jpg",
+      "src": "favicon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png"
     },
     {
-      "src": "Profil Kemhas.jpg",
+      "src": "favicon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }

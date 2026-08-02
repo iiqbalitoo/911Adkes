@@ -413,7 +413,8 @@ async function loadLocalTicketHistory() {
 
     function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, pin: '' } : p; } catch (x) { return { code: String(e).replace(/^"+|"+$/g,''), pin: '' }; } }
     const myTickets = raw.map(function(e) { return parseEntry(e).code; });
-    const myPins = raw.map(function(e) { return parseEntry(e).pin; });
+    const pinMap = {};
+    raw.forEach(function(e) { var p = parseEntry(e); pinMap[p.code] = p.pin || ''; });
 
     container.classList.remove('hidden');
     listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Memuat riwayat perangkat...</div>`;
@@ -429,7 +430,7 @@ async function loadLocalTicketHistory() {
             return;
         }
 
-        listEl.innerHTML = tickets.map(function(t, idx) {
+        listEl.innerHTML = tickets.map(function(t) {
             const badgeColor = {
                 'PENDING': 'bg-amber-100 text-amber-800',
                 'IN_REVIEW': 'bg-blue-100 text-blue-800',
@@ -439,9 +440,23 @@ async function loadLocalTicketHistory() {
             }[t.status] || 'bg-slate-100 text-slate-800';
 
             const tc = escapeHtml(t.ticket_code);
-            const nm = escapeHtml(myPins[idx] || '');
+            const pin = pinMap[t.ticket_code] || '';
+            if (!pin) {
+                return `
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl opacity-60 flex items-center justify-between group cursor-not-allowed">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-brand-800">${tc}</span>
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${escapeHtml(t.status)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 truncate max-w-[240px] sm:max-w-xs mt-0.5">${escapeHtml(t.title)}</p>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-400">Tiket lama</span>
+                </div>
+            `;
+            }
             return `
-                <div onclick="fillAndTrack('${tc}', '${nm}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
+                <div onclick="fillAndTrack('${tc}', '${escapeHtml(pin)}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-extrabold text-brand-800">${tc}</span>
