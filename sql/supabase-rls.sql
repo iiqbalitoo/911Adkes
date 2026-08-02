@@ -86,6 +86,12 @@ CREATE POLICY "tickets_select_anon" ON tickets
   FOR SELECT TO anon
   USING (false);
 
+-- SELECT: admin terdaftar boleh baca semua tiket
+DROP POLICY IF EXISTS "tickets_select_admin" ON tickets;
+CREATE POLICY "tickets_select_admin" ON tickets
+  FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
+
 -- UPDATE: hanya user yang terdaftar di admin_users (admin/superadmin)
 DROP POLICY IF EXISTS "tickets_update_admin" ON tickets;
 CREATE POLICY "tickets_update_admin" ON tickets
@@ -195,11 +201,17 @@ CREATE POLICY "messages_insert_admin" ON messages
   FOR INSERT TO authenticated
   WITH CHECK (sender_type = 'admin' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
 
--- SELECT: anon boleh (chat berdasarkan ticket_code)
+-- SELECT: anon TIDAK boleh (chat lewat RPC public_get_messages)
 DROP POLICY IF EXISTS "messages_select_anon" ON messages;
 CREATE POLICY "messages_select_anon" ON messages
   FOR SELECT TO anon
   USING (false);
+
+-- SELECT: admin terdaftar boleh baca semua pesan
+DROP POLICY IF EXISTS "messages_select_admin" ON messages;
+CREATE POLICY "messages_select_admin" ON messages
+  FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
 
 -- DELETE: hanya superadmin
 DROP POLICY IF EXISTS "messages_delete_admin" ON messages;
