@@ -219,7 +219,7 @@ BEGIN
     FOR i IN 1..6 LOOP
       v_ticket_code := v_ticket_code || substr(v_chars, 1 + floor(random() * length(v_chars))::int, 1);
     END LOOP;
-    EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE ticket_code = v_ticket_code);
+    EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE tickets.ticket_code = v_ticket_code);
   END LOOP;
 
   v_verification := lpad(floor(random() * 1000000)::text, 6, '0');
@@ -229,7 +229,7 @@ BEGIN
     category, title, description, attachment_url, status, verification_code
   ) VALUES (
     v_ticket_code, p_full_name, p_line_id, p_faculty, p_study_program,
-    p_category, p_title, p_description, p_attachment_url, 'PENDING', v_verification
+    p_category::ticket_category, p_title, p_description, p_attachment_url, 'PENDING', v_verification
   );
 
   RETURN QUERY SELECT v_ticket_code, v_verification;
