@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS instagram_feeds (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE instagram_feeds ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "feeds_select_anon" ON instagram_feeds;
 CREATE POLICY "feeds_select_anon" ON instagram_feeds FOR SELECT TO anon USING (true);
 
 -- 0. TABEL UTAMA & SEQUENCE
@@ -73,11 +74,8 @@ ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 -- TABEL: tickets
 -- ==========================================
 
--- INSERT: anon boleh (buat laporan baru), tapi hanya status PENDING tanpa admin_notes
+-- INSERT: ditutup langsung — anon harus lewat RPC submit_ticket (rate-limited)
 DROP POLICY IF EXISTS "tickets_insert_anon" ON tickets;
-CREATE POLICY "tickets_insert_anon" ON tickets
-  FOR INSERT TO anon
-  WITH CHECK (status = 'PENDING' AND admin_notes IS NULL);
 
 -- SELECT: anon TIDAK boleh (gunakan RPC function public_get_ticket)
 -- Untuk tracking & statistik publik, panggil RPC function
@@ -186,6 +184,60 @@ $$;
 GRANT EXECUTE ON FUNCTION public_get_messages(TEXT, TEXT) TO anon;
 
 -- ==========================================
+-- RPC FUNCTION: submit_ticket (insert rate-limited + kode/PIN dibuat server-side)
+-- ==========================================
+DROP FUNCTION IF EXISTS submit_ticket(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
+CREATE OR REPLACE FUNCTION submit_ticket(
+  p_full_name TEXT,
+  p_line_id TEXT,
+  p_faculty TEXT,
+  p_study_program TEXT,
+  p_category TEXT,
+  p_title TEXT,
+  p_description TEXT,
+  p_attachment_url TEXT
+) RETURNS TABLE(ticket_code TEXT, verification_code TEXT)
+SECURITY DEFINER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_ticket_code TEXT;
+  v_verification TEXT;
+  v_recent BIGINT;
+  v_chars TEXT := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+BEGIN
+  SELECT COUNT(*) INTO v_recent
+  FROM tickets
+  WHERE created_at > now() - interval '10 minutes';
+
+  IF v_recent >= 30 THEN
+    RAISE EXCEPTION 'Terlalu banyak laporan dalam waktu singkat. Coba lagi 10 menit lagi.';
+  END IF;
+
+  LOOP
+    v_ticket_code := 'TK-';
+    FOR i IN 1..6 LOOP
+      v_ticket_code := v_ticket_code || substr(v_chars, 1 + floor(random() * length(v_chars))::int, 1);
+    END LOOP;
+    EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE ticket_code = v_ticket_code);
+  END LOOP;
+
+  v_verification := lpad(floor(random() * 1000000)::text, 6, '0');
+
+  INSERT INTO tickets (
+    ticket_code, full_name, line_id, faculty, study_program,
+    category, title, description, attachment_url, status, verification_code
+  ) VALUES (
+    v_ticket_code, p_full_name, p_line_id, p_faculty, p_study_program,
+    p_category, p_title, p_description, p_attachment_url, 'PENDING', v_verification
+  );
+
+  RETURN QUERY SELECT v_ticket_code, v_verification;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION submit_ticket(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon;
+
+-- ==========================================
 -- TABEL: messages (live chat)
 -- ==========================================
 
@@ -235,8 +287,8 @@ CREATE POLICY "storage_select_anon" ON storage.objects
   FOR SELECT TO anon
   USING (bucket_id = 'attachments');
 
--- Hapus: hanya admin
+-- Hapus: hanya user terdaftar di admin_users
 DROP POLICY IF EXISTS "storage_delete_admin" ON storage.objects;
 CREATE POLICY "storage_delete_admin" ON storage.objects
   FOR DELETE TO authenticated
-  USING (bucket_id = 'attachments');
+  USING (bucket_id = 'attachments' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));

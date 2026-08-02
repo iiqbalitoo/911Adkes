@@ -82,57 +82,22 @@ async function submitLaporan(event) {
             attachmentUrl = publicUrlData.publicUrl;
         }
 
-        function genTicketCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let c = '';
-            for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
-            return 'TK-' + c;
-        }
+        const { data: ticketData, error: insertError } = await supabaseClient
+            .rpc('submit_ticket', {
+                p_full_name: name,
+                p_line_id: lineId,
+                p_faculty: faculty,
+                p_study_program: studyProgram,
+                p_category: category,
+                p_title: title,
+                p_description: description,
+                p_attachment_url: attachmentUrl
+            });
 
-        function genVerificationPin() {
-            return String(Math.floor(100000 + Math.random() * 900000));
-        }
+        if (insertError) throw insertError;
 
-        let ticketCode = genTicketCode();
-        let verificationPin = genVerificationPin();
-        const { data: insertedData, error: insertError } = await supabaseClient
-            .from('tickets')
-            .insert([{
-                ticket_code: ticketCode,
-                full_name: name,
-                line_id: lineId,
-                verification_code: verificationPin,
-                faculty: faculty,
-                study_program: studyProgram,
-                category: category,
-                title: title,
-                description: description,
-                attachment_url: attachmentUrl,
-                status: 'PENDING'
-            }])
-            .select()
-            .single();
-
-        if (insertError) {
-            if (insertError.code === '23505') {
-                ticketCode = genTicketCode();
-                const { data: retry, error: retryError } = await supabaseClient
-                    .from('tickets')
-                    .insert([{
-                        ticket_code: ticketCode,
-                        full_name: name, line_id: lineId, verification_code: verificationPin,
-                        faculty: faculty, study_program: studyProgram, category: category,
-                        title: title, description: description, attachment_url: attachmentUrl,
-                        status: 'PENDING'
-                    }])
-                    .select()
-                    .single();
-                if (retryError) throw retryError;
-                var ret = retry;
-            } else { throw insertError; }
-        } else { var ret = insertedData; }
-
-        ticketCode = ret.ticket_code;
+        const ticketCode = ticketData[0].ticket_code;
+        const verificationPin = ticketData[0].verification_code;
         generatedTicketCode = ticketCode;
         generatedTicketPin = verificationPin;
 
