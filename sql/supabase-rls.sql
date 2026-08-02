@@ -17,6 +17,7 @@ ALTER TABLE instagram_feeds ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "feeds_select_anon" ON instagram_feeds FOR SELECT TO anon USING (true);
 
 -- 0. TABEL UTAMA & SEQUENCE
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS verification_code TEXT;
 CREATE TABLE IF NOT EXISTS tickets (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT now(),
@@ -32,7 +33,8 @@ CREATE TABLE IF NOT EXISTS tickets (
   description TEXT NOT NULL,
   attachment_url TEXT,
   status TEXT DEFAULT 'PENDING',
-  admin_notes TEXT
+  admin_notes TEXT,
+  verification_code TEXT
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -60,8 +62,8 @@ INSERT INTO admin_users (email, role) VALUES ('superadmin@adkesma.com', 'superad
 
 ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "admin_users_select_self" ON admin_users;
-CREATE POLICY "admin_users_select_self" ON admin_users FOR SELECT TO authenticated USING (true);
--- note: cuma user yg sudah login (authenticated) yg bisa cek daftar admin
+CREATE POLICY "admin_users_select_self" ON admin_users FOR SELECT TO authenticated USING (email = auth.email());
+-- note: user hanya bisa melihat baris admin dirinya sendiri
 
 -- 2. AKTIFKAN RLS
 ALTER TABLE tickets ENABLE ROW LEVEL SECURITY;
@@ -71,11 +73,11 @@ ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 -- TABEL: tickets
 -- ==========================================
 
--- INSERT: anon boleh (buat laporan baru)
+-- INSERT: anon boleh (buat laporan baru), tapi hanya status PENDING tanpa admin_notes
 DROP POLICY IF EXISTS "tickets_insert_anon" ON tickets;
 CREATE POLICY "tickets_insert_anon" ON tickets
   FOR INSERT TO anon
-  WITH CHECK (true);
+  WITH CHECK (status = 'PENDING' AND admin_notes IS NULL);
 
 -- SELECT: anon TIDAK boleh (gunakan RPC function public_get_ticket)
 -- Untuk tracking & statistik publik, panggil RPC function
@@ -84,31 +86,33 @@ CREATE POLICY "tickets_select_anon" ON tickets
   FOR SELECT TO anon
   USING (false);
 
--- UPDATE: hanya authenticated admin
+-- UPDATE: hanya user yang terdaftar di admin_users (admin/superadmin)
 DROP POLICY IF EXISTS "tickets_update_admin" ON tickets;
 CREATE POLICY "tickets_update_admin" ON tickets
   FOR UPDATE TO authenticated
-  USING (true) WITH CHECK (true);
+  USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()))
+  WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
 
--- DELETE: hanya authenticated admin
+-- DELETE: hanya superadmin
 DROP POLICY IF EXISTS "tickets_delete_admin" ON tickets;
 CREATE POLICY "tickets_delete_admin" ON tickets
   FOR DELETE TO authenticated
-  USING (true);
+  USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email() AND role = 'superadmin'));
 
 -- ==========================================
 -- RPC FUNCTION: public_get_ticket (tracking mahasiswa)
 -- ==========================================
-CREATE OR REPLACE FUNCTION public_get_ticket(p_ticket_code TEXT, p_nim TEXT)
+DROP FUNCTION IF EXISTS public_get_ticket(TEXT, TEXT);
+CREATE OR REPLACE FUNCTION public_get_ticket(p_ticket_code TEXT, p_verification TEXT)
 RETURNS TABLE(ticket_code TEXT, title TEXT, category TEXT, status TEXT, created_at TIMESTAMPTZ, admin_notes TEXT)
 SECURITY DEFINER
 LANGUAGE SQL
 AS $$
   SELECT ticket_code, title, category, status, created_at, admin_notes 
   FROM tickets 
-  WHERE ticket_code = p_ticket_code AND nim = p_nim;
+  WHERE ticket_code = p_ticket_code AND verification_code = p_verification;
 $$;
-GRANT EXECUTE ON FUNCTION public_get_ticket TO anon;
+GRANT EXECUTE ON FUNCTION public_get_ticket(TEXT, TEXT) TO anon;
 
 -- ==========================================
 -- RPC FUNCTION: public_get_stats (statistik publik)
@@ -160,27 +164,36 @@ GRANT EXECUTE ON FUNCTION public_get_my_tickets TO anon;
 -- ==========================================
 -- RPC FUNCTION: public_get_messages (chat per tiket)
 -- ==========================================
-CREATE OR REPLACE FUNCTION public_get_messages(p_ticket_code TEXT)
+DROP FUNCTION IF EXISTS public_get_messages(TEXT);
+DROP FUNCTION IF EXISTS public_get_messages(TEXT, TEXT);
+CREATE OR REPLACE FUNCTION public_get_messages(p_ticket_code TEXT, p_verification TEXT)
 RETURNS TABLE(created_at TIMESTAMPTZ, sender_type TEXT, sender_name TEXT, message TEXT)
 SECURITY DEFINER
 LANGUAGE SQL
 AS $$
-  SELECT created_at, sender_type, sender_name, message 
-  FROM messages 
-  WHERE ticket_code = p_ticket_code 
-  ORDER BY created_at ASC;
+  SELECT m.created_at, m.sender_type, m.sender_name, m.message 
+  FROM messages m
+  JOIN tickets t ON t.ticket_code = m.ticket_code
+  WHERE m.ticket_code = p_ticket_code AND t.verification_code = p_verification
+  ORDER BY m.created_at ASC;
 $$;
-GRANT EXECUTE ON FUNCTION public_get_messages TO anon;
+GRANT EXECUTE ON FUNCTION public_get_messages(TEXT, TEXT) TO anon;
 
 -- ==========================================
 -- TABEL: messages (live chat)
 -- ==========================================
 
--- INSERT: anon boleh
+-- INSERT: anon hanya boleh sebagai student (anti impersonasi admin)
 DROP POLICY IF EXISTS "messages_insert_anon" ON messages;
 CREATE POLICY "messages_insert_anon" ON messages
   FOR INSERT TO anon
-  WITH CHECK (true);
+  WITH CHECK (sender_type = 'student');
+
+-- INSERT: admin terdaftar boleh kirim sebagai admin
+DROP POLICY IF EXISTS "messages_insert_admin" ON messages;
+CREATE POLICY "messages_insert_admin" ON messages
+  FOR INSERT TO authenticated
+  WITH CHECK (sender_type = 'admin' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
 
 -- SELECT: anon boleh (chat berdasarkan ticket_code)
 DROP POLICY IF EXISTS "messages_select_anon" ON messages;
@@ -188,11 +201,11 @@ CREATE POLICY "messages_select_anon" ON messages
   FOR SELECT TO anon
   USING (false);
 
--- DELETE: hanya authenticated admin
+-- DELETE: hanya superadmin
 DROP POLICY IF EXISTS "messages_delete_admin" ON messages;
 CREATE POLICY "messages_delete_admin" ON messages
   FOR DELETE TO authenticated
-  USING (true);
+  USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email() AND role = 'superadmin'));
 
 -- ==========================================
 -- STORAGE BUCKET: attachments

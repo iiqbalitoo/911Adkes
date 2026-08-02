@@ -275,7 +275,7 @@ function renderTickets() {
                 <td class="p-4 text-slate-500">${createdDate}</td>
                 <td class="p-4">
                     <div class="font-bold text-slate-800">${escapeHtml(ticket.full_name || 'Tanpa Nama')}</div>
-                    <div class="text-[10px] text-slate-400">NIM: ${escapeHtml(ticket.nim || '-')} (${escapeHtml(ticket.faculty || '-')})</div>
+                    <div class="text-[10px] text-slate-400">${escapeHtml(ticket.faculty || '-')}</div>
                     ${ticket.line_id ? `<span class="inline-flex items-center gap-1 text-[10px] text-slate-600 mt-0.5">LINE: ${escapeHtml(ticket.line_id)}</span>` : ''}
                 </td>
                 <td class="p-4 font-medium text-slate-700">${escapeHtml(ticket.category)}</td>
@@ -303,7 +303,7 @@ function exportToCSV() {
     }
 
     let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += "Kode Tiket,Tanggal,Nama Pelapor,NIM,Fakultas,Program Studi,LINE ID,Kategori,Judul Masalah,Status\n";
+        csvContent += "Kode Tiket,Tanggal,Nama Pelapor,Fakultas,Program Studi,LINE ID,Kategori,Judul Masalah,Status\n";
 
     function csvSafe(v) { var s = String(v || ''); if (s.match(/^[=+\-@]/)) s = "'" + s; return s.replace(/"/g, '""'); }
 
@@ -313,7 +313,6 @@ function exportToCSV() {
             csvSafe(t.ticket_code),
             date,
             `"${csvSafe(t.full_name || 'Tanpa Nama')}"`,
-            csvSafe(t.nim),
             csvSafe(t.faculty),
             `"${csvSafe(t.study_program)}"`,
             csvSafe(t.line_id),
@@ -359,7 +358,6 @@ async function openDetailModal(ticketId) {
         document.getElementById('modalDescription').innerText = ticket.description;
 
         document.getElementById('modalName').innerText = ticket.full_name || '-';
-        document.getElementById('modalNim').innerText = ticket.nim || 'Maba / Belum Ada';
         document.getElementById('modalFacultyProdi').innerText = `${ticket.faculty || '-'} / ${ticket.study_program || '-'}`;
         document.getElementById('modalLineId').innerText = ticket.line_id || '-';
 

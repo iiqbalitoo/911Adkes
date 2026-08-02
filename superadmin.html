@@ -251,7 +251,7 @@
                 if (f.category && t.category !== f.category) return false;
                 if (f.status && t.status !== f.status) return false;
                 if (f.search) {
-                    const haystack = ((t.ticket_code||'') + (t.full_name||'') + (t.title||'') + (t.nim||'')).toLowerCase();
+                    const haystack = ((t.ticket_code||'') + (t.full_name||'') + (t.title||'')).toLowerCase();
                     if (!haystack.includes(f.search)) return false;
                 }
                 return true;
@@ -310,7 +310,7 @@
                             <td class="py-4 px-6 text-slate-500 text-xs">${date}</td>
                             <td class="py-4 px-6">
                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(t.full_name)}</div>
-                                <div class="text-[11px] text-slate-500">NIM: ${escapeHtml(t.nim || '-')} (${escapeHtml(t.faculty || '-')})</div>
+                                <div class="text-[11px] text-slate-500">${escapeHtml(t.faculty || '-')}</div>
                                 ${lineInfo}
                             </td>
                             <td class="py-4 px-6">
@@ -417,10 +417,10 @@
             if (!visible.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
             let csv = "data:text/csv;charset=utf-8,";
             function csvSafe(v) { var s = String(v || ''); if (s.match(/^[=+\-@]/)) s = "'" + s; return s; }
-            csv += "Kode Tiket,Tanggal,Nama,NIM,Fakultas,Prodi,LINE ID,Kategori,Judul,Status\n";
+            csv += "Kode Tiket,Tanggal,Nama,Fakultas,Prodi,LINE ID,Kategori,Judul,Status\n";
             visible.forEach(t => {
                 const date = new Date(t.created_at).toLocaleDateString('id-ID');
-                csv += [csvSafe(t.ticket_code), date, '"'+csvSafe(t.full_name)+'"', csvSafe(t.nim), csvSafe(t.faculty), '"'+csvSafe(t.study_program)+'"', csvSafe(t.line_id), csvSafe(t.category), '"'+csvSafe(t.title)+'"', csvSafe(t.status)].join(",") + "\r\n";
+                csv += [csvSafe(t.ticket_code), date, '"'+csvSafe(t.full_name)+'"', csvSafe(t.faculty), '"'+csvSafe(t.study_program)+'"', csvSafe(t.line_id), csvSafe(t.category), '"'+csvSafe(t.title)+'"', csvSafe(t.status)].join(",") + "\r\n";
             });
             const link = document.createElement("a");
             link.setAttribute("href", encodeURI(csv));
