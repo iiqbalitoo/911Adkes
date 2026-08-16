@@ -319,7 +319,7 @@ BEGIN
   END IF;
 
   LOOP
-    v_ticket_code := 'TK-' || upper(replace(substr(gen_random_uuid()::text, 1, 8), '-', ''));
+    v_ticket_code := 'TK-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
     EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE tickets.ticket_code = v_ticket_code);
   END LOOP;
 
