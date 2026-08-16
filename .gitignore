@@ -1,0 +1,20 @@
+# Environment & secrets (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+local.env
+
+# Dependency directories
+node_modules/
+supabase/.temp/
+supabase/.local/
+
+# Build output
+dist/
+build/
+out/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.log

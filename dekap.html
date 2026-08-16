@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEKAP | Dengar, Empati, Kuatkan, Peduli | Kemahasiswaan BEM UPNVJ</title>
+    <meta name="description" content="Layanan DEKAP (Dengar, Empati, Kuatkan, Peduli) Kemahasiswaan BEM UPNVJ: ruang aman untuk bercerita dan didampingi secara moral & emosional.">
+    <meta property="og:title" content="DEKAP | Kemahasiswaan BEM UPNVJ">
+    <meta property="og:description" content="Dengar, Empati, Kuatkan, dan Peduli. Ruang aman untuk bercerita, didampingi tim Adkesma secara rahasia.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="assets/app.css" rel="stylesheet">
+    <style>
+        .anim-fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+        .reveal-card { transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 anim-fade-in">
+
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition duration-300">
+                    <img src="images/Profil Kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition">Kemahasiswaan</h1>
+                    <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+                <a href="index.html" class="hover:text-brand-700 transition py-1">Beranda</a>
+                <a href="profil.html" class="hover:text-brand-700 transition py-1">Tentang Kami</a>
+                <a href="bank-risu.html" class="hover:text-brand-700 transition py-1">Inventaris Isu</a>
+                <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Statistik Aduan</a>
+                <a href="index.html#faq" class="hover:text-brand-700 transition py-1">AdkesNews</a>
+                <a href="dekap.html" class="text-brand-700 font-bold transition py-1 border-b-2 border-brand-700">DEKAP</a>
+                <a href="index.html#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 duration-200 flex items-center gap-2">
+                    <span>Hotline Aduan</span>
+                </a>
+            </div>
+
+            <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 focus:outline-none rounded-xl hover:bg-slate-100 transition">
+                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div id="mobileMenu" class="md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 overflow-hidden transition-all duration-300 ease-out" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0">
+            <div class="px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-xl">
+                <a href="index.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Beranda</a>
+                <a href="profil.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Tentang Kami</a>
+                <a href="bank-risu.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Inventaris Isu</a>
+                <a href="transparansi.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Statistik Aduan</a>
+                <a href="dekap.html" onclick="closeMobileMenu()" class="block py-2 text-brand-700 font-bold border-b border-slate-100">DEKAP</a>
+                <a href="index.html#hotline" onclick="closeMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-2.5 rounded-xl shadow-sm mt-2">Hotline Aduan</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-12 md:py-16 bg-gradient-to-b from-brand-50 to-slate-50 border-b border-slate-200/80">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">Payung Empati Adkesma</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">DEKAP</h1>
+            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto"><strong>Dengar, Empati, Kuatkan, dan Peduli.</strong> Ruang aman untuk bercerita, kamu nggak sendirian.</p>
+        </div>
+    </section>
+
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <p class="text-center text-sm md:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed mb-12">
+            Ada yang lagi berat? Coba didengarkan dengan hangat dan tanpa menghakimi. Ceritakan apa yang kamu rasakan,
+            dan tim Kemahasiswaan BEM UPNVJ akan mendampingimu secara <strong>rahasia</strong>, dari sekadar didengarkan sampai pendampingan lanjutan.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="reveal-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm text-center opacity-0" style="transform:translateY(20px)">
+                <div class="w-11 h-11 mx-auto mb-3 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center text-xl border border-brand-100">🔒</div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">Rahasia &amp; Aman</h3>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Ceritamu dijaga kerahasiaannya dan tidak dipublikasikan ke mana pun.</p>
+            </div>
+            <div class="reveal-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm text-center opacity-0" style="transform:translateY(20px)">
+                <div class="w-11 h-11 mx-auto mb-3 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center text-xl border border-brand-100">💬</div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">Didengar Tanpa Hakimi</h3>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Tempat yang aman buat luapan, keluh kesah, atau sekadar menenangkan diri.</p>
+            </div>
+            <div class="reveal-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm text-center opacity-0" style="transform:translateY(20px)">
+                <div class="w-11 h-11 mx-auto mb-3 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center text-xl border border-brand-100">🤝</div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">Pendampingan Lanjut</h3>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Tim Adkesma membantu menghubungkan dengan pihak yang tepat sesuai kebutuhanmu.</p>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 text-white rounded-3xl shadow-2xl p-8 md:p-10 text-center border border-brand-700/50">
+            <h2 class="text-xl md:text-2xl font-extrabold mb-2">Siap didengar, kapan kamu siap bercerita.</h2>
+            <p class="text-emerald-100 text-xs md:text-sm max-w-xl mx-auto mb-6 leading-relaxed">
+                Isi form DEKAP, siapa pun, kapan pun. Tim Kemahasiswaan akan menyambut ceritamu dengan hangat.
+            </p>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSe9S2KZ7qZvooaQoBftuxg1EkJsgayUN9zDhzE4uMNGktEWyw/viewform" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white text-brand-900 font-extrabold text-sm px-8 py-4 rounded-2xl shadow-lg transition hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0">
+                <span>💛 Buka Form DEKAP</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+            <p class="text-[10px] text-emerald-200/80 mt-4">
+                Form terbuka di tab baru. Kalau butuh aduan resmi, sampaikan lewat <a href="index.html#hotline" class="underline">Hotline Aduan</a>.
+            </p>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 text-xs py-14 border-t border-slate-800 mt-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-slate-500">
+            &copy; 2026 Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. by <strong>iiqbalitoo</strong>
+        </div>
+    </footer>
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js"></script>
+    <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
+
+    <script>
+        document.addEventListener('click', function(e) {
+            var a = e.target.closest('a[href]');
+            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1 || a.href.indexOf(window.location.host) === -1) return;
+            if (a.href.split('#').length > 1 && a.href.split('#')[0] === window.location.href.split('#')[0]) return;
+            e.preventDefault();
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.25s ease';
+            setTimeout(function() { window.location = a.href; }, 250);
+        });
+
+        function toggleMobileMenu() {
+            var menu = document.getElementById('mobileMenu');
+            var ham = document.getElementById('iconHamburger');
+            var close = document.getElementById('iconClose');
+            if (!menu) return;
+            if (menu.style.maxHeight === '0px' || menu.style.maxHeight === '') {
+                menu.style.maxHeight = menu.scrollHeight + 'px';
+                menu.style.opacity = '1';
+                menu.style.paddingTop = '0.5rem';
+                menu.style.paddingBottom = '1rem';
+                if (ham) ham.classList.add('hidden');
+                if (close) close.classList.remove('hidden');
+            } else {
+                menu.style.maxHeight = '0';
+                menu.style.opacity = '0';
+                menu.style.paddingTop = '0';
+                menu.style.paddingBottom = '0';
+                if (ham) ham.classList.remove('hidden');
+                if (close) close.classList.add('hidden');
+            }
+        }
+        function closeMobileMenu() { toggleMobileMenu(); }
+
+        var dekapObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    dekapObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal-card').forEach(function(el, i) {
+            el.style.transitionDelay = (i * 0.12) + 's';
+            dekapObserver.observe(el);
+        });
+    </script>
+</body>
+</html>

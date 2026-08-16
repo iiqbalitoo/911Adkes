@@ -7,7 +7,10 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let generatedTicketCode = '';
 let generatedTicketPin = '';
-let userChatSubscription = null;
+// Polling pengganti Realtime: anon tidak punya akses SELECT ke tickets/messages (RLS ketat),
+// jadi channel postgres_changes tidak akan mengirim data apa pun ke mahasiswa.
+let trackPollTimer = null;
+let lastKnownStatus = '';
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -136,10 +139,7 @@ async function trackLaporan(event) {
     btnTrack.innerText = 'Mencari Tiket...';
     resultContainer.classList.add('hidden');
 
-    if (userChatSubscription) {
-        supabaseClient.removeChannel(userChatSubscription);
-        userChatSubscription = null;
-    }
+    stopTrackPolling();
 
     try {
         const { data: tickets, error } = await supabaseClient
@@ -156,6 +156,7 @@ async function trackLaporan(event) {
         }
 
         const ticket = tickets[0];
+        lastKnownStatus = ticket.status;
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
@@ -177,7 +178,7 @@ async function trackLaporan(event) {
                         <span class="text-[10px] text-slate-400 uppercase font-bold block">Kode Tiket Ditemukan</span>
                         <span class="font-extrabold text-brand-800 text-sm">${escapeHtml(ticket.ticket_code)}</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}">${escapeHtml(ticket.status)}</span>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}" data-role="status-badge">${escapeHtml(ticket.status)}</span>
                 </div>
                 <div>
                     <span class="text-[10px] text-slate-400 uppercase font-bold block">Judul & Kategori</span>
@@ -190,7 +191,7 @@ async function trackLaporan(event) {
                 </div>
                 <div class="p-3 bg-white rounded-xl border border-slate-200">
                     <span class="text-[10px] text-brand-700 font-bold uppercase block mb-1">💬 Catatan / Tindak Lanjut Tim Adkesma:</span>
-                    <p class="text-slate-600 text-xs italic">${escapeHtml(ticket.admin_notes) || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
+                    <p class="text-slate-600 text-xs italic" data-role="admin-notes">${escapeHtml(ticket.admin_notes) || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
                 </div>
 
                 <!-- KOLOM LIVE CHAT MAHASISWA (DIV WRAPPER) -->
@@ -211,8 +212,7 @@ async function trackLaporan(event) {
         resultContainer.classList.remove('hidden');
 
         loadUserMessages(ticket.ticket_code, trackPin);
-        subscribeUserRealtimeChat(ticket.ticket_code);
-        subscribeTicketStatusChange(ticket.ticket_code);
+        startTrackPolling(ticket.ticket_code, trackPin);
 
     } catch (err) {
         console.error('Tracking error:', err);
@@ -236,17 +236,11 @@ async function sendUserMessageDirect(ticketCode) {
     input.value = '';
 
     try {
-        const { error } = await supabaseClient
-            .from('messages')
-            .insert([
-                {
-                    ticket_code: ticketCode,
-                    sender_type: 'student',
-                    sender_name: 'Mahasiswa Pelapor',
-                    message: messageText
-                }
-            ]);
-
+        const { error } = await supabaseClient.rpc('public_send_message', {
+            p_ticket_code: ticketCode,
+            p_verification: generatedTicketPin,
+            p_message: messageText
+        });
         if (error) throw error;
     } catch (err) {
         console.error('Gagal kirim pesan mahasiswa:', err);
@@ -316,17 +310,11 @@ async function sendUserMessage(event, ticketCode) {
     input.value = '';
 
     try {
-        const { error } = await supabaseClient
-            .from('messages')
-            .insert([
-                {
-                    ticket_code: ticketCode,
-                    sender_type: 'student',
-                    sender_name: 'Mahasiswa Pelapor',
-                    message: messageText
-                }
-            ]);
-
+        const { error } = await supabaseClient.rpc('public_send_message', {
+            p_ticket_code: ticketCode,
+            p_verification: generatedTicketPin,
+            p_message: messageText
+        });
         if (error) throw error;
     } catch (err) {
         console.error('Gagal kirim pesan mahasiswa:', err);
@@ -343,46 +331,63 @@ function notifyMe(title, body) {
     }
 }
 
-function subscribeUserRealtimeChat(ticketCode) {
-    if (userChatSubscription) return;
+// ==========================================
+// 3b. POLLING PROGRES TIKET (pengganti Realtime anon)
+// Realtime postgres_changes tidak bisa dipakai mahasiswa (anon tak punya akses
+// SELECT ke tickets/messages, sesuai RLS). Dipoll ringan tiap 12 detik.
+// ==========================================
+function stopTrackPolling() {
+    if (trackPollTimer) {
+        clearInterval(trackPollTimer);
+        trackPollTimer = null;
+    }
+}
 
-    userChatSubscription = supabaseClient
-        .channel(`user_chat_${ticketCode}`)
-        .on('postgres_changes', {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'messages',
-            filter: `ticket_code=eq.${ticketCode}`
-        }, payload => {
-            const chatList = document.getElementById('userChatMessagesList');
-            if (!chatList) return;
+function startTrackPolling(ticketCode, trackPin) {
+    stopTrackPolling();
+    if (!ticketCode) return;
 
-            if (chatList.querySelector('.text-center')) {
-                chatList.innerHTML = '';
+    const resultContainer = document.getElementById('trackingResultContainer');
+
+    trackPollTimer = setInterval(async () => {
+        if (!resultContainer || resultContainer.classList.contains('hidden')) return;
+        if (document.getElementById('inputTrackPin') && document.getElementById('inputTrackPin').value.trim() !== trackPin) return;
+
+        try {
+            const { data: tickets } = await supabaseClient
+                .rpc('public_get_ticket', { p_ticket_code: ticketCode, p_verification: trackPin });
+            if (tickets && tickets[0]) {
+                const fresh = tickets[0];
+                if (fresh.status !== lastKnownStatus) {
+                    lastKnownStatus = fresh.status;
+                    notifyMe('Status Tiket ' + ticketCode, 'Sekarang: ' + ({ 'PENDING':'Pending', 'IN_REVIEW':'Ditinjau', 'AUDIENSI':'Audien', 'RESOLVED':'Selesai', 'REJECTED':'Ditolak' }[fresh.status] || fresh.status));
+
+                    const badge = resultContainer.querySelector('[data-role="status-badge"]');
+                    if (badge) {
+                        const badgeColor = {
+                            'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
+                            'IN_REVIEW': 'bg-blue-100 text-blue-800 border-blue-200',
+                            'AUDIENSI': 'bg-purple-100 text-purple-800 border-purple-200',
+                            'RESOLVED': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                            'REJECTED': 'bg-red-100 text-red-800 border-red-200'
+                        }[fresh.status] || 'bg-slate-100 text-slate-800 border-slate-200';
+                        badge.textContent = fresh.status;
+                        badge.className = `px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}`;
+                    }
+                }
+
+                const notesEl = resultContainer.querySelector('[data-role="admin-notes"]');
+                if (notesEl) {
+                    const freshNotes = fresh.admin_notes || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.';
+                    if (notesEl.textContent !== freshNotes) notesEl.textContent = freshNotes;
+                }
             }
 
-            const m = payload.new;
-            const isStudent = m.sender_type === 'student';
-            const isAi = m.sender_type === 'ai';
-
-            let bubbleAlign = 'ml-auto bg-brand-700 text-white';
-            if (!isStudent && !isAi) bubbleAlign = 'mr-auto bg-slate-100 text-slate-800 border border-slate-200';
-            else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
-
-            const senderLabel = isStudent ? '👤 Anda (Mahasiswa)' : (isAi ? '🤖 Asisten AI' : '🛡️ Tim Pengurus Adkesma');
-
-            const newBubble = document.createElement('div');
-            newBubble.className = `max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}`;
-            newBubble.innerHTML = `
-                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-2.5 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
-                    ${escapeHtml(m.message)}
-                </div>
-            `;
-            chatList.appendChild(newBubble);
-            chatList.scrollTop = chatList.scrollHeight;
-        })
-        .subscribe();
+            await loadUserMessages(ticketCode, trackPin);
+        } catch (err) {
+            // diam saja; polling akan mencoba lagi
+        }
+    }, 12000);
 }
 
 // ==========================================
@@ -555,7 +560,12 @@ function initAdminPresenceListener() {
     presenceChannel
         .on('presence', { event: 'sync' }, () => {
             const state = presenceChannel.presenceState();
-            const activeAdmins = Object.values(state).flat();
+            const all = Object.values(state).flat();
+            // Hanya anggap "online" entri yang baru di-track (< 5 menit) — mencegah indikator basi.
+            const now = Date.now();
+            const activeAdmins = all.filter(function(p) {
+                return p && p.online_at && (now - new Date(p.online_at).getTime()) < 5 * 60 * 1000;
+            });
             const isOnline = activeAdmins.length > 0;
 
             if (isOnline) {
@@ -569,37 +579,10 @@ function initAdminPresenceListener() {
         .subscribe();
 }
 
-let lastTrackedStatus = {};
-let ticketStatusSubscription = null;
-
-function subscribeTicketStatusChange(ticketCode) {
-    if (ticketStatusSubscription) {
-        supabaseClient.removeChannel(ticketStatusSubscription);
-        ticketStatusSubscription = null;
-    }
-
-    ticketStatusSubscription = supabaseClient
-        .channel(`ticket_status_${ticketCode}`)
-        .on('postgres_changes', {
-            event: 'UPDATE',
-            schema: 'public',
-            table: 'tickets',
-            filter: `ticket_code=eq.${ticketCode}`
-        }, payload => {
-            const newStatus = payload.new.status;
-            const oldStatus = payload.old.status;
-            if (newStatus !== oldStatus) {
-                const statusLabel = { 'PENDING':'Pending','IN_REVIEW':'Ditinjau','AUDIENSI':'Audien','RESOLVED':'Selesai','REJECTED':'Ditolak' }[newStatus] || newStatus;
-                notifyMe('Status Tiket ' + ticketCode, 'Sekarang: ' + statusLabel);
-
-                const chatList = document.getElementById('userChatMessagesList');
-                if (chatList && document.getElementById('trackingResultContainer') && !document.getElementById('trackingResultContainer').classList.contains('hidden')) {
-                    document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
-                }
-            }
-        })
-        .subscribe();
-}
+// ==========================================
+// 7b. REALTIME TIDAK DIPAKAI SISI MAHASISWA LAGI
+// Status & chat kini diperbarui lewat polling (startTrackPolling).
+// ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
     initAdminPresenceListener();

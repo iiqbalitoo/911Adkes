@@ -25,51 +25,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
 
-    <!-- 🎨 TAILWIND CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- ⚙️ KONFIGURASI TAILWIND CSS -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#10b981',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#022c22',
-                        }
-                    },
-                    keyframes: {
-                        'shimmer': { '0%,100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },
-                        'float': { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
-                        'pulse-soft': { '0%,100%': { opacity: '0.6' }, '50%': { opacity: '1' } },
-                        'reveal': { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
-                        'hero-in': { '0%': { opacity: '0', transform: 'translateY(30px) scale(0.97)' }, '100%': { opacity: '1', transform: 'translateY(0) scale(1)' } },
-                        'page-in': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-                        'slide-down': { '0%': { maxHeight: '0', opacity: '0' }, '100%': { maxHeight: '400px', opacity: '1' } },
-                        'slide-up': { '0%': { maxHeight: '400px', opacity: '1' }, '100%': { maxHeight: '0', opacity: '0' } },
-                    },
-                    animation: {
-                        'shimmer': 'shimmer 10s ease infinite',
-                        'float': 'float 5s ease-in-out infinite',
-                        'pulse-soft': 'pulse-soft 3s ease-in-out infinite',
-                        'reveal': 'reveal 0.5s ease-out forwards',
-                        'hero-in': 'hero-in 0.7s ease-out forwards',
-                        'page-in': 'page-in 0.4s ease-out',
-                        'slide-down': 'slide-down 0.3s ease-out forwards',
-                        'slide-up': 'slide-up 0.3s ease-in forwards',
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- 🎨 TAILWIND CSS (build statis, tanpa CDN agar CSP bisa ketat) -->
+    <link href="assets/app.css" rel="stylesheet">
 
     <!-- ⚡ SUPABASE JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -100,9 +57,11 @@
 
             <!-- MENU DESKTOP -->
             <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-                <a href="profil.html" class="hover:text-brand-700 transition py-1">Profil & Organisasi</a>
+                <a href="profil.html" class="hover:text-brand-700 transition py-1">Tentang Kami</a>
+                <a href="bank-risu.html" class="hover:text-brand-700 transition py-1">Inventaris Isu</a>
                 <a href="transparansi.html" class="hover:text-brand-700 transition py-1">Statistik Aduan</a>
                 <a href="#faq" class="hover:text-brand-700 transition py-1">AdkesNews</a>
+                <a href="dekap.html" class="hover:text-brand-700 transition py-1">DEKAP</a>
                 <a href="#hotline" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 duration-200 flex items-center gap-2">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                     <span>Hotline Aduan</span>
@@ -124,9 +83,10 @@
         <!-- MENU DROPDOWN MOBILE -->
         <div id="mobileMenu" class="md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 overflow-hidden transition-all duration-300 ease-out" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0">
             <div class="px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-xl">
-                <a href="profil.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Profil & Organisasi</a>
+                <a href="profil.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Tentang Kami</a>
+                <a href="bank-risu.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Inventaris Isu</a>
                 <a href="transparansi.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Statistik Aduan</a>
-                <a href="#faq" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">AdkesNews</a>
+                <a href="dekap.html" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">DEKAP</a>
                 <a href="#hotline" onclick="closeMobileMenu()" class="block text-center bg-brand-700 text-white font-bold py-2.5 rounded-xl shadow-sm mt-2">Hotline Aduan</a>
             </div>
         </div>
@@ -356,9 +316,10 @@
             <div>
                 <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Navigasi Cepat</h4>
                 <ul class="space-y-2 text-xs">
-                    <li><a href="profil.html" class="hover:text-emerald-400 transition">Profil & Organisasi</a></li>
+                    <li><a href="profil.html" class="hover:text-emerald-400 transition">Tentang Kami</a></li>
+                    <li><a href="bank-risu.html" class="hover:text-emerald-400 transition">Inventaris Isu</a></li>
                     <li><a href="transparansi.html" class="hover:text-emerald-400 transition">Statistik Aduan</a></li>
-                    <li><a href="#faq" class="hover:text-emerald-400 transition">AdkesNews</a></li>
+                    <li><a href="dekap.html" class="hover:text-emerald-400 transition">DEKAP</a></li>
                     <li><a href="#hotline" class="hover:text-emerald-400 transition">Hotline & Aduan</a></li>
                 </ul>
             </div>
@@ -367,10 +328,13 @@
                 <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Kanal Resmi & Kontak</h4>
                 <ul class="space-y-2 text-xs">
                     <li>
-                        <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                            <span>LINE Official: <strong>#911Adkes</strong></span>
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <span>LINE Official:
+                                <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" class="underline hover:text-emerald-400 transition font-bold text-white">#911Adkes</a>
+                                · <a href="https://line.me/R/ti/p/@568pdzxa" target="_blank" class="underline hover:text-emerald-400 transition font-bold text-white">DEKAP</a>
+                            </span>
+                        </div>
                     </li>
                     <li>
                         <a href="https://instagram.com/bem_upnvj" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-2">
@@ -389,7 +353,7 @@
         </div>
 
         <div class="max-w-6xl mx-auto px-4 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
-            &copy; 2026 Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. — by <strong>iiqbalitoo</strong>
+            &copy; 2026 Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. by <strong>iiqbalitoo</strong>
         </div>
     </footer>
 
@@ -518,8 +482,9 @@
                 posts.forEach(function(post) {
                     var slide = document.createElement('div');
                     slide.className = 'swiper-slide';
+                    var escUrl = String(post.url || '').replace(/"/g, '&quot;');
                     slide.innerHTML = '<div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden">'
-                        + '<blockquote class="instagram-media" data-instgrm-permalink="' + post.url + '" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:0; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>'
+                        + '<blockquote class="instagram-media" data-instgrm-permalink="' + escUrl + '" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:0; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>'
                         + '</div>';
                     wrapper.appendChild(slide);
                 });

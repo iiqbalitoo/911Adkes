@@ -167,7 +167,7 @@ async function loadTickets() {
 
         const totalPages = Math.ceil((count || 0) / ADMIN_PAGE_SIZE);
         const paginationRow = document.createElement('tr');
-        paginationRow.innerHTML = `<td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' — <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' — <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
+        paginationRow.innerHTML = `<td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' · <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' · <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
         tableBody.innerHTML += paginationRow.outerHTML;
 
     } catch (err) {
@@ -425,12 +425,15 @@ async function handleUpdateStatus(event) {
             .single();
         if (fetchError) throw fetchError;
 
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const updatedBy = sessionData?.session?.user?.email || 'unknown';
+
         const { error } = await supabaseClient
             .from('tickets')
             .update({
                 status: newStatus,
                 admin_notes: newNotes,
-                updated_at: new Date().toISOString()
+                updated_by: updatedBy
             })
             .eq('id', selectedTicketId);
 
@@ -579,9 +582,12 @@ async function sendAdminMessage(event, ticketCode) {
 
         if (error) throw error;
 
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const updatedBy = sessionData?.session?.user?.email || 'unknown';
+
         await supabaseClient
             .from('tickets')
-            .update({ status: 'IN_REVIEW' })
+            .update({ status: 'IN_REVIEW', updated_by: updatedBy })
             .eq('ticket_code', ticketCode)
             .eq('status', 'PENDING');
 

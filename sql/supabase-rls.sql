@@ -18,10 +18,20 @@ DROP POLICY IF EXISTS "feeds_select_anon" ON instagram_feeds;
 CREATE POLICY "feeds_select_anon" ON instagram_feeds FOR SELECT TO anon USING (true);
 
 -- 0. TABEL UTAMA & SEQUENCE
-ALTER TABLE tickets ADD COLUMN IF NOT EXISTS verification_code TEXT;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ticket_category') THEN
+    CREATE TYPE ticket_category AS ENUM ('AKADEMIK', 'UKT_FINANSIAL', 'FASILITAS', 'KEAMANAN_DIGITAL', 'ASPIRASI_GENERAL');
+  END IF;
+END;
+$$;
+
 CREATE TABLE IF NOT EXISTS tickets (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  updated_by TEXT,
   ticket_code TEXT UNIQUE NOT NULL,
   full_name TEXT NOT NULL,
   nim TEXT,
@@ -37,6 +47,26 @@ CREATE TABLE IF NOT EXISTS tickets (
   admin_notes TEXT,
   verification_code TEXT
 );
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS verification_code TEXT;
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS updated_by TEXT;
+ALTER TABLE tickets ALTER COLUMN updated_at SET DEFAULT now();
+ALTER TABLE tickets ALTER COLUMN updated_by DROP NOT NULL;
+
+DROP TRIGGER IF EXISTS set_tickets_updated_at ON tickets;
+CREATE OR REPLACE FUNCTION set_tickets_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER set_tickets_updated_at
+BEFORE UPDATE ON tickets
+FOR EACH ROW
+EXECUTE FUNCTION set_tickets_updated_at();
 
 CREATE TABLE IF NOT EXISTS messages (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -137,13 +167,15 @@ GRANT EXECUTE ON FUNCTION public_get_stats TO anon;
 
 -- ==========================================
 -- RPC FUNCTION: public_get_recent_tickets (10 tiket terbaru utk publik)
+-- Tanpa judul -> privasi pelapor terjaga (data yang bisa mengidentifikasi aduan tidak diekspos)
 -- ==========================================
+DROP FUNCTION IF EXISTS public_get_recent_tickets();
 CREATE OR REPLACE FUNCTION public_get_recent_tickets()
-RETURNS TABLE(created_at TIMESTAMPTZ, category TEXT, title TEXT, status TEXT)
+RETURNS TABLE(created_at TIMESTAMPTZ, category TEXT, status TEXT)
 SECURITY DEFINER
 LANGUAGE SQL
 AS $$
-  SELECT created_at, category, title, status 
+  SELECT created_at, category, status 
   FROM tickets 
   ORDER BY created_at DESC 
   LIMIT 10;
@@ -156,12 +188,20 @@ GRANT EXECUTE ON FUNCTION public_get_recent_tickets TO anon;
 CREATE OR REPLACE FUNCTION public_get_my_tickets(p_codes TEXT[])
 RETURNS TABLE(ticket_code TEXT, title TEXT, status TEXT, created_at TIMESTAMPTZ)
 SECURITY DEFINER
-LANGUAGE SQL
+LANGUAGE plpgsql
 AS $$
-  SELECT ticket_code, title, status, created_at 
-  FROM tickets 
+BEGIN
+  -- Batasi ukuran array per permintaan untuk mencegah enumerasi kode tiket massal
+  IF p_codes IS NULL OR array_length(p_codes, 1) > 20 THEN
+    RAISE EXCEPTION 'Terlalu banyak kode dalam satu permintaan.';
+  END IF;
+
+  RETURN QUERY
+  SELECT ticket_code, title, status, created_at
+  FROM tickets
   WHERE ticket_code = ANY(p_codes)
   ORDER BY created_at DESC;
+END;
 $$;
 GRANT EXECUTE ON FUNCTION public_get_my_tickets TO anon;
 
@@ -184,6 +224,39 @@ $$;
 GRANT EXECUTE ON FUNCTION public_get_messages(TEXT, TEXT) TO anon;
 
 -- ==========================================
+-- RPC FUNCTION: public_send_message (chat mahasiswa terverifikasi)
+-- ==========================================
+CREATE OR REPLACE FUNCTION public_send_message(p_ticket_code TEXT, p_verification TEXT, p_message TEXT)
+RETURNS VOID
+SECURITY DEFINER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF length(trim(coalesce(p_message, ''))) = 0 OR length(p_message) > 2000 THEN
+    RAISE EXCEPTION 'Pesan harus berisi 1 sampai 2000 karakter.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM tickets
+    WHERE ticket_code = p_ticket_code AND verification_code = p_verification
+  ) THEN
+    RAISE EXCEPTION 'Tiket atau PIN tidak valid.';
+  END IF;
+
+  -- Rate limit chat: maksimal 30 pesan mahasiswa per tiket per jam
+  IF (SELECT COUNT(*) FROM messages
+      WHERE ticket_code = p_ticket_code AND sender_type = 'student'
+        AND created_at > now() - interval '1 hour') >= 30 THEN
+    RAISE EXCEPTION 'Terlalu banyak pesan dalam satu jam. Tunggu sebentar.';
+  END IF;
+
+  INSERT INTO messages (ticket_code, sender_type, sender_name, message)
+  VALUES (p_ticket_code, 'student', 'Mahasiswa Pelapor', p_message);
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public_send_message(TEXT, TEXT, TEXT) TO anon;
+
+-- ==========================================
 -- RPC FUNCTION: submit_ticket (insert rate-limited + kode/PIN dibuat server-side)
 -- ==========================================
 DROP FUNCTION IF EXISTS submit_ticket(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
@@ -204,8 +277,28 @@ DECLARE
   v_ticket_code TEXT;
   v_verification TEXT;
   v_recent BIGINT;
-  v_chars TEXT := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  v_line_recent BIGINT;
 BEGIN
+  IF length(trim(coalesce(p_full_name, ''))) < 2 OR length(trim(coalesce(p_title, ''))) < 3 OR length(trim(coalesce(p_description, ''))) < 10 THEN
+    RAISE EXCEPTION 'Input laporan terlalu pendek.';
+  END IF;
+
+  IF length(coalesce(p_full_name, '')) > 100 OR length(coalesce(p_line_id, '')) > 100 OR length(coalesce(p_faculty, '')) > 20 OR length(coalesce(p_study_program, '')) > 120 OR length(coalesce(p_category, '')) > 50 OR length(coalesce(p_title, '')) > 200 OR length(coalesce(p_description, '')) > 5000 OR length(coalesce(p_attachment_url, '')) > 500 THEN
+    RAISE EXCEPTION 'Input laporan melebihi batas.';
+  END IF;
+
+  IF p_category NOT IN ('AKADEMIK', 'UKT_FINANSIAL', 'FASILITAS', 'KEAMANAN_DIGITAL', 'ASPIRASI_GENERAL') THEN
+    RAISE EXCEPTION 'Kategori tidak valid.';
+  END IF;
+
+  -- Validasi lampiran server-side: URL harus dari bucket attachments & ekstensi diizinkan
+  -- (mencegah upload tipe file tidak sah yang dieksploitasi hasil fabricasi mime client)
+  IF p_attachment_url IS NOT NULL AND p_attachment_url <> '' THEN
+    IF p_attachment_url !~* '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/attachments/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
+      RAISE EXCEPTION 'Lampiran tidak valid.';
+    END IF;
+  END IF;
+
   SELECT COUNT(*) INTO v_recent
   FROM tickets
   WHERE created_at > now() - interval '10 minutes';
@@ -214,15 +307,23 @@ BEGIN
     RAISE EXCEPTION 'Terlalu banyak laporan dalam waktu singkat. Coba lagi 10 menit lagi.';
   END IF;
 
+  -- Anti-spam per LINE ID: maksimal 3 laporan per 30 menit dari satu LINE
+  IF p_line_id IS NOT NULL AND p_line_id <> '' THEN
+    SELECT COUNT(*) INTO v_line_recent
+    FROM tickets
+    WHERE lower(line_id) = lower(p_line_id)
+      AND created_at > now() - interval '30 minutes';
+    IF v_line_recent >= 3 THEN
+      RAISE EXCEPTION 'Terlalu banyak laporan dari LINE ini. Coba lagi nanti.';
+    END IF;
+  END IF;
+
   LOOP
-    v_ticket_code := 'TK-';
-    FOR i IN 1..6 LOOP
-      v_ticket_code := v_ticket_code || substr(v_chars, 1 + floor(random() * length(v_chars))::int, 1);
-    END LOOP;
+    v_ticket_code := 'TK-' || upper(replace(substr(gen_random_uuid()::text, 1, 8), '-', ''));
     EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE tickets.ticket_code = v_ticket_code);
   END LOOP;
 
-  v_verification := lpad(floor(random() * 1000000)::text, 6, '0');
+  v_verification := lpad(((('x' || substr(encode(gen_random_bytes(4), 'hex'), 1, 8))::bit(32)::bigint % 1000000))::text, 6, '0');
 
   INSERT INTO tickets (
     ticket_code, full_name, line_id, faculty, study_program,
@@ -241,11 +342,8 @@ GRANT EXECUTE ON FUNCTION submit_ticket(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT
 -- TABEL: messages (live chat)
 -- ==========================================
 
--- INSERT: anon hanya boleh sebagai student (anti impersonasi admin)
+-- INSERT: anon ditutup; mahasiswa wajib lewat RPC public_send_message yang memverifikasi PIN.
 DROP POLICY IF EXISTS "messages_insert_anon" ON messages;
-CREATE POLICY "messages_insert_anon" ON messages
-  FOR INSERT TO anon
-  WITH CHECK (sender_type = 'student');
 
 -- INSERT: admin terdaftar boleh kirim sebagai admin
 DROP POLICY IF EXISTS "messages_insert_admin" ON messages;
@@ -292,3 +390,49 @@ DROP POLICY IF EXISTS "storage_delete_admin" ON storage.objects;
 CREATE POLICY "storage_delete_admin" ON storage.objects
   FOR DELETE TO authenticated
   USING (bucket_id = 'attachments' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
+
+-- ==========================================
+-- TABEL PUBLIK: public_documents (Inventaris Isu, SeIRAMA & Policy Brief)
+-- Isi dokumen publik yang boleh dibaca semua orang (mahasiswa).
+-- Atur baris lewat Supabase Studio -> Table Editor (role is_active=false untuk sembunyikan).
+-- ==========================================
+CREATE TABLE IF NOT EXISTS public_documents (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  type TEXT NOT NULL CHECK (type IN ('bank_isu', 'se_irama', 'policy_brief')),
+  title TEXT NOT NULL,
+  description TEXT,
+  url TEXT NOT NULL UNIQUE,
+  is_active BOOLEAN DEFAULT true,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Perluas tipe yang diizinkan untuk DB yang sudah ada (idempotent)
+ALTER TABLE public_documents DROP CONSTRAINT IF EXISTS public_documents_type_check;
+ALTER TABLE public_documents ADD CONSTRAINT public_documents_type_check
+  CHECK (type IN ('bank_isu', 'se_irama', 'policy_brief'));
+
+ALTER TABLE public_documents ENABLE ROW LEVEL SECURITY;
+
+-- anon/publik hanya bisa baca dokumen yang aktif
+DROP POLICY IF EXISTS "docs_select_anon" ON public_documents;
+CREATE POLICY "docs_select_anon" ON public_documents
+  FOR SELECT TO anon
+  USING (is_active = true);
+
+-- seeding awal (idempotent, aman dijalankan berulang)
+INSERT INTO public_documents (type, title, description, url, sort_order)
+VALUES
+  ('bank_isu', 'Inventaris Isu Fakultas UPNVJ',
+   'Spreadsheet inventaris isu per fakultas (Akademik, UKT/Finansial, Fasilitas, Layanan, Administrasi, Kebijakan, Transparansi). Dikelola perwakilan tiap fakultas.',
+   'https://docs.google.com/spreadsheets/d/1XmixY-Z6Sk8yqVrGJjF95uGTttKEPbROrfGUAFTBCp8/edit', 1),
+  ('policy_brief', 'Policy Brief UPNVJ 2026',
+   'Policy brief resmi BEM UPNVJ Kabinet Gelora Juang, kajian kebijakan berbasis data untuk pengawalan isu kampus.',
+   'https://drive.google.com/file/d/1K07YaWHODma-i7shwXuYnwpGJSbixvcy/view', 1),
+  ('se_irama', 'Edisi 1 · Paradoks Modernisasi Parkir di Tengah Realitas Keterbatasan Lahan Parkir UPNVJ',
+   'Kajian SeIRAMA (Sentra Isu Mahasiswa) tentang sistem parkir berbasis keanggotaan UPNVJ: analisis kebijakan, respons 516 responden mahasiswa, dan perbandingan antar kampus.',
+   'https://docs.google.com/document/d/1vR5-dn7RXu6GtrcByB6ojo609yjvOy_yy84dI9pm0AY/edit', 1),
+  ('se_irama', 'Edisi 2 · Disorientasi Fasilitas dan Kelumpuhan Digital UPNVJ',
+   'Kajian SeIRAMA (Sentra Isu Mahasiswa) hasil Gelora Suara: pemetaan isu lintas 7 fakultas soal fasilitas, sistem digital, akademik, UKT, dan kesejahteraan mahasiswa.',
+   'https://docs.google.com/document/d/1tMY3fDcheRkeWh8cws56fC1DTF5iEs2hT_HBZ8L-kv8/edit', 2)
+ON CONFLICT (url) DO NOTHING;

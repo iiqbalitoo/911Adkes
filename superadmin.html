@@ -6,18 +6,9 @@
     <title>Superadmin Dashboard | Adkesma UPNVJ</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 🎨 TAILWIND CSS (build statis) -->
+    <link href="assets/app.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#022c22' } }
-                }
-            }
-        }
-    </script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
 
@@ -329,7 +320,7 @@
                 }).join('');
 
                 const totalPages = Math.ceil((count || 0) / SUPERADMIN_PAGE_SIZE);
-                tbody.innerHTML += `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${superadminPage + 1} dari ${totalPages || 1}${superadminPage > 0 ? ' — <button onclick="superadminPage--; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${superadminPage + 1 < totalPages ? ' — <button onclick="superadminPage++; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
+                tbody.innerHTML += `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${superadminPage + 1} dari ${totalPages || 1}${superadminPage > 0 ? ' · <button onclick="superadminPage--; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${superadminPage + 1 < totalPages ? ' · <button onclick="superadminPage++; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
             } catch (err) {
                 tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-red-500 text-xs">Gagal memuat data: ' + escapeHtml(err.message) + '</td></tr>';
             }
@@ -366,7 +357,9 @@
             const status = document.getElementById('batchStatusSelect').value;
             if (!confirm('Ubah status ' + ids.length + ' tiket menjadi ' + status + '?')) return;
             try {
-                const { error } = await supabaseClient.from('tickets').update({ status: status, updated_at: new Date().toISOString() }).in('id', ids);
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                const updatedBy = sessionData?.session?.user?.email || 'unknown';
+                const { error } = await supabaseClient.from('tickets').update({ status: status, updated_by: updatedBy }).in('id', ids);
                 if (error) throw error;
                 showToast(ids.length + ' tiket berhasil diubah ke ' + status, 'success');
                 clearSelection();
