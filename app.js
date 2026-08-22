@@ -18,8 +18,8 @@ function checkSpam() {
     const honeypot = document.getElementById('formWebsite');
     if (honeypot && honeypot.value.trim() !== '') return 'Honeypot terpicu.';
 
-    const formStart = sessionStorage.getItem('formStartTime');
-    if (!formStart || (Date.now() - parseInt(formStart)) < 3000) return 'Tunggu minimal 3 detik sebelum submit.';
+    const formStart = parseInt(sessionStorage.getItem('formStartTime')) || 0;
+    if (formStart > 0 && (Date.now() - formStart) < 3000) return 'Tunggu minimal 3 detik sebelum submit.';
 
     const lastSubmit = localStorage.getItem('lastSubmitTime');
     if (lastSubmit && (Date.now() - parseInt(lastSubmit)) < 300000) {
