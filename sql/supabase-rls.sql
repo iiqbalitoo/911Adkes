@@ -185,25 +185,29 @@ GRANT EXECUTE ON FUNCTION public_get_recent_tickets TO anon;
 -- ==========================================
 -- RPC FUNCTION: public_get_my_tickets (riwayat lokal)
 -- ==========================================
+DROP FUNCTION IF EXISTS public_get_my_tickets(TEXT[]);
 CREATE OR REPLACE FUNCTION public_get_my_tickets(p_codes TEXT[])
 RETURNS TABLE(ticket_code TEXT, title TEXT, status TEXT, created_at TIMESTAMPTZ)
 SECURITY DEFINER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  -- Batasi ukuran array per permintaan untuk mencegah enumerasi kode tiket massal
-  IF p_codes IS NULL OR array_length(p_codes, 1) > 20 THEN
+  IF p_codes IS NULL OR coalesce(array_length(p_codes, 1), 0) = 0 THEN
+    RETURN;
+  END IF;
+
+  IF array_length(p_codes, 1) > 20 THEN
     RAISE EXCEPTION 'Terlalu banyak kode dalam satu permintaan.';
   END IF;
 
   RETURN QUERY
-  SELECT ticket_code, title, status, created_at
-  FROM tickets
-  WHERE ticket_code = ANY(p_codes)
-  ORDER BY created_at DESC;
+  SELECT t.ticket_code, t.title, t.status, t.created_at
+  FROM tickets t
+  WHERE t.ticket_code = ANY(p_codes)
+  ORDER BY t.created_at DESC;
 END;
 $$;
-GRANT EXECUTE ON FUNCTION public_get_my_tickets TO anon;
+GRANT EXECUTE ON FUNCTION public_get_my_tickets(TEXT[]) TO anon;
 
 -- ==========================================
 -- RPC FUNCTION: public_get_messages (chat per tiket)
