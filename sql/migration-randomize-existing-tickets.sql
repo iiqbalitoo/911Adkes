@@ -5,6 +5,22 @@
 
 DO $$
 DECLARE
+  legacy_trigger RECORD;
+BEGIN
+  FOR legacy_trigger IN
+    SELECT tgname
+    FROM pg_trigger
+    WHERE tgrelid = 'public.tickets'::regclass
+      AND NOT tgisinternal
+      AND tgname <> 'set_tickets_updated_at'
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.tickets', legacy_trigger.tgname);
+  END LOOP;
+END;
+$$;
+
+DO $$
+DECLARE
   r RECORD;
   v_new TEXT;
   v_verification TEXT;

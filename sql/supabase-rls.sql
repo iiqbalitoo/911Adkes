@@ -52,6 +52,22 @@ CREATE TABLE IF NOT EXISTS tickets (
 ALTER TABLE tickets ALTER COLUMN ticket_code DROP DEFAULT;
 DROP SEQUENCE IF EXISTS ticket_seq;
 
+DO $$
+DECLARE
+  legacy_trigger RECORD;
+BEGIN
+  FOR legacy_trigger IN
+    SELECT tgname
+    FROM pg_trigger
+    WHERE tgrelid = 'public.tickets'::regclass
+      AND NOT tgisinternal
+      AND tgname <> 'set_tickets_updated_at'
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.tickets', legacy_trigger.tgname);
+  END LOOP;
+END;
+$$;
+
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS verification_code TEXT;
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS updated_by TEXT;
