@@ -13,10 +13,10 @@ BEGIN
   FOR r IN
     SELECT id, ticket_code
     FROM tickets
-    WHERE ticket_code !~ '^TK-[A-F0-9]{10}$'
+    WHERE ticket_code !~ '^ADK-[A-F0-9]{6}$'
   LOOP
     LOOP
-      v_new := 'TK-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
+      v_new := 'ADK-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
       EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE ticket_code = v_new);
     END LOOP;
 
