@@ -409,10 +409,34 @@ async function loadLocalTicketHistory() {
         return;
     }
 
-    function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, pin: '' } : p; } catch (x) { return { code: String(e).replace(/^"+|"+$/g,''), pin: '' }; } }
-    const myTickets = raw.map(function(e) { return parseEntry(e).code; });
+    function parseEntry(e) { 
+        try { 
+            var p = JSON.parse(e); 
+            return typeof p === 'string' ? { code: p, pin: '' } : p; 
+        } catch (x) { 
+            return { code: String(e).replace(/^"+|"+$/g,''), pin: '' }; 
+        } 
+    }
+    
+    // Filter hanya tiket yang memiliki kode valid dengan format ADK-XXXXXX
+    const myTickets = raw.map(function(e) { 
+        return parseEntry(e).code; 
+    }).filter(function(code) {
+        return typeof code === 'string' && /^ADK-[A-Z0-9]{6}$/.test(code.toUpperCase());
+    });
+    
     const pinMap = {};
-    raw.forEach(function(e) { var p = parseEntry(e); pinMap[p.code] = p.pin || ''; });
+    raw.forEach(function(e) { 
+        var p = parseEntry(e); 
+        if (p && p.code) {
+            pinMap[p.code] = p.pin || ''; 
+        }
+    });
+
+    if (myTickets.length === 0) {
+        container.classList.add('hidden');
+        return;
+    }
 
     container.classList.remove('hidden');
     listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Memuat riwayat perangkat...</div>`;
