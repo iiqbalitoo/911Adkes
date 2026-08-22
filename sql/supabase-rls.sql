@@ -142,7 +142,7 @@ RETURNS TABLE(ticket_code TEXT, title TEXT, category TEXT, status TEXT, created_
 SECURITY DEFINER
 LANGUAGE SQL
 AS $$
-  SELECT ticket_code, title, category, status, created_at, admin_notes 
+  SELECT ticket_code::text, title::text, category::text, status::text, created_at, admin_notes::text 
   FROM tickets 
   WHERE ticket_code = p_ticket_code AND verification_code = p_verification;
 $$;
@@ -201,7 +201,7 @@ BEGIN
   END IF;
 
   RETURN QUERY
-  SELECT t.ticket_code, t.title, t.status, t.created_at
+  SELECT t.ticket_code::text, t.title::text, t.status::text, t.created_at
   FROM tickets t
   WHERE t.ticket_code = ANY(p_codes)
   ORDER BY t.created_at DESC;
