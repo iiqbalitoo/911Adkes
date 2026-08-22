@@ -1,16 +1,15 @@
 // ==========================================
-// CONFIGURASI SUPABASE & STATE
+// STATE
 // ==========================================
-const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
-
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let selectedTicketId = null;
 let currentFilter = 'ALL';
 let allTickets = [];
 let adminPresenceChannel = null;
 let adminPage = 0;
-const ADMIN_PAGE_SIZE = 50;
+let ADMIN_PAGE_SIZE = 50;
+
+// escapeHtml & showToast moved to shared.js
+
 
 // ==========================================
 // 1. LOGIN ADMIN PAKAI SUPABASE AUTH
@@ -215,18 +214,8 @@ function updateKPIStats(totalCount) {
     if (elResolved) elResolved.innerText = resolved;
 }
 
-// ==========================================
-// HELPER: ESCAPE HTML (CEGAH XSS)
-// ==========================================
-function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
+// helper: escapeHtml moved to shared.js
+
 
 // ==========================================
 // 6. RENDER TABEL DENGAN FILTER & SEARCH
@@ -454,31 +443,8 @@ async function handleUpdateStatus(event) {
 // ==========================================
 // 10. TOAST NOTIFICATION HELPER
 // ==========================================
-function showToast(message, type = 'success') {
-    const container = document.getElementById('toastContainer');
-    if (!container) return;
+// Toast helper moved to shared.js
 
-    const toast = document.createElement('div');
-    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
-        type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
-    }`;
-
-    toast.innerHTML = `
-        <span>${type === 'success' ? '✅' : '❌'}</span>
-        <span>${escapeHtml(message)}</span>
-    `;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-    }, 10);
-
-    setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
 
 // ==========================================
 // 11. LIVE CHAT ADMIN (MEMBALAS PESAN MAHASISWA)

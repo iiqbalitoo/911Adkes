@@ -1,10 +1,6 @@
 // ==========================================
-// CONFIGURASI SUPABASE & STATE
+// CONFIGURASI STATE
 // ==========================================
-const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
-
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let generatedTicketCode = '';
 let generatedTicketPin = '';
 // Polling pengganti Realtime: anon tidak punya akses SELECT ke tickets/messages (RLS ketat),
@@ -12,15 +8,8 @@ let generatedTicketPin = '';
 let trackPollTimer = null;
 let lastKnownStatus = '';
 
-function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
+// escapeHtml & showToast moved to shared.js
+
 
 // ==========================================
 // 1. SUBMIT LAPORAN BARU (DISINKRONKAN DENGAN DATABASE)
@@ -69,7 +58,8 @@ async function submitLaporan(event) {
             const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
             if (!allowedTypes.includes(file.type)) { throw new Error('Tipe file tidak didukung. Gunakan JPG, PNG, GIF, PDF, atau DOC.'); }
             const fileExt = file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '');
-            const fileName = `lampiran_${Date.now()}.${fileExt}`;
+            const randomSuffix = Math.random().toString(36).substring(2, 8);
+            const fileName = `lampiran_${Date.now()}_${randomSuffix}.${fileExt}`;
             const filePath = `${fileName}`;
 
             const { data: uploadData, error: uploadError } = await supabaseClient.storage
@@ -520,31 +510,8 @@ function closeSuccessModal() {
     document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
 }
 
-function showToast(message, type = 'success') {
-    const container = document.getElementById('toastContainer');
-    if (!container) return;
+// Toast helper moved to shared.js
 
-    const toast = document.createElement('div');
-    toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${
-        type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
-    }`;
-
-    toast.innerHTML = `
-        <span>${type === 'success' ? '✅' : '❌'}</span>
-        <span>${escapeHtml(message)}</span>
-    `;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-    }, 10);
-
-    setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
-}
 
 // ==========================================
 // 6. REALTIME ADMIN PRESENCE LISTENER

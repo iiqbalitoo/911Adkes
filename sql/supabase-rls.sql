@@ -292,9 +292,9 @@ BEGIN
   END IF;
 
   -- Validasi lampiran server-side: URL harus dari bucket attachments & ekstensi diizinkan
-  -- (mencegah upload tipe file tidak sah yang dieksploitasi hasil fabricasi mime client)
   IF p_attachment_url IS NOT NULL AND p_attachment_url <> '' THEN
-    IF p_attachment_url !~* '^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/attachments/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
+    -- Ponytail: regex fleksibel untuk subdomain/kustom domain Supabase, fokus pada path bucket & ekstensi
+    IF p_attachment_url !~* '/storage/v1/object/public/attachments/.*\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
       RAISE EXCEPTION 'Lampiran tidak valid.';
     END IF;
   END IF;
@@ -420,7 +420,15 @@ CREATE POLICY "docs_select_anon" ON public_documents
   FOR SELECT TO anon
   USING (is_active = true);
 
--- seeding awal (idempotent, aman dijalankan berulang)
+-- ==========================================
+-- INDEXING UNTUK PERFORMA
+-- ==========================================
+CREATE INDEX IF NOT EXISTS idx_tickets_ticket_code ON tickets(ticket_code);
+CREATE INDEX IF NOT EXISTS idx_tickets_status ON tickets(status);
+CREATE INDEX IF NOT EXISTS idx_tickets_created_at ON tickets(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messages_ticket_code ON messages(ticket_code);
+
+-- SEEDING AWAL
 INSERT INTO public_documents (type, title, description, url, sort_order)
 VALUES
   ('bank_isu', 'Inventaris Isu Fakultas UPNVJ',
