@@ -12,7 +12,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
 
-    <nav class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
+    <nav class="glass-nav bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-4">
             <button onclick="logoutSuperadmin()" class="bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs px-4 py-2 rounded-lg flex items-center gap-2 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
@@ -56,11 +56,11 @@
             </div>
 
             <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-                <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Total</span><span class="text-2xl font-black text-slate-900 block mt-1" id="saStatTotal">-</span></div>
-                <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-amber-500 uppercase tracking-wider">Pending</span><span class="text-2xl font-black text-amber-600 block mt-1" id="saStatPending">-</span></div>
-                <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-sky-500 uppercase tracking-wider">Diproses</span><span class="text-2xl font-black text-sky-600 block mt-1" id="saStatProcess">-</span></div>
-                <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-emerald-500 uppercase tracking-wider">Selesai</span><span class="text-2xl font-black text-emerald-600 block mt-1" id="saStatResolved">-</span></div>
-                <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-red-500 uppercase tracking-wider">Ditolak</span><span class="text-2xl font-black text-red-600 block mt-1" id="saStatRejected">-</span></div>
+                <div class="glass-card bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Total</span><span class="text-2xl font-black text-slate-900 block mt-1" id="saStatTotal">-</span></div>
+                <div class="glass-card bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-amber-500 uppercase tracking-wider">Pending</span><span class="text-2xl font-black text-amber-600 block mt-1" id="saStatPending">-</span></div>
+                <div class="glass-card bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-sky-500 uppercase tracking-wider">Diproses</span><span class="text-2xl font-black text-sky-600 block mt-1" id="saStatProcess">-</span></div>
+                <div class="glass-card bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-emerald-500 uppercase tracking-wider">Selesai</span><span class="text-2xl font-black text-emerald-600 block mt-1" id="saStatResolved">-</span></div>
+                <div class="glass-card bg-white border border-slate-200 p-4 rounded-2xl shadow-sm"><span class="text-[10px] font-extrabold text-red-500 uppercase tracking-wider">Ditolak</span><span class="text-2xl font-black text-red-600 block mt-1" id="saStatRejected">-</span></div>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-6 shadow-sm">
@@ -88,10 +88,11 @@
 
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse whitespace-nowrap">
+                                <table class="w-full text-left border-collapse whitespace-nowrap">
+                                    <caption class="sr-only">Daftar pengaduan superadmin</caption>
                         <thead class="bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th class="py-4 px-4 w-10"><input type="checkbox" id="checkAll" onchange="toggleAllCheckbox()" class="rounded"></th>
+                                <th scope="col" class="py-4 px-4 w-10"><input type="checkbox" id="checkAll" aria-label="Pilih semua tiket pada halaman ini" onchange="toggleAllCheckbox()" class="rounded"></th>
                                 <th class="py-4 px-6 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Kode Tiket</th>
                                 <th class="py-4 px-6 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Tanggal</th>
                                 <th class="py-4 px-6 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Pelapor & Kontak</th>
@@ -109,18 +110,16 @@
         </div>
     </main>
 
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <div id="superadminLoginModal" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div id="superadminLoginModal" role="dialog" aria-modal="true" aria-labelledby="superadminLoginTitle" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-8 text-center shadow-2xl border border-slate-100">
             <div class="w-14 h-14 bg-slate-100 text-slate-800 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl">🔐</div>
-            <h3 class="text-lg font-extrabold text-slate-900 mb-1">Akses Superadmin</h3>
+            <h3 id="superadminLoginTitle" class="text-lg font-extrabold text-slate-900 mb-1">Akses Superadmin</h3>
             <p class="text-xs text-slate-500 mb-6">Login dengan email & password admin Kemahasiswaan.</p>
             <p class="text-xs text-amber-600 font-bold mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">⚠️ Buat user admin di Supabase Dashboard → Authentication → Users, baru bisa login.</p>
             <form onsubmit="loginSuperadmin(event)" class="space-y-4 text-left">
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Email Admin</label><input type="email" id="superadminEmailInput" placeholder="admin@adkesma.com" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Password</label><input type="password" id="superadminPasswordInput" placeholder="••••••••" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
-                <p id="superadminLoginError" class="text-xs text-red-600 font-bold hidden"></p>
+                <p id="superadminLoginError" aria-live="assertive" class="text-xs text-red-600 font-bold hidden"></p>
                 <button type="submit" id="btnSuperadminLogin" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg">Masuk Dashboard</button>
             </form>
         </div>
