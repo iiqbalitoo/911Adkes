@@ -69,11 +69,8 @@ async function submitLaporan(event) {
 
             if (uploadError) throw uploadError;
 
-            const { data: publicUrlData } = supabaseClient.storage
-                .from('attachments')
-                .getPublicUrl(filePath);
-
-            attachmentUrl = publicUrlData.publicUrl;
+            // Simpan object path; admin membuat signed URL setelah login.
+            attachmentUrl = filePath;
         }
 
         const { data: ticketData, error: insertError } = await supabaseClient

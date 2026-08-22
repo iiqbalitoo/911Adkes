@@ -191,6 +191,8 @@ SECURITY DEFINER
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
+DECLARE
+  v_code TEXT;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE lower(email) = lower(auth.email())) THEN
     RAISE EXCEPTION 'Akses admin ditolak.';
@@ -316,6 +318,9 @@ SECURITY DEFINER
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
+DECLARE
+  v_code TEXT;
+  v_failed_attempts BIGINT;
 BEGIN
   IF p_codes IS NULL OR p_pins IS NULL OR array_length(p_codes, 1) <> array_length(p_pins, 1)
      OR coalesce(array_length(p_codes, 1), 0) = 0 THEN
@@ -326,11 +331,31 @@ BEGIN
     RAISE EXCEPTION 'Terlalu banyak kode dalam satu permintaan.';
   END IF;
 
+  FOREACH v_code IN ARRAY p_codes LOOP
+    SELECT count(*) INTO v_failed_attempts
+    FROM public.ticket_access_attempts AS attempts
+    WHERE upper(trim(attempts.ticket_code)) = upper(trim(v_code))
+      AND attempts.attempted_at > now() - interval '15 minutes';
+    IF v_failed_attempts >= 10 THEN
+      RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
+    END IF;
+  END LOOP;
+
+  INSERT INTO public.ticket_access_attempts (ticket_code)
+  SELECT input.ticket_code
+  FROM unnest(p_codes, p_pins) AS input(ticket_code, verification_code)
+  WHERE NOT EXISTS (
+    SELECT 1 FROM public.tickets t
+    WHERE upper(trim(t.ticket_code)) = upper(trim(input.ticket_code))
+      AND trim(t.verification_code) = trim(input.verification_code)
+  );
+
   RETURN QUERY
   SELECT t.ticket_code::text, t.title::text, t.status::text, t.created_at
   FROM public.tickets t
   JOIN unnest(p_codes, p_pins) AS input(ticket_code, verification_code)
-    ON t.ticket_code = input.ticket_code AND t.verification_code = input.verification_code
+    ON upper(trim(t.ticket_code)) = upper(trim(input.ticket_code))
+     AND trim(t.verification_code) = trim(input.verification_code)
   ORDER BY t.created_at DESC;
 END;
 $$;
@@ -375,7 +400,7 @@ BEGIN
   RETURN QUERY
   SELECT m.created_at, m.sender_type, m.sender_name, m.message
   FROM public.messages m
-  WHERE m.ticket_code = p_ticket_code
+  WHERE upper(trim(m.ticket_code)) = upper(trim(p_ticket_code))
   ORDER BY m.created_at ASC;
 END;
 $$;
@@ -420,7 +445,7 @@ BEGIN
 
   -- Rate limit chat: maksimal 30 pesan mahasiswa per tiket per jam
   IF (SELECT COUNT(*) FROM messages
-      WHERE ticket_code = p_ticket_code AND sender_type = 'student'
+      WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code)) AND sender_type = 'student'
         AND created_at > now() - interval '1 hour') >= 30 THEN
     RAISE EXCEPTION 'Terlalu banyak pesan dalam satu jam. Tunggu sebentar.';
   END IF;
@@ -497,10 +522,9 @@ BEGIN
     RAISE EXCEPTION 'Kategori tidak valid.';
   END IF;
 
-  -- Validasi lampiran server-side: URL harus dari bucket attachments & ekstensi diizinkan
+  -- Validasi lampiran server-side: simpan object path yang aman.
   IF p_attachment_url IS NOT NULL AND p_attachment_url <> '' THEN
-    -- Ponytail: regex fleksibel untuk subdomain/kustom domain Supabase, fokus pada path bucket & ekstensi
-    IF p_attachment_url !~* '/storage/v1/object/public/attachments/.*\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
+    IF p_attachment_url !~* '^[^/\\]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
       RAISE EXCEPTION 'Lampiran tidak valid.';
     END IF;
   END IF;
@@ -585,26 +609,34 @@ CREATE POLICY "messages_delete_admin" ON messages
 -- STORAGE BUCKET: attachments
 -- ==========================================
 
--- Upload: anon boleh, tapi batasi tipe & ukuran via aplikasi
+-- Bucket private: file hanya bisa dibaca lewat signed URL.
+UPDATE storage.buckets SET public = false WHERE id = 'attachments';
+
+-- Upload: anon boleh, dengan ekstensi dan ukuran object dibatasi policy.
 DROP POLICY IF EXISTS "storage_insert_anon" ON storage.objects;
 CREATE POLICY "storage_insert_anon" ON storage.objects
   FOR INSERT TO anon
   WITH CHECK (
     bucket_id = 'attachments'
-    AND lower(name) ~ '\\.(jpg|jpeg|png|gif|pdf|doc|docx)$'
+    AND lower(name) ~ '\.(jpg|jpeg|png|gif|pdf|doc|docx)$'
+    AND coalesce((metadata->>'size')::bigint, 0) <= 5242880
   );
 
--- Baca: anon boleh
+-- Baca: hanya admin terdaftar; user publik memakai RPC tanpa attachment.
 DROP POLICY IF EXISTS "storage_select_anon" ON storage.objects;
 CREATE POLICY "storage_select_anon" ON storage.objects
   FOR SELECT TO anon
-  USING (bucket_id = 'attachments');
+  USING (false);
+DROP POLICY IF EXISTS "storage_select_admin" ON storage.objects;
+CREATE POLICY "storage_select_admin" ON storage.objects
+  FOR SELECT TO authenticated
+  USING (bucket_id = 'attachments' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
 
 -- Hapus: hanya user terdaftar di admin_users
 DROP POLICY IF EXISTS "storage_delete_admin" ON storage.objects;
 CREATE POLICY "storage_delete_admin" ON storage.objects
   FOR DELETE TO authenticated
-  USING (bucket_id = 'attachments' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
+  USING (bucket_id = 'attachments' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email() AND role = 'superadmin'));
 
 -- ==========================================
 -- TABEL PUBLIK: public_documents (Inventaris Isu, SeIRAMA & Policy Brief)

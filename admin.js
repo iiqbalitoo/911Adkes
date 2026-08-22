@@ -8,6 +8,13 @@ let adminPresenceChannel = null;
 let adminPage = 0;
 let ADMIN_PAGE_SIZE = 50;
 
+function attachmentObjectPath(value) {
+    if (!value) return '';
+    const marker = '/attachments/';
+    const markerIndex = value.indexOf(marker);
+    return markerIndex >= 0 ? decodeURIComponent(value.slice(markerIndex + marker.length).split('?')[0]) : value;
+}
+
 // escapeHtml & showToast moved to shared.js
 
 
@@ -366,7 +373,11 @@ async function openDetailModal(ticketId) {
         const attachmentLink = document.getElementById('modalAttachmentLink');
 
         if (ticket.attachment_url) {
-            attachmentLink.href = ticket.attachment_url;
+            const { data: signedAttachment, error: signedAttachmentError } = await supabaseClient.storage
+                .from('attachments')
+                .createSignedUrl(attachmentObjectPath(ticket.attachment_url), 300);
+            if (signedAttachmentError) throw signedAttachmentError;
+            attachmentLink.href = signedAttachment.signedUrl;
             attachmentWrapper.classList.remove('hidden');
         } else {
             attachmentWrapper.classList.add('hidden');
