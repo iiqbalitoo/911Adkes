@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS tickets (
   admin_notes TEXT,
   verification_code TEXT
 );
+
+-- Pastikan tidak ada default constraint / sequence lama yang menimpa ticket_code
+ALTER TABLE tickets ALTER COLUMN ticket_code DROP DEFAULT;
+DROP SEQUENCE IF EXISTS ticket_seq;
+
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS verification_code TEXT;
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS updated_by TEXT;
