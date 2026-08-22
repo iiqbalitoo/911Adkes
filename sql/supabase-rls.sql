@@ -219,13 +219,13 @@ DECLARE
   v_failed_attempts BIGINT;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(lower(trim(p_ticket_code)), 0));
-  DELETE FROM public.ticket_access_attempts
-  WHERE attempted_at < now() - interval '1 day';
+  DELETE FROM public.ticket_access_attempts AS attempts
+  WHERE attempts.attempted_at < now() - interval '1 day';
 
   SELECT count(*) INTO v_failed_attempts
-  FROM public.ticket_access_attempts
-  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
-    AND attempted_at > now() - interval '15 minutes';
+  FROM public.ticket_access_attempts AS attempts
+  WHERE upper(trim(attempts.ticket_code)) = upper(trim(p_ticket_code))
+    AND attempts.attempted_at > now() - interval '15 minutes';
 
   IF v_failed_attempts >= 10 THEN
     RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
@@ -245,8 +245,8 @@ BEGIN
   FROM public.tickets t
   WHERE upper(trim(t.ticket_code)) = upper(trim(p_ticket_code))
     AND trim(t.verification_code) = trim(p_verification);
-  DELETE FROM public.ticket_access_attempts
-  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
+  DELETE FROM public.ticket_access_attempts AS attempts
+  WHERE upper(trim(attempts.ticket_code)) = upper(trim(p_ticket_code));
 END;
 $$;
 GRANT EXECUTE ON FUNCTION public_get_ticket(TEXT, TEXT) TO anon;
@@ -336,9 +336,9 @@ DECLARE
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(lower(trim(p_ticket_code)), 0));
   SELECT count(*) INTO v_failed_attempts
-  FROM public.ticket_access_attempts
-  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
-    AND attempted_at > now() - interval '15 minutes';
+  FROM public.ticket_access_attempts AS attempts
+  WHERE upper(trim(attempts.ticket_code)) = upper(trim(p_ticket_code))
+    AND attempts.attempted_at > now() - interval '15 minutes';
 
   IF v_failed_attempts >= 10 THEN
     RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
@@ -353,8 +353,8 @@ BEGIN
     RETURN;
   END IF;
 
-  DELETE FROM public.ticket_access_attempts
-  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
+  DELETE FROM public.ticket_access_attempts AS attempts
+  WHERE upper(trim(attempts.ticket_code)) = upper(trim(p_ticket_code));
 
   RETURN QUERY
   SELECT m.created_at, m.sender_type, m.sender_name, m.message
@@ -379,9 +379,9 @@ DECLARE
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(lower(trim(p_ticket_code)), 0));
   SELECT count(*) INTO v_failed_attempts
-  FROM public.ticket_access_attempts
-  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
-    AND attempted_at > now() - interval '15 minutes';
+  FROM public.ticket_access_attempts AS attempts
+  WHERE upper(trim(attempts.ticket_code)) = upper(trim(p_ticket_code))
+    AND attempts.attempted_at > now() - interval '15 minutes';
 
   IF v_failed_attempts >= 10 THEN
     RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
@@ -399,8 +399,8 @@ BEGIN
     RAISE EXCEPTION 'Tiket atau PIN tidak valid.';
   END IF;
 
-  DELETE FROM public.ticket_access_attempts
-  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
+  DELETE FROM public.ticket_access_attempts AS attempts
+  WHERE upper(trim(attempts.ticket_code)) = upper(trim(p_ticket_code));
 
   -- Rate limit chat: maksimal 30 pesan mahasiswa per tiket per jam
   IF (SELECT COUNT(*) FROM messages
