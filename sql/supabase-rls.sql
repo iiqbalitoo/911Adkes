@@ -463,6 +463,7 @@ LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 DECLARE
+  v_ticket_id UUID;
   v_ticket_code TEXT;
   v_verification TEXT;
   v_recent BIGINT;
@@ -520,7 +521,12 @@ BEGIN
   ) VALUES (
     v_ticket_code, p_full_name, p_line_id, p_faculty, p_study_program,
     p_category::ticket_category, p_title, p_description, p_attachment_url, 'PENDING', v_verification
-  );
+  ) RETURNING id INTO v_ticket_id;
+
+  SELECT t.ticket_code, t.verification_code
+  INTO v_ticket_code, v_verification
+  FROM public.tickets AS t
+  WHERE t.id = v_ticket_id;
 
   RETURN QUERY SELECT v_ticket_code, v_verification;
 END;
