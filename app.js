@@ -88,6 +88,9 @@ async function submitLaporan(event) {
             });
 
         if (insertError) throw insertError;
+        if (!ticketData || ticketData.length === 0 || !ticketData[0].ticket_code) {
+            throw new Error('Gagal memproses tiket dari server.');
+        }
 
         const ticketCode = ticketData[0].ticket_code;
         const verificationPin = ticketData[0].verification_code;

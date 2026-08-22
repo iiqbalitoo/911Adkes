@@ -48,7 +48,9 @@ function showToast(message, type = 'success') {
     }, 3000);
 }
 
-// Global initialization
+// Global initialization with fallback check
 if (typeof supabase !== 'undefined') {
     window.supabaseClient = supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.KEY);
+} else {
+    console.error('Supabase SDK belum dimuat!');
 }
