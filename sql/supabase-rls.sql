@@ -79,8 +79,33 @@ CREATE TABLE IF NOT EXISTS messages (
   ticket_code TEXT NOT NULL,
   sender_type TEXT NOT NULL,
   sender_name TEXT,
-  message TEXT NOT NULL
+  message TEXT NOT NULL,
+  CONSTRAINT messages_sender_type_check CHECK (sender_type IN ('student', 'admin', 'ai')),
+  CONSTRAINT messages_message_length_check CHECK (length(trim(message)) BETWEEN 1 AND 2000)
 );
+
+CREATE TABLE IF NOT EXISTS ticket_access_attempts (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  ticket_code TEXT NOT NULL,
+  attempted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE ticket_access_attempts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.ticket_access_attempts FROM anon, authenticated;
+CREATE INDEX IF NOT EXISTS idx_ticket_access_attempts_lookup
+  ON ticket_access_attempts(ticket_code, attempted_at DESC);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'messages_sender_type_check') THEN
+    ALTER TABLE messages ADD CONSTRAINT messages_sender_type_check
+      CHECK (sender_type IN ('student', 'admin', 'ai'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'messages_message_length_check') THEN
+    ALTER TABLE messages ADD CONSTRAINT messages_message_length_check
+      CHECK (length(trim(message)) BETWEEN 1 AND 2000);
+  END IF;
+END;
+$$;
 
 -- 1. BUCKET STORAGE attachments (create via Supabase Dashboard STORAGE)
 
@@ -100,6 +125,15 @@ ALTER TABLE admin_users ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "admin_users_select_self" ON admin_users;
 CREATE POLICY "admin_users_select_self" ON admin_users FOR SELECT TO authenticated USING (email = auth.email());
 -- note: user hanya bisa melihat baris admin dirinya sendiri
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'tickets_status_check') THEN
+    ALTER TABLE tickets ADD CONSTRAINT tickets_status_check
+      CHECK (status IN ('PENDING', 'IN_REVIEW', 'AUDIENSI', 'RESOLVED', 'REJECTED'));
+  END IF;
+END;
+$$;
 
 -- 2. AKTIFKAN RLS
 ALTER TABLE tickets ENABLE ROW LEVEL SECURITY;
@@ -132,6 +166,39 @@ CREATE POLICY "tickets_update_admin" ON tickets
   USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()))
   WITH CHECK (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
 
+REVOKE UPDATE ON public.tickets FROM authenticated;
+
+DROP FUNCTION IF EXISTS admin_update_ticket(UUID, TEXT, TEXT);
+CREATE OR REPLACE FUNCTION admin_update_ticket(p_ticket_id UUID, p_status TEXT, p_admin_notes TEXT)
+RETURNS VOID
+SECURITY DEFINER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE lower(email) = lower(auth.email())) THEN
+    RAISE EXCEPTION 'Akses admin ditolak.';
+  END IF;
+  IF p_status NOT IN ('PENDING', 'IN_REVIEW', 'AUDIENSI', 'RESOLVED', 'REJECTED') THEN
+    RAISE EXCEPTION 'Status tidak valid.';
+  END IF;
+  IF length(coalesce(p_admin_notes, '')) > 5000 THEN
+    RAISE EXCEPTION 'Catatan terlalu panjang.';
+  END IF;
+
+  UPDATE public.tickets
+  SET status = p_status,
+      admin_notes = CASE WHEN p_admin_notes IS NULL THEN admin_notes ELSE nullif(trim(p_admin_notes), '') END,
+      updated_by = auth.email()
+  WHERE id = p_ticket_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Tiket tidak ditemukan.';
+  END IF;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION admin_update_ticket(UUID, TEXT, TEXT) TO authenticated;
+
 -- DELETE: hanya superadmin
 DROP POLICY IF EXISTS "tickets_delete_admin" ON tickets;
 CREATE POLICY "tickets_delete_admin" ON tickets
@@ -139,19 +206,52 @@ CREATE POLICY "tickets_delete_admin" ON tickets
   USING (EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email() AND role = 'superadmin'));
 
 -- ==========================================
--- RPC FUNCTION: public_get_ticket (tracking mahasiswa)
+-- RPC FUNCTION: public_get_ticket (tracking mahasiswa - dijamin sinkron & case-insensitive)
 -- ==========================================
 DROP FUNCTION IF EXISTS public_get_ticket(TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public_get_ticket(p_ticket_code TEXT, p_verification TEXT)
 RETURNS TABLE(ticket_code TEXT, title TEXT, category TEXT, status TEXT, created_at TIMESTAMPTZ, admin_notes TEXT)
 SECURITY DEFINER
-LANGUAGE SQL
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
-  SELECT ticket_code::text, title::text, category::text, status::text, created_at, admin_notes::text 
-  FROM tickets 
-  WHERE ticket_code = p_ticket_code AND verification_code = p_verification;
+DECLARE
+  v_failed_attempts BIGINT;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(lower(trim(p_ticket_code)), 0));
+  DELETE FROM public.ticket_access_attempts
+  WHERE attempted_at < now() - interval '1 day';
+
+  SELECT count(*) INTO v_failed_attempts
+  FROM public.ticket_access_attempts
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
+    AND attempted_at > now() - interval '15 minutes';
+
+  IF v_failed_attempts >= 10 THEN
+    RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.tickets
+    WHERE upper(trim(public.tickets.ticket_code)) = upper(trim(p_ticket_code))
+      AND trim(public.tickets.verification_code) = trim(p_verification)
+  ) THEN
+    INSERT INTO public.ticket_access_attempts (ticket_code) VALUES (trim(p_ticket_code));
+    RETURN;
+  END IF;
+
+  RETURN QUERY
+  SELECT t.ticket_code::text, t.title::text, t.category::text, t.status::text, t.created_at, t.admin_notes::text
+  FROM public.tickets t
+  WHERE upper(trim(t.ticket_code)) = upper(trim(p_ticket_code))
+    AND trim(t.verification_code) = trim(p_verification);
+  DELETE FROM public.ticket_access_attempts
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
+END;
 $$;
 GRANT EXECUTE ON FUNCTION public_get_ticket(TEXT, TEXT) TO anon;
+
+
 
 -- ==========================================
 -- RPC FUNCTION: public_get_stats (statistik publik)
@@ -160,6 +260,7 @@ CREATE OR REPLACE FUNCTION public_get_stats()
 RETURNS TABLE(total BIGINT, pending BIGINT, in_process BIGINT, resolved BIGINT)
 SECURITY DEFINER
 LANGUAGE SQL
+SET search_path = public, pg_temp
 AS $$
   SELECT 
     COUNT(*)::BIGINT,
@@ -179,6 +280,7 @@ CREATE OR REPLACE FUNCTION public_get_recent_tickets()
 RETURNS TABLE(created_at TIMESTAMPTZ, category TEXT, status TEXT)
 SECURITY DEFINER
 LANGUAGE SQL
+SET search_path = public, pg_temp
 AS $$
   SELECT created_at, category, status 
   FROM tickets 
@@ -191,28 +293,32 @@ GRANT EXECUTE ON FUNCTION public_get_recent_tickets TO anon;
 -- RPC FUNCTION: public_get_my_tickets (riwayat lokal)
 -- ==========================================
 DROP FUNCTION IF EXISTS public_get_my_tickets(TEXT[]);
-CREATE OR REPLACE FUNCTION public_get_my_tickets(p_codes TEXT[])
+DROP FUNCTION IF EXISTS public_get_my_tickets(TEXT[], TEXT[]);
+CREATE OR REPLACE FUNCTION public_get_my_tickets(p_codes TEXT[], p_pins TEXT[])
 RETURNS TABLE(ticket_code TEXT, title TEXT, status TEXT, created_at TIMESTAMPTZ)
 SECURITY DEFINER
 LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF p_codes IS NULL OR coalesce(array_length(p_codes, 1), 0) = 0 THEN
+  IF p_codes IS NULL OR p_pins IS NULL OR array_length(p_codes, 1) <> array_length(p_pins, 1)
+     OR coalesce(array_length(p_codes, 1), 0) = 0 THEN
     RETURN;
   END IF;
 
-  IF array_length(p_codes, 1) > 20 THEN
+  IF array_length(p_codes, 1) > 5 THEN
     RAISE EXCEPTION 'Terlalu banyak kode dalam satu permintaan.';
   END IF;
 
   RETURN QUERY
   SELECT t.ticket_code::text, t.title::text, t.status::text, t.created_at
-  FROM tickets t
-  WHERE t.ticket_code = ANY(p_codes)
+  FROM public.tickets t
+  JOIN unnest(p_codes, p_pins) AS input(ticket_code, verification_code)
+    ON t.ticket_code = input.ticket_code AND t.verification_code = input.verification_code
   ORDER BY t.created_at DESC;
 END;
 $$;
-GRANT EXECUTE ON FUNCTION public_get_my_tickets(TEXT[]) TO anon;
+GRANT EXECUTE ON FUNCTION public_get_my_tickets(TEXT[], TEXT[]) TO anon;
 
 -- ==========================================
 -- RPC FUNCTION: public_get_messages (chat per tiket)
@@ -222,13 +328,40 @@ DROP FUNCTION IF EXISTS public_get_messages(TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public_get_messages(p_ticket_code TEXT, p_verification TEXT)
 RETURNS TABLE(created_at TIMESTAMPTZ, sender_type TEXT, sender_name TEXT, message TEXT)
 SECURITY DEFINER
-LANGUAGE SQL
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
-  SELECT m.created_at, m.sender_type, m.sender_name, m.message 
-  FROM messages m
-  JOIN tickets t ON t.ticket_code = m.ticket_code
-  WHERE m.ticket_code = p_ticket_code AND t.verification_code = p_verification
+DECLARE
+  v_failed_attempts BIGINT;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(lower(trim(p_ticket_code)), 0));
+  SELECT count(*) INTO v_failed_attempts
+  FROM public.ticket_access_attempts
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
+    AND attempted_at > now() - interval '15 minutes';
+
+  IF v_failed_attempts >= 10 THEN
+    RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.tickets
+    WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
+      AND trim(verification_code) = trim(p_verification)
+  ) THEN
+    INSERT INTO public.ticket_access_attempts (ticket_code) VALUES (trim(p_ticket_code));
+    RETURN;
+  END IF;
+
+  DELETE FROM public.ticket_access_attempts
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
+
+  RETURN QUERY
+  SELECT m.created_at, m.sender_type, m.sender_name, m.message
+  FROM public.messages m
+  WHERE m.ticket_code = p_ticket_code
   ORDER BY m.created_at ASC;
+END;
 $$;
 GRANT EXECUTE ON FUNCTION public_get_messages(TEXT, TEXT) TO anon;
 
@@ -239,18 +372,35 @@ CREATE OR REPLACE FUNCTION public_send_message(p_ticket_code TEXT, p_verificatio
 RETURNS VOID
 SECURITY DEFINER
 LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
+DECLARE
+  v_failed_attempts BIGINT;
 BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(lower(trim(p_ticket_code)), 0));
+  SELECT count(*) INTO v_failed_attempts
+  FROM public.ticket_access_attempts
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code))
+    AND attempted_at > now() - interval '15 minutes';
+
+  IF v_failed_attempts >= 10 THEN
+    RAISE EXCEPTION 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
+  END IF;
+
   IF length(trim(coalesce(p_message, ''))) = 0 OR length(p_message) > 2000 THEN
     RAISE EXCEPTION 'Pesan harus berisi 1 sampai 2000 karakter.';
   END IF;
 
   IF NOT EXISTS (
-    SELECT 1 FROM tickets
-    WHERE ticket_code = p_ticket_code AND verification_code = p_verification
+    SELECT 1 FROM public.tickets
+    WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code)) AND trim(verification_code) = trim(p_verification)
   ) THEN
+    INSERT INTO public.ticket_access_attempts (ticket_code) VALUES (trim(p_ticket_code));
     RAISE EXCEPTION 'Tiket atau PIN tidak valid.';
   END IF;
+
+  DELETE FROM public.ticket_access_attempts
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
 
   -- Rate limit chat: maksimal 30 pesan mahasiswa per tiket per jam
   IF (SELECT COUNT(*) FROM messages
@@ -264,6 +414,35 @@ BEGIN
 END;
 $$;
 GRANT EXECUTE ON FUNCTION public_send_message(TEXT, TEXT, TEXT) TO anon;
+
+DROP FUNCTION IF EXISTS admin_send_message(TEXT, TEXT);
+CREATE OR REPLACE FUNCTION admin_send_message(p_ticket_code TEXT, p_message TEXT)
+RETURNS VOID
+SECURITY DEFINER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE lower(email) = lower(auth.email())) THEN
+    RAISE EXCEPTION 'Akses admin ditolak.';
+  END IF;
+  IF length(trim(coalesce(p_message, ''))) = 0 OR length(p_message) > 2000 THEN
+    RAISE EXCEPTION 'Pesan harus berisi 1 sampai 2000 karakter.';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.tickets WHERE ticket_code = p_ticket_code) THEN
+    RAISE EXCEPTION 'Tiket tidak ditemukan.';
+  END IF;
+
+  INSERT INTO public.messages (ticket_code, sender_type, sender_name, message)
+  VALUES (p_ticket_code, 'admin', 'Tim Pengurus Adkesma', trim(p_message));
+
+  UPDATE public.tickets
+  SET status = CASE WHEN status = 'PENDING' THEN 'IN_REVIEW' ELSE status END,
+      updated_by = auth.email()
+  WHERE ticket_code = p_ticket_code;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION admin_send_message(TEXT, TEXT) TO authenticated;
 
 -- ==========================================
 -- RPC FUNCTION: submit_ticket (insert rate-limited + kode/PIN dibuat server-side)
@@ -281,6 +460,7 @@ CREATE OR REPLACE FUNCTION submit_ticket(
 ) RETURNS TABLE(ticket_code TEXT, verification_code TEXT)
 SECURITY DEFINER
 LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_ticket_code TEXT;
@@ -332,7 +512,7 @@ BEGIN
     EXIT WHEN NOT EXISTS (SELECT 1 FROM tickets WHERE tickets.ticket_code = v_ticket_code);
   END LOOP;
 
-  v_verification := lpad(((('x' || substr(encode(gen_random_bytes(4), 'hex'), 1, 8))::bit(32)::bigint % 1000000))::text, 6, '0');
+  v_verification := lpad(((('x' || substr(encode(extensions.gen_random_bytes(4), 'hex'), 1, 8))::bit(32)::bigint % 1000000))::text, 6, '0');
 
   INSERT INTO tickets (
     ticket_code, full_name, line_id, faculty, study_program,
@@ -359,6 +539,7 @@ DROP POLICY IF EXISTS "messages_insert_admin" ON messages;
 CREATE POLICY "messages_insert_admin" ON messages
   FOR INSERT TO authenticated
   WITH CHECK (sender_type = 'admin' AND EXISTS (SELECT 1 FROM admin_users WHERE email = auth.email()));
+REVOKE INSERT ON public.messages FROM authenticated;
 
 -- SELECT: anon TIDAK boleh (chat lewat RPC public_get_messages)
 DROP POLICY IF EXISTS "messages_select_anon" ON messages;
@@ -386,7 +567,10 @@ CREATE POLICY "messages_delete_admin" ON messages
 DROP POLICY IF EXISTS "storage_insert_anon" ON storage.objects;
 CREATE POLICY "storage_insert_anon" ON storage.objects
   FOR INSERT TO anon
-  WITH CHECK (bucket_id = 'attachments');
+  WITH CHECK (
+    bucket_id = 'attachments'
+    AND lower(name) ~ '\\.(jpg|jpeg|png|gif|pdf|doc|docx)$'
+  );
 
 -- Baca: anon boleh
 DROP POLICY IF EXISTS "storage_select_anon" ON storage.objects;

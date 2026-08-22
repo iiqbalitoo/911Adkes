@@ -16,10 +16,12 @@ Aksi di bawah TIDAK bisa dilakukan dari repo ini — semuanya lewat Supabase Das
 - [ ] Jalankan semua isi `sql/supabase-rls.sql` (skema + RLS + RPC terbaru).
 - [ ] Cek RLS aktif: `tickets`, `messages`, `admin_users`, `instagram_feeds`.
 - [ ] Pastikan insert / select **anon langsung ke tabel DITUTUP** (harus lewat RPC).
+- [ ] Jalankan ulang migration setelah backup; RPC riwayat sekarang membutuhkan pasangan kode + PIN.
 
 ## 3. Storage
 
 - [ ] Bucket `attachments` publik-read, insert anon (sesuai policy di RLS).
+- [ ] Di konfigurasi bucket, batasi ukuran file (maks. 5MB) dan MIME type; policy SQL tidak dapat dipercaya untuk menggantikan limit ukuran.
 - [ ] Pastikan tidak ada policy yang mengizinkan anon UPDATE/DELETE.
 
 ## 4. Verifikasi produksi di browser
@@ -27,8 +29,8 @@ Aksi di bawah TIDAK bisa dilakukan dari repo ini — semuanya lewat Supabase Das
 - [ ] Live chat mahasiswa tetap jalan (sekarang polling 12 detik, bukan realtime).
 - [ ] Indikator "Tim Adkesma Online" tampil saat admin login.
 - [ ] Upload lampiran (JPG/PNG/GIF/PDF/DOC) lalu submit — harus sukses.
-- [ ] Aduan > 20 tiket di riwayat perangkat: fungsi `public_get_my_tickets` menolak
-      array > 20 (anti-enumerasi).
+- [ ] Riwayat perangkat hanya mengembalikan tiket dengan pasangan kode + PIN yang cocok.
+- [ ] Percobaan PIN salah berulang pada tracking/chat mendapat cooldown.
 - [ ] Buat CSP tidak memblokir apa pun (cek Console browser).
 
 ## 5. Opsional / lanjutan

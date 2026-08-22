@@ -28,7 +28,7 @@ BEGIN
   FOR r IN
     SELECT id FROM tickets WHERE verification_code IS NULL OR verification_code = ''
   LOOP
-    v_verification := lpad(((('x' || substr(encode(gen_random_bytes(4), 'hex'), 1, 8))::bit(32)::bigint % 1000000))::text, 6, '0');
+    v_verification := lpad(((('x' || substr(encode(extensions.gen_random_bytes(4), 'hex'), 1, 8))::bit(32)::bigint % 1000000))::text, 6, '0');
     UPDATE tickets SET verification_code = v_verification WHERE id = r.id;
   END LOOP;
 END;

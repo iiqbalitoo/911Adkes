@@ -7,6 +7,7 @@ let generatedTicketPin = '';
 // jadi channel postgres_changes tidak akan mengirim data apa pun ke mahasiswa.
 let trackPollTimer = null;
 let lastKnownStatus = '';
+let activeTrackPin = '';
 
 // escapeHtml & showToast moved to shared.js
 
@@ -92,8 +93,8 @@ async function submitLaporan(event) {
             throw new Error('Gagal memproses tiket dari server.');
         }
 
-        const ticketCode = ticketData[0].ticket_code;
-        const verificationPin = ticketData[0].verification_code;
+        const ticketCode = ticketData[0].ticket_code.trim().toUpperCase();
+        const verificationPin = ticketData[0].verification_code.trim();
         generatedTicketCode = ticketCode;
         generatedTicketPin = verificationPin;
 
@@ -108,7 +109,10 @@ async function submitLaporan(event) {
 
     } catch (err) {
         console.error('Error submitting:', err);
-        showToast('Gagal mengirim laporan: ' + err.message, 'error');
+        const detail = err?.status === 404 || err?.code === 'PGRST202'
+            ? 'Fungsi database submit_ticket belum tersedia. Jalankan ulang SQL migration di Supabase.'
+            : 'Gagal mengirim laporan: ' + err.message;
+        showToast(detail, 'error');
     } finally {
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = `<span>Kirim Laporan & Buat Tiket</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
@@ -150,6 +154,7 @@ async function trackLaporan(event) {
 
         const ticket = tickets[0];
         lastKnownStatus = ticket.status;
+        activeTrackPin = trackPin;
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
@@ -231,7 +236,7 @@ async function sendUserMessageDirect(ticketCode) {
     try {
         const { error } = await supabaseClient.rpc('public_send_message', {
             p_ticket_code: ticketCode,
-            p_verification: generatedTicketPin,
+            p_verification: activeTrackPin,
             p_message: messageText
         });
         if (error) throw error;
@@ -305,7 +310,7 @@ async function sendUserMessage(event, ticketCode) {
     try {
         const { error } = await supabaseClient.rpc('public_send_message', {
             p_ticket_code: ticketCode,
-            p_verification: generatedTicketPin,
+            p_verification: activeTrackPin,
             p_message: messageText
         });
         if (error) throw error;
@@ -402,7 +407,13 @@ async function loadLocalTicketHistory() {
     const listEl = document.getElementById('localTicketList');
     if (!container || !listEl) return;
 
-    const raw = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+    let raw = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+        raw = Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+        localStorage.removeItem('bem_upnvj_my_tickets');
+    }
 
     if (raw.length === 0) {
         container.classList.add('hidden');
@@ -429,7 +440,7 @@ async function loadLocalTicketHistory() {
     raw.forEach(function(e) { 
         var p = parseEntry(e); 
         if (p && p.code) {
-            pinMap[p.code] = p.pin || ''; 
+            pinMap[String(p.code).toUpperCase()] = p.pin || ''; 
         }
     });
 
@@ -442,8 +453,11 @@ async function loadLocalTicketHistory() {
     listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Memuat riwayat perangkat...</div>`;
 
     try {
+        const myPins = myTickets.map(function(code) {
+            return pinMap[String(code).toUpperCase()] || '';
+        });
         const { data: tickets, error } = await supabaseClient
-            .rpc('public_get_my_tickets', { p_codes: myTickets });
+            .rpc('public_get_my_tickets', { p_codes: myTickets, p_pins: myPins });
 
         if (error) throw error;
 
@@ -462,7 +476,7 @@ async function loadLocalTicketHistory() {
             }[t.status] || 'bg-slate-100 text-slate-800';
 
             const tc = escapeHtml(t.ticket_code);
-            const pin = pinMap[t.ticket_code] || '';
+            const pin = pinMap[String(t.ticket_code).toUpperCase()] || '';
             if (!pin) {
                 return `
                 <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl opacity-60 flex items-center justify-between group cursor-not-allowed">

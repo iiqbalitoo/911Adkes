@@ -407,24 +407,11 @@ async function handleUpdateStatus(event) {
     btnSave.innerText = 'Menyimpan...';
 
     try {
-        const { data: ticketData, error: fetchError } = await supabaseClient
-            .from('tickets')
-            .select('ticket_code, line_id, title')
-            .eq('id', selectedTicketId)
-            .single();
-        if (fetchError) throw fetchError;
-
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        const updatedBy = sessionData?.session?.user?.email || 'unknown';
-
-        const { error } = await supabaseClient
-            .from('tickets')
-            .update({
-                status: newStatus,
-                admin_notes: newNotes,
-                updated_by: updatedBy
-            })
-            .eq('id', selectedTicketId);
+        const { error } = await supabaseClient.rpc('admin_update_ticket', {
+            p_ticket_id: selectedTicketId,
+            p_status: newStatus,
+            p_admin_notes: newNotes
+        });
 
         if (error) throw error;
 
@@ -535,27 +522,12 @@ async function sendAdminMessage(event, ticketCode) {
     input.value = '';
 
     try {
-        const { error } = await supabaseClient
-            .from('messages')
-            .insert([
-                {
-                    ticket_code: ticketCode,
-                    sender_type: 'admin',
-                    sender_name: 'Tim Pengurus Adkesma',
-                    message: messageText
-                }
-            ]);
+        const { error } = await supabaseClient.rpc('admin_send_message', {
+            p_ticket_code: ticketCode,
+            p_message: messageText
+        });
 
         if (error) throw error;
-
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        const updatedBy = sessionData?.session?.user?.email || 'unknown';
-
-        await supabaseClient
-            .from('tickets')
-            .update({ status: 'IN_REVIEW', updated_by: updatedBy })
-            .eq('ticket_code', ticketCode)
-            .eq('status', 'PENDING');
 
     } catch (err) {
         console.error('Gagal kirim pesan admin:', err);
