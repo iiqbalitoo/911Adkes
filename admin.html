@@ -82,7 +82,7 @@
 
     <!-- MAIN CONTAINER -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
-        
+
         <!-- HEADER & CONTROL BAR -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
@@ -181,7 +181,7 @@
         <div class="glass-panel bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl relative transform transition-transform scale-100">
             <!-- Tombol Close Modal -->
             <button onclick="closeModal()" class="absolute top-6 right-6 text-slate-400 hover:text-red-500 font-bold text-lg bg-slate-100 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">✕</button>
-            
+
             <!-- Badge Header -->
             <div class="flex items-center gap-2 mb-4">
                 <span id="modalTicketCode" class="text-xs font-extrabold text-brand-800 bg-brand-50 border border-brand-200/60 px-3 py-1.5 rounded-lg tracking-wide">#ADK-XXXXXX</span>
@@ -200,7 +200,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <p class="text-slate-500 font-medium">Nama:<br><strong id="modalName" class="text-slate-800 block mt-0.5">-</strong></p>
                     <p class="col-span-2 text-slate-500 font-medium">Fakultas / Prodi:<br><strong id="modalFacultyProdi" class="text-slate-800 block mt-0.5">-</strong></p>
-                    <p class="text-slate-500 font-medium">LINE ID:<br><strong id="modalLineId" class="text-slate-800 block mt-0.5">-</strong></p>
+                    <p class="text-slate-500 font-medium">EMAIL:<br><strong id="modalEmail" class="text-slate-800 block mt-0.5">-</strong></p>
                 </div>
             </div>
 
@@ -256,7 +256,7 @@
                         <span class="text-xs font-bold text-slate-700">Live Chat Tiket: <strong id="adminChatTicketCode" class="text-brand-700">-</strong></span>
                         <button type="button" onclick="closeAdminChat()" class="text-red-600 hover:text-white font-bold text-xs bg-red-50 hover:bg-red-500 px-3 py-1.5 rounded-lg transition-colors border border-red-100 hover:border-red-500">Tutup Chat ✕</button>
                     </div>
-                    
+
                     <div id="adminChatMessagesList" class="h-60 overflow-y-auto space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs shadow-inner">
                         <div class="text-center text-slate-400 py-10 font-medium">Memuat pesan percakapan...</div>
                     </div>

@@ -272,7 +272,7 @@ function renderTickets() {
                 <td class="p-4">
                     <div class="font-bold text-slate-800">${escapeHtml(ticket.full_name || 'Tanpa Nama')}</div>
                     <div class="text-[10px] text-slate-400">${escapeHtml(ticket.faculty || '-')}</div>
-                    ${ticket.line_id ? `<span class="inline-flex items-center gap-1 text-[10px] text-slate-600 mt-0.5">LINE: ${escapeHtml(ticket.line_id)}</span>` : ''}
+                    ${ticket.email ? `<span class="inline-flex items-center gap-1 text-[10px] text-slate-600 mt-0.5">EMAIL: ${escapeHtml(ticket.email)}</span>` : ''}
                 </td>
                 <td class="p-4 font-medium text-slate-700">${escapeHtml(ticket.category)}</td>
                 <td class="p-4 font-bold text-slate-800 max-w-xs truncate">${escapeHtml(ticket.title)}</td>
@@ -355,7 +355,7 @@ async function openDetailModal(ticketId) {
 
         document.getElementById('modalName').innerText = ticket.full_name || '-';
         document.getElementById('modalFacultyProdi').innerText = `${ticket.faculty || '-'} / ${ticket.study_program || '-'}`;
-        document.getElementById('modalLineId').innerText = ticket.line_id || '-';
+        document.getElementById('modalEmail').innerText = ticket.email || '-';
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800',

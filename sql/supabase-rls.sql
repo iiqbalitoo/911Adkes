@@ -205,7 +205,7 @@ BEGIN
   END IF;
 
   UPDATE public.tickets
-  SET status = p_status,
+  SET status = p_status::ticket_status,
       admin_notes = CASE WHEN p_admin_notes IS NULL THEN admin_notes ELSE nullif(trim(p_admin_notes), '') END,
       updated_by = auth.email()
   WHERE id = p_ticket_id;
