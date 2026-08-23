@@ -19,7 +19,7 @@
         .menu-slide { transition: all 0.3s ease-out; overflow: hidden; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased anim-fade-in">
+<body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased anim-fade-in">
     <nav class="glass-nav bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-3 group">
@@ -57,7 +57,7 @@
         </div>
     </nav>
 
-    <section class="py-12 bg-gradient-to-b from-brand-50 to-slate-50 border-b">
+    <section class="service-band py-12 border-b">
         <div class="max-w-4xl mx-auto px-4 text-center">
             <span class="text-xs font-bold text-brand-700 bg-white border px-3 py-1 rounded-full uppercase">Akuntabilitas Terbuka</span>
             <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Statistik Aduan</h1>
@@ -66,14 +66,15 @@
 
     <main class="max-w-6xl mx-auto px-4 py-12">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-slate-400 uppercase">Total</span><h3 id="pubStatTotal" class="text-3xl font-extrabold text-slate-900 mt-2">-</h3></div>
-            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-amber-600 uppercase">Pending</span><h3 id="pubStatPending" class="text-3xl font-extrabold text-amber-700 mt-2">-</h3></div>
-            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-sky-600 uppercase">Proses</span><h3 id="pubStatProcess" class="text-3xl font-extrabold text-sky-700 mt-2">-</h3></div>
-            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-emerald-600 uppercase">Tuntas</span><h3 id="pubStatResolved" class="text-3xl font-extrabold text-emerald-700 mt-2">-</h3></div>
+            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-slate-400 uppercase">Total</span><h3 id="pubStatTotal" class="tabular-nums text-3xl font-extrabold text-slate-900 mt-2">-</h3></div>
+            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-amber-600 uppercase">Pending</span><h3 id="pubStatPending" class="tabular-nums text-3xl font-extrabold text-amber-700 mt-2">-</h3></div>
+            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-sky-600 uppercase">Proses</span><h3 id="pubStatProcess" class="tabular-nums text-3xl font-extrabold text-sky-700 mt-2">-</h3></div>
+            <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-emerald-600 uppercase">Tuntas</span><h3 id="pubStatResolved" class="tabular-nums text-3xl font-extrabold text-emerald-700 mt-2">-</h3></div>
         </div>
 
-        <div class="glass-panel bg-white rounded-3xl border shadow-sm p-6">
+        <div class="glass-panel bg-white rounded-3xl border shadow-sm p-6 md:p-8">
             <h3 class="font-extrabold text-slate-900 text-base mb-4">Riwayat Penanganan Aduan Kampus</h3>
+            <p class="text-sm text-slate-500 mb-5 max-w-[65ch]">Ringkasan status laporan terbaru tanpa menampilkan identitas pelapor.</p>
             <div class="overflow-x-auto max-h-96 overflow-y-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <caption class="sr-only">Riwayat penanganan aduan kampus</caption>

@@ -21,7 +21,7 @@
         .reveal-card { transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 anim-fade-in">
+<body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 anim-fade-in">
 
     <nav class="glass-nav bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -65,7 +65,7 @@
         </div>
     </nav>
 
-    <section class="py-12 md:py-16 bg-gradient-to-b from-brand-50 to-slate-50 border-b border-slate-200/80">
+    <section class="service-band py-12 md:py-16 border-b">
         <div class="max-w-4xl mx-auto px-4 text-center">
             <span class="text-xs font-bold text-brand-700 bg-white border border-brand-200 px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow-sm">Data, Isu & Kajian</span>
             <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Inventaris Isu & Policy Brief</h1>
@@ -74,7 +74,7 @@
     </section>
 
     <main class="max-w-6xl mx-auto px-4 py-12">
-        <div id="docsContainer" aria-live="polite" class="relative px-2 md:px-8 mb-10">
+        <div id="docsContainer" aria-live="polite" class="relative mb-10">
             <div class="text-center text-slate-400 text-xs py-8">Memuat dokumen...</div>
         </div>
 
@@ -169,9 +169,9 @@
         ];
 
         const typeMeta = {
-            bank_isu: { label: 'Inventaris Isu', desc: 'Dokumen inventaris isu per fakultas', cta: 'Buka Inventaris Isu', icon: '📊' },
-            se_irama: { label: 'SeIRAMA', desc: 'Sentra Isu Mahasiswa', cta: 'Buka SeIRAMA', icon: '📘' },
-            policy_brief: { label: 'Policy Brief', desc: 'Kajian kebijakan berdasar data', cta: 'Buka Policy Brief', icon: '📄' }
+            bank_isu: { label: 'Inventaris Isu', desc: 'Dokumen inventaris isu per fakultas', cta: 'Buka Inventaris Isu', icon: 'DATA' },
+            se_irama: { label: 'SeIRAMA', desc: 'Sentra Isu Mahasiswa', cta: 'Buka SeIRAMA', icon: 'ISU' },
+            policy_brief: { label: 'Policy Brief', desc: 'Kajian kebijakan berdasar data', cta: 'Buka Policy Brief', icon: 'KAJIAN' }
         };
 
         function renderDocs(docs) {
@@ -191,7 +191,7 @@
                 cards += `<h2 class="text-lg md:text-xl font-extrabold text-slate-900 mt-8 mb-4 border-l-4 border-brand-700 pl-3">${escapeHtml(typeMeta[type] ? typeMeta[type].label : type)}</h2>`;
                 cards += `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
                 items.forEach(function(d) {
-                    const meta = typeMeta[d.type] || { cta: 'Buka Dokumen', icon: '📄' };
+                    const meta = typeMeta[d.type] || { cta: 'Buka Dokumen', icon: 'DOC' };
                     cards += `
                         <div class="glass-card reveal-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 flex flex-col justify-between opacity-0" style="transform:translateY(20px)">
                             <div>

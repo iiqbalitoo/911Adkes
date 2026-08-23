@@ -11,6 +11,72 @@ let activeTrackPin = '';
 
 // escapeHtml & showToast moved to shared.js
 
+const STUDY_PROGRAMS_BY_FACULTY = {
+    FIK: [
+        'D3 Sistem Informasi',
+        'S1 Informatika',
+        'S1 Sistem Informasi',
+        'S1 Sains Data'
+    ],
+    FEB: [
+        'D3 Perbankan dan Keuangan',
+        'D3 Akuntansi',
+        'S1 Manajemen',
+        'S1 Akuntansi',
+        'S1 Ekonomi Pembangunan',
+        'S1 Ekonomi Syariah'
+    ],
+    FH: [
+        'S1 Hukum',
+        'S1 Hukum Bisnis'
+    ],
+    FISIP: [
+        'S1 Ilmu Komunikasi',
+        'S1 Hubungan Internasional',
+        'S1 Ilmu Politik',
+        'S1 Sains Informasi',
+        'S1 Kajian Film, Televisi dan Media'
+    ],
+    FK: [
+        'S1 Kedokteran',
+        'S1 Farmasi',
+        'S1 Biologi'
+    ],
+    FT: [
+        'S1 Teknik Mesin',
+        'S1 Teknik Industri',
+        'S1 Teknik Perkapalan',
+        'S1 Teknik Elektro',
+        'S1 Teknik Logistik'
+    ],
+    FIKES: [
+        'D3 Keperawatan',
+        'D3 Fisioterapi',
+        'S1 Kesehatan Masyarakat',
+        'S1 Gizi',
+        'S1 Keperawatan',
+        'S1 Fisioterapi'
+    ]
+};
+
+function initStudyProgramDropdown() {
+    const facultySelect = document.getElementById('formFaculty');
+    const programSelect = document.getElementById('formStudyProgram');
+    if (!facultySelect || !programSelect) return;
+
+    facultySelect.addEventListener('change', function() {
+        const programs = STUDY_PROGRAMS_BY_FACULTY[facultySelect.value] || [];
+        programSelect.innerHTML = '<option value="" selected disabled>Pilih program studi</option>';
+        programs.forEach(function(program) {
+            const option = document.createElement('option');
+            option.value = program;
+            option.textContent = program;
+            programSelect.appendChild(option);
+        });
+        programSelect.disabled = programs.length === 0;
+    });
+}
+
 
 // ==========================================
 // 1. SUBMIT LAPORAN BARU (DISINKRONKAN DENGAN DATABASE)
@@ -41,10 +107,13 @@ async function submitLaporan(event) {
     btnSubmit.innerText = 'Mengirim Aduan...';
 
     try {
-        const name = document.getElementById('formName').value;
-        const lineId = document.getElementById('formLineId').value;
+            const name = document.getElementById('formName').value;
+            const email = document.getElementById('formEmail').value.trim().toLowerCase();
         const faculty = document.getElementById('formFaculty').value;
         const studyProgram = document.getElementById('formStudyProgram').value;
+        if (!/^[0-9]+@mahasiswa\.upnvj\.ac\.id$/.test(email)) {
+            throw new Error('Gunakan email kampus dengan format NIM@mahasiswa.upnvj.ac.id.');
+        }
         const category = document.getElementById('formCategory').value;
         const title = document.getElementById('formTitle').value;
         const description = document.getElementById('formDescription').value;
@@ -76,7 +145,7 @@ async function submitLaporan(event) {
         const { data: ticketData, error: insertError } = await supabaseClient
             .rpc('submit_ticket', {
                 p_full_name: name,
-                p_line_id: lineId,
+                p_email: email,
                 p_faculty: faculty,
                 p_study_program: studyProgram,
                 p_category: category,
@@ -590,6 +659,7 @@ function initAdminPresenceListener() {
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    initStudyProgramDropdown();
     initAdminPresenceListener();
     if (!sessionStorage.getItem('formStartTime')) {
         sessionStorage.setItem('formStartTime', Date.now().toString());

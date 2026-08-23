@@ -491,7 +491,7 @@ GRANT EXECUTE ON FUNCTION admin_send_message(TEXT, TEXT) TO authenticated;
 DROP FUNCTION IF EXISTS submit_ticket(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION submit_ticket(
   p_full_name TEXT,
-  p_line_id TEXT,
+  p_email TEXT,
   p_faculty TEXT,
   p_study_program TEXT,
   p_category TEXT,
@@ -508,13 +508,17 @@ DECLARE
   v_ticket_code TEXT;
   v_verification TEXT;
   v_recent BIGINT;
-  v_line_recent BIGINT;
+  v_email_recent BIGINT;
 BEGIN
   IF length(trim(coalesce(p_full_name, ''))) < 2 OR length(trim(coalesce(p_title, ''))) < 3 OR length(trim(coalesce(p_description, ''))) < 10 THEN
     RAISE EXCEPTION 'Input laporan terlalu pendek.';
   END IF;
 
-  IF length(coalesce(p_full_name, '')) > 100 OR length(coalesce(p_line_id, '')) > 100 OR length(coalesce(p_faculty, '')) > 20 OR length(coalesce(p_study_program, '')) > 120 OR length(coalesce(p_category, '')) > 50 OR length(coalesce(p_title, '')) > 200 OR length(coalesce(p_description, '')) > 5000 OR length(coalesce(p_attachment_url, '')) > 500 THEN
+  IF lower(trim(coalesce(p_email, ''))) !~ '^[0-9]+@mahasiswa\.upnvj\.ac\.id$' THEN
+    RAISE EXCEPTION 'Gunakan email kampus dengan format NIM@mahasiswa.upnvj.ac.id.';
+  END IF;
+
+  IF length(coalesce(p_full_name, '')) > 100 OR length(coalesce(p_email, '')) > 150 OR length(coalesce(p_faculty, '')) > 20 OR length(coalesce(p_study_program, '')) > 120 OR length(coalesce(p_category, '')) > 50 OR length(coalesce(p_title, '')) > 200 OR length(coalesce(p_description, '')) > 5000 OR length(coalesce(p_attachment_url, '')) > 500 THEN
     RAISE EXCEPTION 'Input laporan melebihi batas.';
   END IF;
 
@@ -537,14 +541,14 @@ BEGIN
     RAISE EXCEPTION 'Terlalu banyak laporan dalam waktu singkat. Coba lagi 10 menit lagi.';
   END IF;
 
-  -- Anti-spam per LINE ID: maksimal 3 laporan per 30 menit dari satu LINE
-  IF p_line_id IS NOT NULL AND p_line_id <> '' THEN
-    SELECT COUNT(*) INTO v_line_recent
+  -- Anti-spam per email: maksimal 3 laporan per 30 menit dari satu email
+  IF p_email IS NOT NULL AND p_email <> '' THEN
+    SELECT COUNT(*) INTO v_email_recent
     FROM tickets
-    WHERE lower(line_id) = lower(p_line_id)
+    WHERE lower(email) = lower(trim(p_email))
       AND created_at > now() - interval '30 minutes';
-    IF v_line_recent >= 3 THEN
-      RAISE EXCEPTION 'Terlalu banyak laporan dari LINE ini. Coba lagi nanti.';
+    IF v_email_recent >= 3 THEN
+      RAISE EXCEPTION 'Terlalu banyak laporan dari email ini. Coba lagi nanti.';
     END IF;
   END IF;
 
@@ -556,10 +560,10 @@ BEGIN
   v_verification := lpad(((('x' || substr(encode(extensions.gen_random_bytes(4), 'hex'), 1, 8))::bit(32)::bigint % 1000000))::text, 6, '0');
 
   INSERT INTO tickets (
-    ticket_code, full_name, line_id, faculty, study_program,
+    ticket_code, full_name, email, faculty, study_program,
     category, title, description, attachment_url, status, verification_code
   ) VALUES (
-    v_ticket_code, p_full_name, p_line_id, p_faculty, p_study_program,
+    v_ticket_code, p_full_name, lower(trim(p_email)), p_faculty, p_study_program,
     p_category::ticket_category, p_title, p_description, p_attachment_url, 'PENDING', v_verification
   ) RETURNING id INTO v_ticket_id;
 
