@@ -6,7 +6,8 @@ let currentFilter = 'ALL';
 let allTickets = [];
 let adminPresenceChannel = null;
 let adminPage = 0;
-let ADMIN_PAGE_SIZE = 50;
+const ADMIN_PAGE_SIZE = 50;
+let paginationHTML = '';
 
 function attachmentObjectPath(value) {
     if (!value) return '';
@@ -67,29 +68,38 @@ async function loginAdmin(event) {
 
 // Cek apakah admin sudah login sebelumnya (session tersimpan)
 async function checkExistingSession() {
-    const { data: { session } } = await supabaseClient.auth.getSession();
+    try {
+        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
 
-    if (!session) {
-        document.getElementById('loginModal').classList.remove('hidden');
-        return;
-    }
+        if (!session) {
+            document.getElementById('loginModal').classList.remove('hidden');
+            return;
+        }
 
-    const { data: adminCheck } = await supabaseClient
-        .from('admin_users')
-        .select('role')
-        .eq('email', session.user.email)
-        .maybeSingle();
+        const { data: adminCheck, error: adminError } = await supabaseClient
+            .from('admin_users')
+            .select('role')
+            .eq('email', session.user.email)
+            .maybeSingle();
 
-    if (adminCheck) {
-        window._adminRole = adminCheck.role;
-        document.getElementById('loginModal').classList.add('hidden');
-        initAdminPresence();
-        loadTickets();
-    } else {
-        await supabaseClient.auth.signOut();
-        document.getElementById('loginModal').classList.remove('hidden');
-        document.getElementById('loginErrorMsg').innerText = '❌ Email tidak terdaftar sebagai admin.';
-        document.getElementById('loginErrorMsg').classList.remove('hidden');
+        if (adminError) throw adminError;
+
+        if (adminCheck) {
+            window._adminRole = adminCheck.role;
+            document.getElementById('loginModal').classList.add('hidden');
+            initAdminPresence();
+            loadTickets();
+        } else {
+            await supabaseClient.auth.signOut();
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginErrorMsg').innerText = '❌ Email tidak terdaftar sebagai admin.';
+            document.getElementById('loginErrorMsg').classList.remove('hidden');
+        }
+    } catch (err) {
+        console.error('Session check gagal:', err);
+        showToast('Gagal memeriksa sesi login. Coba refresh halaman.', 'error');
+        document.getElementById('loginModal')?.classList.remove('hidden');
     }
 }
 
@@ -169,16 +179,34 @@ async function loadTickets() {
         allTickets = tickets || [];
 
         updateKPIStats(count || 0);
+        updateStatusCounts();
         renderTickets();
 
         const totalPages = Math.ceil((count || 0) / ADMIN_PAGE_SIZE);
-        const paginationRow = document.createElement('tr');
-        paginationRow.innerHTML = `<td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' · <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' · <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
-        tableBody.innerHTML += paginationRow.outerHTML;
+        paginationHTML = `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' · <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' · <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
+        tableBody.innerHTML += paginationHTML;
 
     } catch (err) {
         console.error('Error loading tickets:', err);
+        paginationHTML = '';
         tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-500 font-medium">Gagal memuat data: ${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+async function updateStatusCounts() {
+    try {
+        const statuses = ['PENDING', 'IN_REVIEW', 'AUDIENSI', 'RESOLVED'];
+        const results = await Promise.all(statuses.map(s =>
+            supabaseClient.from('tickets').select('id', { count: 'exact', head: true }).eq('status', s)
+        ));
+        const pendingEl = document.getElementById('statPending');
+        const processEl = document.getElementById('statProcess');
+        const resolvedEl = document.getElementById('statResolved');
+        if (pendingEl) pendingEl.innerText = results[0].count || 0;
+        if (processEl) processEl.innerText = (results[1].count || 0) + (results[2].count || 0);
+        if (resolvedEl) resolvedEl.innerText = results[3].count || 0;
+    } catch (err) {
+        console.error('Gagal memuat statistik status:', err);
     }
 }
 
@@ -205,20 +233,8 @@ async function manualRefresh() {
 // 5. UPDATE STATISTIK KPI
 // ==========================================
 function updateKPIStats(totalCount) {
-    const total = totalCount || allTickets.length;
-    const pending = allTickets.filter(t => t.status === 'PENDING').length;
-    const process = allTickets.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
-    const resolved = allTickets.filter(t => t.status === 'RESOLVED').length;
-
     const elTotal = document.getElementById('statTotal');
-    const elPending = document.getElementById('statPending');
-    const elProcess = document.getElementById('statProcess');
-    const elResolved = document.getElementById('statResolved');
-
-    if (elTotal) elTotal.innerText = total;
-    if (elPending) elPending.innerText = pending;
-    if (elProcess) elProcess.innerText = process;
-    if (elResolved) elResolved.innerText = resolved;
+    if (elTotal) elTotal.innerText = totalCount || allTickets.length;
 }
 
 // helper: escapeHtml moved to shared.js
@@ -280,13 +296,15 @@ function renderTickets() {
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${escapeHtml(ticket.status)}</span>
                 </td>
                 <td class="p-4 text-right">
-                    <button onclick="openDetailModal('${ticket.id}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
+                    <button onclick="openDetailModal('${escapeHtml(ticket.id)}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-sm">
                         Kelola
                     </button>
                 </td>
             </tr>
         `;
     }).join('');
+
+    tableBody.innerHTML += paginationHTML;
 }
 
 // ==========================================
@@ -298,36 +316,37 @@ function exportToCSV() {
         return;
     }
 
-    let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += "Kode Tiket,Tanggal,Nama Pelapor,Fakultas,Program Studi,LINE ID,Kategori,Judul Masalah,Status\n";
+    function csvSafe(v) {
+        var s = String(v ?? '');
+        if (s.match(/^[=+\-@\t\r]/)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+    }
 
-    function csvSafe(v) { var s = String(v || ''); if (s.match(/^[=+\-@]/)) s = "'" + s; return s.replace(/"/g, '""'); }
-
+    const csvRows = [["Kode Tiket","Tanggal","Nama Pelapor","Fakultas","Program Studi","LINE ID","Kategori","Judul Masalah","Status"]];
     allTickets.forEach(t => {
-        const date = new Date(t.created_at).toLocaleDateString('id-ID');
-        const row = [
-            csvSafe(t.ticket_code),
-            date,
-            `"${csvSafe(t.full_name || 'Tanpa Nama')}"`,
-            csvSafe(t.faculty),
-            `"${csvSafe(t.study_program)}"`,
-            csvSafe(t.line_id),
-            csvSafe(t.category),
-            `"${csvSafe(t.title)}"`,
-            csvSafe(t.status)
-        ].join(",");
-
-        csvContent += row + "\r\n";
+        csvRows.push([
+            t.ticket_code,
+            new Date(t.created_at).toLocaleDateString('id-ID'),
+            t.full_name || 'Tanpa Nama',
+            t.faculty || '',
+            t.study_program || '',
+            t.line_id || '',
+            t.category || '',
+            t.title || '',
+            t.status || ''
+        ].map(csvSafe));
     });
 
-    const encodedUri = encodeURI(csvContent);
+    const blob = new Blob(['\ufeff' + csvRows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", `Rekap_Aduan_Adkesma_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
 
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 
     showToast('Data rekapitulasi berhasil diunduh!', 'success');
 }
@@ -347,6 +366,8 @@ async function openDetailModal(ticketId) {
             .single();
 
         if (error) throw error;
+
+        modal.dataset.ticketCode = ticket.ticket_code;
 
         document.getElementById('modalTicketCode').innerText = ticket.ticket_code;
         document.getElementById('modalTitle').innerText = ticket.title;
@@ -542,6 +563,7 @@ async function sendAdminMessage(event, ticketCode) {
 
     } catch (err) {
         console.error('Gagal kirim pesan admin:', err);
+        input.value = messageText;
         showToast('Gagal mengirim balasan chat.', 'error');
     }
 }

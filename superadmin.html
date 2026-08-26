@@ -9,8 +9,11 @@
     <!-- 🎨 TAILWIND CSS (build statis) -->
     <link href="assets/app.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/shared.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased h-dvh flex flex-col overflow-hidden">
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <nav class="glass-nav bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-4">
@@ -126,9 +129,7 @@
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const supabaseClient = window.supabaseClient;
         let allTickets = [];
         let filteredIds = [];
         let adminPresenceChannel = null;
@@ -259,8 +260,10 @@
             if (filters.category) query = query.eq('category', filters.category);
             if (filters.status) query = query.eq('status', filters.status);
             if (filters.search) {
-                const term = filters.search.replace(/[,()]/g, ' ');
-                query = query.or(`ticket_code.ilike.%${term}%,full_name.ilike.%${term}%,title.ilike.%${term}%`);
+                const term = filters.search.replace(/[,()%_\\]/g, ' ').trim();
+                if (term) {
+                    query = query.or(`ticket_code.ilike.%${term}%,full_name.ilike.%${term}%,title.ilike.%${term}%`);
+                }
             }
             return query;
         }
@@ -394,7 +397,7 @@
         async function deleteTicketAndMessages(id) {
             const { data: t } = await supabaseClient.from('tickets').select('ticket_code, attachment_url').eq('id', id).single();
             if (t && t.ticket_code) {
-                await supabaseClient.from('messages').delete().eq('ticket_code', t.ticket_code).maybeSingle();
+                await supabaseClient.from('messages').delete().eq('ticket_code', t.ticket_code);
             }
             const { error } = await supabaseClient.from('tickets').delete().eq('id', id);
             if (error) throw error;
@@ -453,36 +456,35 @@
             }
             const visible = exportRows;
             if (!visible.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
-            let csv = "data:text/csv;charset=utf-8,";
-            function csvSafe(v) { var s = String(v || ''); if (s.match(/^[=+\-@]/)) s = "'" + s; return s; }
-            csv += "Kode Tiket,Tanggal,Nama,Fakultas,Prodi,LINE ID,Kategori,Judul,Status\n";
+            function csvSafe(v) {
+                var s = String(v ?? '');
+                if (s.match(/^[=+\-@\t\r]/)) s = "'" + s;
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            const rows = [["Kode Tiket","Tanggal","Nama","Fakultas","Prodi","LINE ID","Kategori","Judul","Status"]];
             visible.forEach(t => {
-                const date = new Date(t.created_at).toLocaleDateString('id-ID');
-                csv += [csvSafe(t.ticket_code), date, '"'+csvSafe(t.full_name)+'"', csvSafe(t.faculty), '"'+csvSafe(t.study_program)+'"', csvSafe(t.line_id), csvSafe(t.category), '"'+csvSafe(t.title)+'"', csvSafe(t.status)].join(",") + "\r\n";
+                rows.push([
+                    t.ticket_code,
+                    new Date(t.created_at).toLocaleDateString('id-ID'),
+                    t.full_name || '',
+                    t.faculty || '',
+                    t.study_program || '',
+                    t.line_id || '',
+                    t.category || '',
+                    t.title || '',
+                    t.status || ''
+                ].map(csvSafe));
             });
+            const blob = new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.setAttribute("href", encodeURI(csv));
+            link.setAttribute("href", url);
             link.setAttribute("download", "Rekap_Superadmin_" + new Date().toISOString().slice(0,10) + ".csv");
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
             showToast(visible.length + ' tiket diekspor!', 'success');
-        }
-
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
-
-        function showToast(message, type) {
-            const c = document.getElementById('toastContainer');
-            if (!c) return;
-            const t = document.createElement('div');
-            t.className = 'pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ' + (type === 'success' ? 'bg-emerald-600' : 'bg-red-600');
-            t.innerHTML = '<span>' + (type === 'success' ? '✅' : '❌') + '</span><span>' + escapeHtml(message) + '</span>';
-            c.appendChild(t);
-            setTimeout(() => { t.classList.remove('translate-y-2', 'opacity-0'); }, 10);
-            setTimeout(() => { t.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => t.remove(), 300); }, 3000);
         }
 
         document.addEventListener('DOMContentLoaded', () => {

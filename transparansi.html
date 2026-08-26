@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/shared.js"></script>
     <link href="assets/app.css" rel="stylesheet">
     <style>
         .anim-fade-in { animation: fadeIn 0.4s ease-out; }
@@ -128,16 +129,13 @@
                 if (close) close.classList.add('hidden');
             }
         }
-        function closeMobileMenu() { toggleMobileMenu(); }
-
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        function closeMobileMenu() {
+            var menu = document.getElementById('mobileMenu');
+            if (!menu || menu.style.maxHeight === '0px' || menu.style.maxHeight === '') return;
+            toggleMobileMenu();
         }
 
-        const SUPABASE_URL = 'https://gqzhxazflckgjknempdq.supabase.co'; 
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'; 
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const supabaseClient = window.supabaseClient;
 
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
@@ -166,7 +164,7 @@
                 if (!tickets || tickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; return; }
                 tableBody.innerHTML = tickets.map(t => `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="p-3.5 text-slate-500">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
+                        <td class="p-3.5 text-slate-500">${t.created_at ? new Date(t.created_at).toLocaleDateString('id-ID') : '-'}</td>
                         <td class="p-3.5">${escapeHtml(t.category)}</td>
                         <td class="p-3.5 text-right"><span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeColor[t.status] || 'bg-slate-100 text-slate-800'}">${escapeHtml(t.status)}</span></td>
                     </tr>

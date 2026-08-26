@@ -103,6 +103,7 @@ async function submitLaporan(event) {
     if (spam) { showToast(spam, 'error'); return; }
 
     const btnSubmit = document.getElementById('btnSubmitLaporan');
+    if (!btnSubmit) return;
     btnSubmit.disabled = true;
     btnSubmit.innerText = 'Mengirim Aduan...';
 
@@ -155,7 +156,7 @@ async function submitLaporan(event) {
             });
 
         if (insertError) throw insertError;
-        if (!ticketData || ticketData.length === 0 || !ticketData[0].ticket_code) {
+        if (!ticketData || !Array.isArray(ticketData) || ticketData.length === 0 || !ticketData[0].ticket_code || !ticketData[0].verification_code) {
             throw new Error('Gagal memproses tiket dari server.');
         }
 
@@ -267,13 +268,20 @@ async function trackLaporan(event) {
                         <div class="text-center text-slate-400 py-4 text-xs">Memuat pesan...</div>
                     </div>
                     <div class="flex gap-2">
-                        <input type="text" id="userChatInput" placeholder="Ketik pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
-                        <button type="button" onclick="sendUserMessageDirect('${escapeHtml(ticket.ticket_code)}')" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
+                        <input type="text" id="userChatInput" placeholder="Ketik pesan atau pertanyaan..." class="flex-1 text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500" aria-label="Pesan chat">
+                        <button type="button" id="userChatSendBtn" data-ticket-code="${escapeHtml(ticket.ticket_code)}" class="bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">Kirim</button>
                     </div>
                 </div>
             </div>
         `;
         resultContainer.classList.remove('hidden');
+
+        document.getElementById('userChatSendBtn')?.addEventListener('click', function() {
+            sendUserMessageDirect(this.dataset.ticketCode);
+        });
+        document.getElementById('userChatInput')?.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); sendUserMessageDirect(ticket.ticket_code); }
+        });
 
         loadUserMessages(ticket.ticket_code, trackPin);
         startTrackPolling(ticket.ticket_code, trackPin);
@@ -361,29 +369,6 @@ function renderUserMessagesList(messages) {
         }).join('');
 
     chatList.scrollTop = chatList.scrollHeight;
-}
-
-async function sendUserMessage(event, ticketCode) {
-    event.preventDefault();
-    const input = document.getElementById('userChatInput');
-    if (!input) return;
-
-    const messageText = input.value.trim();
-    if (!messageText) return;
-
-    input.value = '';
-
-    try {
-        const { error } = await supabaseClient.rpc('public_send_message', {
-            p_ticket_code: ticketCode,
-            p_verification: activeTrackPin,
-            p_message: messageText
-        });
-        if (error) throw error;
-    } catch (err) {
-        console.error('Gagal kirim pesan mahasiswa:', err);
-        showToast('Gagal mengirim pesan.', 'error');
-    }
 }
 
 function notifyMe(title, body) {
@@ -558,7 +543,7 @@ async function loadLocalTicketHistory() {
             `;
             }
             return `
-                <div onclick="fillAndTrack('${tc}', '${escapeHtml(pin)}')" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
+                <div role="button" tabindex="0" data-code="${tc}" data-pin="${escapeHtml(pin)}" class="p-3 bg-slate-50 hover:bg-brand-50/50 border border-slate-200 rounded-xl cursor-pointer transition flex items-center justify-between group">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-extrabold text-brand-800">${tc}</span>
@@ -570,51 +555,59 @@ async function loadLocalTicketHistory() {
                 </div>
             `;
         }).join('');
-        
+
+        listEl.querySelectorAll('[data-code]').forEach(function(el) {
+            el.addEventListener('click', function() {
+                fillAndTrack(el.dataset.code, el.dataset.pin || '');
+            });
+        });
     } catch (err) {
         console.error('Gagal memuat riwayat lokal:', err);
     }
 }
 
 function fillAndTrack(code, pin) {
-    document.getElementById('inputTicketCode').value = code;
-    if (document.getElementById('inputTrackPin')) {
-        document.getElementById('inputTrackPin').value = pin || '';
-    }
-    document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
+    const codeInput = document.getElementById('inputTicketCode');
+    const pinInput = document.getElementById('inputTrackPin');
+    const form = document.getElementById('formTrackMain');
+    if (!codeInput || !form) return;
+    codeInput.value = code;
+    if (pinInput) pinInput.value = pin || '';
+    if (typeof form.requestSubmit === 'function') { form.requestSubmit(); }
 }
 
 function clearLocalHistory() {
     localStorage.removeItem('bem_upnvj_my_tickets');
-    document.getElementById('localHistoryContainer').classList.add('hidden');
+    document.getElementById('localHistoryContainer')?.classList.add('hidden');
     showToast('Riwayat perangkat dibersihkan', 'success');
 }
 
 // ==========================================
 // 5. MODAL & TOAST HELPERS
 // ==========================================
+function copyText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function(err) { console.error('Clipboard error:', err); });
+    }
+}
+
 function copyTicketCode() {
-    if (!generatedTicketCode) return;
-    navigator.clipboard.writeText(generatedTicketCode);
+    copyText(generatedTicketCode);
     showToast('Kode tiket berhasil disalin!', 'success');
 }
 
 function copyTicketPin() {
-    if (!generatedTicketPin) return;
-    navigator.clipboard.writeText(generatedTicketPin);
+    copyText(generatedTicketPin);
     showToast('PIN verifikasi berhasil disalin!', 'success');
 }
 
 function closeSuccessModal() {
-    document.getElementById('successTicketModal').classList.add('hidden');
+    const modal = document.getElementById('successTicketModal');
+    if (modal) modal.classList.add('hidden');
     switchTab('track');
     loadLocalTicketHistory();
-    document.getElementById('inputTicketCode').value = generatedTicketCode;
-    const trackPin = generatedTicketPin;
-    if (document.getElementById('inputTrackPin')) {
-        document.getElementById('inputTrackPin').value = trackPin;
-    }
-    document.getElementById('formTrackMain').dispatchEvent(new Event('submit'));
+    fillAndTrack(generatedTicketCode, generatedTicketPin);
 }
 
 // Toast helper moved to shared.js
@@ -666,12 +659,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     try {
         var old = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+        if (!Array.isArray(old)) throw new Error('bukan array');
         var migrated = old.map(function(e) {
-            if (typeof e === 'string') {
-                try { var p = JSON.parse(e); if (typeof p === 'object' && p.code) return e; } catch (x) {}
-                return JSON.stringify({ code: e.replace(/^"+|"+$/g,''), pin: '' });
+            var entry = e;
+            if (typeof entry === 'string') {
+                try {
+                    var p = JSON.parse(entry);
+                    if (p && typeof p === 'object' && p.code) return JSON.stringify(p);
+                    if (typeof p === 'string') entry = p;
+                } catch (x) {}
+            } else if (entry && typeof entry === 'object') {
+                // ponytail: legacy object entries kept as-is; drop once all users migrated
+                return JSON.stringify(entry);
             }
-            return JSON.stringify({ code: String(e), pin: '' });
+            return JSON.stringify({ code: String(entry).replace(/^"+|"+$/g, ''), pin: '' });
         });
         localStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(migrated));
     } catch (x) {}

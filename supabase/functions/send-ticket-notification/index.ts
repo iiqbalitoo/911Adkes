@@ -33,7 +33,26 @@ Deno.serve(async (request) => {
   }
 
   const webhookSecret = Deno.env.get('WEBHOOK_SECRET');
-  if (!webhookSecret || request.headers.get('x-webhook-secret') !== webhookSecret) {
+  // Timing-safe comparison to prevent timing attacks
+  if (!webhookSecret) {
+    return new Response('Unauthorized', { status: 401, headers: corsHeaders });
+  }
+  const headerSecret = request.headers.get('x-webhook-secret') || '';
+  const encoder = new TextEncoder();
+  const a = encoder.encode(webhookSecret);
+  const b = encoder.encode(headerSecret);
+  if (a.byteLength !== b.byteLength) {
+    return new Response('Unauthorized', { status: 401, headers: corsHeaders });
+  }
+  const aKey = await crypto.subtle.importKey('raw', a, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const aSig = await crypto.subtle.sign('HMAC', aKey, encoder.encode('verify'));
+  const bKey = await crypto.subtle.importKey('raw', b, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const bSig = await crypto.subtle.sign('HMAC', bKey, encoder.encode('verify'));
+  const aArr = new Uint8Array(aSig);
+  const bArr = new Uint8Array(bSig);
+  let diff = 0;
+  for (let i = 0; i < aArr.length; i++) diff |= aArr[i] ^ bArr[i];
+  if (diff !== 0) {
     return new Response('Unauthorized', { status: 401, headers: corsHeaders });
   }
 
@@ -41,6 +60,13 @@ Deno.serve(async (request) => {
     const payload = await request.json();
     const record = payload.record;
     const oldRecord = payload.old_record;
+
+    if (!record || !record.ticket_code || !record.full_name || !record.status) {
+      return new Response(JSON.stringify({ skipped: true, reason: 'missing required fields' }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
 
     if (!record?.email || !/^[0-9]+@mahasiswa\.upnvj\.ac\.id$/.test(record.email)) {
       return new Response(JSON.stringify({ skipped: true, reason: 'invalid recipient' }), {
@@ -90,6 +116,8 @@ Deno.serve(async (request) => {
       });
     }
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     const brevoResponse = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
@@ -98,11 +126,13 @@ Deno.serve(async (request) => {
       },
       body: JSON.stringify({
         sender: { name: senderName, email: senderEmail },
-        to: [{ email: record.email, name: record.full_name }],
+        to: [{ email: record.email, name: String(record.full_name || '').slice(0, 100) }],
         subject,
         htmlContent: html
-      })
+      }),
+      signal: controller.signal,
     });
+    clearTimeout(timeout);
 
     if (!brevoResponse.ok) {
       const detail = await brevoResponse.text();

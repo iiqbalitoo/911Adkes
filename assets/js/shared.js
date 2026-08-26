@@ -53,4 +53,10 @@ if (typeof supabase !== 'undefined') {
     window.supabaseClient = supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.KEY);
 } else {
     console.error('Supabase SDK belum dimuat!');
+    // ponytail: retry once after short delay in case script loads async
+    window.addEventListener('load', function() {
+        if (typeof supabase !== 'undefined' && !window.supabaseClient) {
+            window.supabaseClient = supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.KEY);
+        }
+    });
 }

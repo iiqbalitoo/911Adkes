@@ -3,11 +3,11 @@ module.exports = {
   content: [
     './*.html',
     './*.js',
-    './css/**/*.css'
+    './assets/js/**/*.js',
   ],
   safelist: [
     // dynamic badge/status colors built via template substitution
-    'bg-amber-100', 'text-amber-800', 'border-amber-200',
+    'bg-amber-100', 'text-amber-800',
     'bg-blue-100', 'text-blue-800', 'border-blue-200',
     'bg-purple-100', 'text-purple-800', 'border-purple-200',
     'bg-emerald-100', 'text-emerald-800', 'border-emerald-200',
@@ -42,6 +42,8 @@ module.exports = {
           50: '#f0fdf4',
           100: '#dcfce7',
           200: '#bbf7d0',
+          300: '#86efac',
+          400: '#4ade80',
           500: '#10b981',
           600: '#059669',
           700: '#047857',
