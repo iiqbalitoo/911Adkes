@@ -174,20 +174,27 @@
         }
 
         async function checkExistingSession() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) return;
-            const { data: adminCheck } = await supabaseClient
-                .from('admin_users')
-                .select('role')
-                .eq('email', session.user.email)
-                .maybeSingle();
-            if (adminCheck && adminCheck.role === 'superadmin') {
-                window._saRole = 'superadmin';
-                document.getElementById('superadminLoginModal').classList.add('hidden');
-                initAdminPresence();
-                loadSuperadminData();
-            } else {
-                await supabaseClient.auth.signOut();
+            try {
+                const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+                if (sessionError) throw sessionError;
+                if (!session) return;
+                const { data: adminCheck, error: adminError } = await supabaseClient
+                    .from('admin_users')
+                    .select('role')
+                    .eq('email', session.user.email)
+                    .maybeSingle();
+                if (adminError) throw adminError;
+                if (adminCheck && adminCheck.role === 'superadmin') {
+                    window._saRole = 'superadmin';
+                    document.getElementById('superadminLoginModal').classList.add('hidden');
+                    initAdminPresence();
+                    loadSuperadminData();
+                } else {
+                    await supabaseClient.auth.signOut();
+                }
+            } catch (err) {
+                console.error('Session check gagal:', err);
+                showToast('Gagal memeriksa sesi. Coba refresh halaman.', 'error');
             }
         }
 

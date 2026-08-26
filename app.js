@@ -8,6 +8,7 @@ let generatedTicketPin = '';
 let trackPollTimer = null;
 let lastKnownStatus = '';
 let activeTrackPin = '';
+let activePollAbort = null;
 
 // escapeHtml & showToast moved to shared.js
 
@@ -368,7 +369,9 @@ function renderUserMessagesList(messages) {
         `;
         }).join('');
 
-    chatList.scrollTop = chatList.scrollHeight;
+    // Only auto-scroll if user is near the bottom (within 80px)
+    var isNearBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 80;
+    if (isNearBottom) chatList.scrollTop = chatList.scrollHeight;
 }
 
 function notifyMe(title, body) {
@@ -402,9 +405,15 @@ function startTrackPolling(ticketCode, trackPin) {
         if (!resultContainer || resultContainer.classList.contains('hidden')) return;
         if (document.getElementById('inputTrackPin') && document.getElementById('inputTrackPin').value.trim() !== trackPin) return;
 
+        // Cancel previous in-flight poll if still pending
+        if (activePollAbort) activePollAbort.abort();
+        activePollAbort = new AbortController();
+        const pollSignal = activePollAbort.signal;
+
         try {
             const { data: tickets } = await supabaseClient
-                .rpc('public_get_ticket', { p_ticket_code: ticketCode, p_verification: trackPin });
+                .rpc('public_get_ticket', { p_ticket_code: ticketCode, p_verification: trackPin }, { signal: pollSignal });
+            if (pollSignal.aborted) return;
             if (tickets && tickets[0]) {
                 const fresh = tickets[0];
                 if (fresh.status !== lastKnownStatus) {
@@ -434,6 +443,7 @@ function startTrackPolling(ticketCode, trackPin) {
 
             await loadUserMessages(ticketCode, trackPin);
         } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') return;
             // diam saja; polling akan mencoba lagi
         }
     }, 12000);

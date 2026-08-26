@@ -8,12 +8,16 @@ let adminPresenceChannel = null;
 let adminPage = 0;
 const ADMIN_PAGE_SIZE = 50;
 let paginationHTML = '';
+let detailModalLoading = false;
 
 function attachmentObjectPath(value) {
     if (!value) return '';
     const marker = '/attachments/';
     const markerIndex = value.indexOf(marker);
-    return markerIndex >= 0 ? decodeURIComponent(value.slice(markerIndex + marker.length).split('?')[0]) : value;
+    let rawPath = markerIndex >= 0 ? decodeURIComponent(value.slice(markerIndex + marker.length).split('?')[0]) : value;
+    // Strip any path traversal attempts (.., leading slashes, null bytes)
+    rawPath = rawPath.replace(/\.\./g, '').replace(/\0/g, '').replace(/^\/+/, '');
+    return rawPath;
 }
 
 // escapeHtml & showToast moved to shared.js
@@ -355,6 +359,8 @@ function exportToCSV() {
 // 8. OPEN & CLOSE MODAL DETAIL TIKET
 // ==========================================
 async function openDetailModal(ticketId) {
+    if (detailModalLoading) return;
+    detailModalLoading = true;
     selectedTicketId = ticketId;
     const modal = document.getElementById('detailModal');
 
@@ -413,6 +419,8 @@ async function openDetailModal(ticketId) {
 
     } catch (err) {
         showToast('Gagal memuat detail tiket: ' + err.message, 'error');
+    } finally {
+        detailModalLoading = false;
     }
 }
 
@@ -618,4 +626,18 @@ function subscribeAdminRealtimeChat(ticketCode) {
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     checkExistingSession();
+
+    // Listen for session expiry (token refresh failure, manual signout from other tab, etc.)
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT' || (event === 'TOKEN_REFRESHED' && !session)) {
+            window._adminRole = null;
+            if (adminPresenceChannel) {
+                supabaseClient.removeChannel(adminPresenceChannel);
+                adminPresenceChannel = null;
+            }
+            const loginModal = document.getElementById('loginModal');
+            if (loginModal) loginModal.classList.remove('hidden');
+            showToast('Sesi login berakhir. Silakan masuk kembali.', 'error');
+        }
+    });
 });
