@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- 🎨 TAILWIND CSS (build statis) -->
     <link href="assets/app.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
     <script src="assets/js/shared.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased h-dvh flex flex-col overflow-hidden">
@@ -148,14 +148,15 @@
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
+                if (!data?.session?.user?.id) throw new Error('Sesi login tidak valid. Silakan coba lagi.');
 
                 const { data: adminCheck, error: adminError } = await supabaseClient
                     .from('admin_users')
                     .select('role')
-                    .eq('email', email)
+                    .eq('user_id', data.session.user.id)
                     .maybeSingle();
                 if (adminError) throw adminError;
-                if (!adminCheck) throw new Error('Email tidak terdaftar sebagai admin.');
+                if (!adminCheck) throw new Error('Akun ini tidak terdaftar sebagai admin.');
                 if (adminCheck.role !== 'superadmin') throw new Error('Akses ditolak. Hanya superadmin yang bisa masuk.');
 
                 window._saRole = 'superadmin';
@@ -181,7 +182,7 @@
                 const { data: adminCheck, error: adminError } = await supabaseClient
                     .from('admin_users')
                     .select('role')
-                    .eq('email', session.user.email)
+                    .eq('user_id', session.user.id)
                     .maybeSingle();
                 if (adminError) throw adminError;
                 if (adminCheck && adminCheck.role === 'superadmin') {

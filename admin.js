@@ -44,14 +44,15 @@ async function loginAdmin(event) {
         });
 
         if (error) throw error;
+        if (!data?.session?.user?.id) throw new Error('Sesi login tidak valid. Silakan coba lagi.');
 
         const { data: adminCheck, error: adminError } = await supabaseClient
             .from('admin_users')
             .select('role')
-            .eq('email', email)
+            .eq('user_id', data.session.user.id)
             .maybeSingle();
         if (adminError) throw adminError;
-        if (!adminCheck) throw new Error('Email tidak terdaftar sebagai admin.');
+        if (!adminCheck) throw new Error('Akun ini tidak terdaftar sebagai admin.');
 
         window._adminRole = adminCheck.role;
 
@@ -84,7 +85,7 @@ async function checkExistingSession() {
         const { data: adminCheck, error: adminError } = await supabaseClient
             .from('admin_users')
             .select('role')
-            .eq('email', session.user.email)
+            .eq('user_id', session.user.id)
             .maybeSingle();
 
         if (adminError) throw adminError;
@@ -97,7 +98,7 @@ async function checkExistingSession() {
         } else {
             await supabaseClient.auth.signOut();
             document.getElementById('loginModal').classList.remove('hidden');
-            document.getElementById('loginErrorMsg').innerText = '❌ Email tidak terdaftar sebagai admin.';
+            document.getElementById('loginErrorMsg').innerText = '❌ Akun ini tidak terdaftar sebagai admin.';
             document.getElementById('loginErrorMsg').classList.remove('hidden');
         }
     } catch (err) {

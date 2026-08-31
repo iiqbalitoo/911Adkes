@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /superadmin.html
+Allow: /
+
+Sitemap: https://adkesma.upnvj.ac.id/sitemap.xml

@@ -15,6 +15,10 @@ DECLARE
   v_function_url TEXT := 'https://gqzhxazflckgjknempdq.supabase.co/functions/v1/send-ticket-notification';
   v_payload JSONB;
 BEGIN
+  IF v_webhook_secret LIKE 'GANTI_DENGAN_%' THEN
+    RAISE EXCEPTION 'WEBHOOK secret placeholder belum diganti.';
+  END IF;
+
   IF TG_OP = 'UPDATE'
     AND NEW.status IS NOT DISTINCT FROM OLD.status
     AND NEW.admin_notes IS NOT DISTINCT FROM OLD.admin_notes THEN

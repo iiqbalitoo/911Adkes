@@ -14,7 +14,7 @@ AS $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.admin_users
-    WHERE lower(email) = lower(auth.email())
+    WHERE user_id = auth.uid()
   ) THEN
     RAISE EXCEPTION 'Akses admin ditolak.';
   END IF;
@@ -33,7 +33,7 @@ BEGIN
         WHEN p_admin_notes IS NULL THEN admin_notes
         ELSE nullif(trim(p_admin_notes), '')
       END,
-      updated_by = auth.email()
+      updated_by = coalesce(auth.jwt() ->> 'email', auth.uid()::text)
   WHERE id = p_ticket_id;
 
   IF NOT FOUND THEN

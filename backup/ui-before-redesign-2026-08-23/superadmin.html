@@ -151,7 +151,7 @@
                 const { data: adminCheck, error: adminError } = await supabaseClient
                     .from('admin_users')
                     .select('role')
-                    .eq('email', email)
+                    .eq('user_id', data.session.user.id)
                     .maybeSingle();
                 if (adminError) throw adminError;
                 if (!adminCheck) throw new Error('Email tidak terdaftar sebagai admin.');
@@ -178,7 +178,7 @@
             const { data: adminCheck } = await supabaseClient
                 .from('admin_users')
                 .select('role')
-                .eq('email', session.user.email)
+                .eq('user_id', session.user.id)
                 .maybeSingle();
             if (adminCheck && adminCheck.role === 'superadmin') {
                 window._saRole = 'superadmin';

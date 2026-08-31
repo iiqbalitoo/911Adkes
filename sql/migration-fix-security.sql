@@ -131,7 +131,7 @@ AS $$
 DECLARE
   v_real_code TEXT;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE lower(email) = lower(auth.email())) THEN
+  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()) THEN
     RAISE EXCEPTION 'Akses admin ditolak.';
   END IF;
 
@@ -153,7 +153,7 @@ BEGIN
 
   UPDATE public.tickets
   SET status = CASE WHEN status = 'PENDING' THEN 'IN_REVIEW' ELSE status END,
-      updated_by = auth.email()
+      updated_by = coalesce(auth.jwt() ->> 'email', auth.uid()::text)
   WHERE ticket_code = v_real_code;
 END;
 $$;
@@ -173,7 +173,7 @@ LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE lower(email) = lower(auth.email())) THEN
+  IF NOT EXISTS (SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()) THEN
     RAISE EXCEPTION 'Akses admin ditolak.';
   END IF;
 
@@ -188,7 +188,7 @@ BEGIN
   UPDATE public.tickets
   SET status = p_status::ticket_status,
       admin_notes = CASE WHEN p_admin_notes IS NULL THEN admin_notes ELSE nullif(trim(p_admin_notes), '') END,
-      updated_by = auth.email()
+      updated_by = coalesce(auth.jwt() ->> 'email', auth.uid()::text)
   WHERE id = p_ticket_id;
 
   IF NOT FOUND THEN
