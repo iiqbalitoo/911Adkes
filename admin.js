@@ -63,7 +63,7 @@ async function loginAdmin(event) {
         loadTickets();
 
     } catch (err) {
-        errorMsg.innerText = '❌ ' + err.message;
+        errorMsg.innerText = err.message;
         errorMsg.classList.remove('hidden');
     } finally {
         btnLogin.disabled = false;
@@ -98,7 +98,7 @@ async function checkExistingSession() {
         } else {
             await supabaseClient.auth.signOut();
             document.getElementById('loginModal').classList.remove('hidden');
-            document.getElementById('loginErrorMsg').innerText = '❌ Akun ini tidak terdaftar sebagai admin.';
+            document.getElementById('loginErrorMsg').innerText = 'Akun ini tidak terdaftar sebagai admin.';
             document.getElementById('loginErrorMsg').classList.remove('hidden');
         }
     } catch (err) {
@@ -537,7 +537,7 @@ function renderAdminMessagesList(messages) {
         if (isAdmin) bubbleAlign = 'ml-auto bg-brand-700 text-white';
         else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
 
-        const senderLabel = isAdmin ? '🛡️ Tim Pengurus (Anda)' : (isAi ? '🤖 Asisten AI' : '👤 Mahasiswa');
+        const senderLabel = isAdmin ? 'Tim Pengurus (Anda)' : (isAi ? 'Asisten AI' : 'Mahasiswa');
 
         return `
             <div class="max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}">
@@ -606,7 +606,7 @@ function subscribeAdminRealtimeChat(ticketCode) {
             if (isAdmin) bubbleAlign = 'ml-auto bg-brand-700 text-white';
             else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
 
-            const senderLabel = isAdmin ? '🛡️ Tim Pengurus (Anda)' : (isAi ? '🤖 Asisten AI' : '👤 Mahasiswa');
+            const senderLabel = isAdmin ? 'Tim Pengurus (Anda)' : (isAi ? 'Asisten AI' : 'Mahasiswa');
 
             const newBubble = document.createElement('div');
             newBubble.className = `max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}`;

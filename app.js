@@ -213,7 +213,7 @@ async function trackLaporan(event) {
         if (error || !tickets || tickets.length === 0) {
             resultContainer.innerHTML = `
                 <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
-                    ❌ Kode Tiket atau PIN tidak cocok. Pastikan keduanya benar.
+                    Kode Tiket atau PIN tidak cocok. Pastikan keduanya benar.
                 </div>
             `;
             resultContainer.classList.remove('hidden');
@@ -256,14 +256,14 @@ async function trackLaporan(event) {
                     <p class="font-medium text-slate-700">${createdDate}</p>
                 </div>
                 <div class="p-3 bg-white rounded-xl border border-slate-200">
-                    <span class="text-[10px] text-brand-700 font-bold uppercase block mb-1">💬 Catatan / Tindak Lanjut Tim Adkesma:</span>
+                    <span class="text-[10px] text-brand-700 font-bold uppercase block mb-1">Catatan / Tindak Lanjut Tim Adkesma</span>
                     <p class="text-slate-600 text-xs italic" data-role="admin-notes">${escapeHtml(ticket.admin_notes) || 'Belum ada catatan pembaruan dari pengurus. Aduan kamu sedang dalam antrean peninjauan.'}</p>
                 </div>
 
                 <!-- KOLOM LIVE CHAT MAHASISWA (DIV WRAPPER) -->
                 <div class="mt-4 pt-4 border-t border-slate-200">
                     <h4 class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-1.5">
-                        <span>💬 Live Chat Diskusi dengan Tim Adkesma</span>
+                        <span>Live chat dengan Tim Adkesma</span>
                     </h4>
                     <div id="userChatMessagesList" class="h-48 overflow-y-auto p-3 bg-white border border-slate-200 rounded-xl space-y-2 mb-2 flex flex-col">
                         <div class="text-center text-slate-400 py-4 text-xs">Memuat pesan...</div>
@@ -357,7 +357,7 @@ function renderUserMessagesList(messages) {
         if (!isStudent && !isAi) bubbleAlign = 'mr-auto bg-slate-100 text-slate-800 border border-slate-200';
         else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
 
-        const senderLabel = isStudent ? '👤 Anda (Mahasiswa)' : (isAi ? '🤖 Asisten AI' : '🛡️ Tim Pengurus Adkesma');
+        const senderLabel = isStudent ? 'Anda (Mahasiswa)' : (isAi ? 'Asisten AI' : 'Tim Pengurus Adkesma');
 
         return `
             <div class="max-w-[85%] ${isStudent ? 'ml-auto text-right' : 'mr-auto text-left'}">

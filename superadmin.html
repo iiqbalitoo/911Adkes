@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Superadmin Dashboard | Adkesma UPNVJ</title>
     <link rel="icon" type="image/png" href="favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- 🎨 TAILWIND CSS (build statis) -->
     <link href="assets/app.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
@@ -115,10 +115,12 @@
 
     <div id="superadminLoginModal" role="dialog" aria-modal="true" aria-labelledby="superadminLoginTitle" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-8 text-center shadow-2xl border border-slate-100">
-            <div class="w-14 h-14 bg-slate-100 text-slate-800 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl">🔐</div>
+            <div class="admin-mark w-14 h-14 bg-slate-100 text-slate-800 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-6 h-6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>
+            </div>
             <h3 id="superadminLoginTitle" class="text-lg font-extrabold text-slate-900 mb-1">Akses Superadmin</h3>
             <p class="text-xs text-slate-500 mb-6">Login dengan email & password admin Kemahasiswaan.</p>
-            <p class="text-xs text-amber-600 font-bold mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">⚠️ Buat user admin di Supabase Dashboard → Authentication → Users, baru bisa login.</p>
+            <p class="text-xs text-amber-600 font-bold mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">Buat user admin di Supabase Dashboard → Authentication → Users, baru bisa login.</p>
             <form onsubmit="loginSuperadmin(event)" class="space-y-4 text-left">
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Email Admin</label><input type="email" id="superadminEmailInput" placeholder="admin@adkesma.com" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Password</label><input type="password" id="superadminPasswordInput" placeholder="••••••••" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
@@ -166,7 +168,7 @@
                 initAdminPresence();
                 loadSuperadminData();
             } catch (err) {
-                errorMsg.innerText = '❌ ' + err.message;
+                errorMsg.innerText = err.message;
                 errorMsg.classList.remove('hidden');
             } finally {
                 btnLogin.disabled = false;
@@ -424,7 +426,7 @@
             if (!checkSaRole()) return;
             const ids = getSelectedIds();
             if (!ids.length) return;
-            if (!confirm('⚠️ Hapus PERMANEN ' + ids.length + ' tiket? Semua chat terkait juga akan dihapus!')) return;
+            if (!confirm('Hapus PERMANEN ' + ids.length + ' tiket? Semua chat terkait juga akan dihapus?')) return;
             try {
                 for (const id of ids) { await deleteTicketAndMessages(id); }
                 showToast(ids.length + ' tiket + chat berhasil dihapus!', 'success');
@@ -437,7 +439,7 @@
 
         async function hapus(id) {
             if (!checkSaRole()) return;
-            if (!confirm('⚠️ Hapus tiket + semua chat secara PERMANEN?')) return;
+            if (!confirm('Hapus tiket + semua chat secara PERMANEN?')) return;
             try {
                 await deleteTicketAndMessages(id);
                 showToast('Tiket berhasil dihapus!', 'success');

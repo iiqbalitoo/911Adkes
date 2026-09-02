@@ -32,7 +32,7 @@ function showToast(message, type = 'success') {
     }`;
 
     toast.innerHTML = `
-        <span>${type === 'success' ? '✅' : '❌'}</span>
+        <span class="text-[10px] uppercase tracking-wider">${type === 'success' ? 'Berhasil' : 'Gagal'}</span>
         <span>${escapeHtml(message)}</span>
     `;
 
