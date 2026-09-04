@@ -1,4 +1,4 @@
-# Email notifications
+﻿# Email notifications
 
 The email notification flow uses the student NIM email, a Supabase Edge Function, and Brevo. The browser never receives the Brevo API key.
 
@@ -17,13 +17,13 @@ The migration adds the `tickets.email` column and replaces `submit_ticket` with 
 
 ## 2. Create Brevo credentials
 
-In Brevo, open **SMTP & API → API Keys**, create a v3 API key, and verify the sender email under **Senders & IP**. A custom domain is recommended for production, but the sender email must at minimum be verified.
+In Brevo, open **SMTP & API â†’ API Keys**, create a v3 API key, and verify the sender email under **Senders & IP**. A custom domain is recommended for production, but the sender email must at minimum be verified.
 
 - `BREVO_API_KEY`
 - `MAIL_FROM_EMAIL`, for example `notifikasi@gmail.com`
 - `MAIL_FROM_NAME`, for example `Kemahasiswaan UPNVJ`
 - A random `WEBHOOK_SECRET`
-- `PUBLIC_TRACKING_URL`, for example `https://kemahasiswaanbemupnvj.vercel.app/#hotline`
+- `PUBLIC_TRACKING_URL`, for example `https://kemahasiswaan.tech/#hotline`
 
 Never put the Brevo key in HTML, JavaScript, or Git.
 
@@ -33,7 +33,7 @@ From the repository root with the Supabase CLI linked to the project:
 
 ```text
 supabase functions deploy send-ticket-notification --no-verify-jwt
-supabase secrets set BREVO_API_KEY=... WEBHOOK_SECRET=... MAIL_FROM_EMAIL=notifikasi@gmail.com MAIL_FROM_NAME="Kemahasiswaan UPNVJ" PUBLIC_TRACKING_URL="https://kemahasiswaanbemupnvj.vercel.app/#hotline"
+supabase secrets set BREVO_API_KEY=... WEBHOOK_SECRET=... MAIL_FROM_EMAIL=notifikasi@gmail.com MAIL_FROM_NAME="Kemahasiswaan UPNVJ" PUBLIC_TRACKING_URL="https://kemahasiswaan.tech/#hotline"
 ```
 
 The function is at `supabase/functions/send-ticket-notification/index.ts`.

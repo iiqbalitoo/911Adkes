@@ -9,6 +9,7 @@ let adminPage = 0;
 const ADMIN_PAGE_SIZE = 50;
 let paginationHTML = '';
 let detailModalLoading = false;
+let adminRole = null; // diset dari respons RPC, bukan window object (anti-spoof)
 
 function attachmentObjectPath(value) {
     if (!value) return '';
@@ -92,6 +93,7 @@ async function checkExistingSession() {
 
         if (adminCheck) {
             window._adminRole = adminCheck.role;
+            adminRole = adminCheck.role;
             document.getElementById('loginModal').classList.add('hidden');
             initAdminPresence();
             loadTickets();
@@ -185,11 +187,11 @@ async function loadTickets() {
 
         updateKPIStats(count || 0);
         updateStatusCounts();
-        renderTickets();
 
         const totalPages = Math.ceil((count || 0) / ADMIN_PAGE_SIZE);
         paginationHTML = `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' · <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' · <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
-        tableBody.innerHTML += paginationHTML;
+
+        renderTickets();
 
     } catch (err) {
         console.error('Error loading tickets:', err);
@@ -315,8 +317,28 @@ function renderTickets() {
 // ==========================================
 // 7. EKSPOR DATA REKAPITULASI KE CSV
 // ==========================================
-function exportToCSV() {
+async function exportToCSV() {
     if (!allTickets || allTickets.length === 0) {
+        showToast('Tidak ada data aduan untuk diekspor!', 'error');
+        return;
+    }
+
+    // Ekspor SEMUA tiket, bukan hanya halaman aktif — loop semua page.
+    const exportRows = [];
+    let exportPage = 0;
+    while (true) {
+        const { data, error } = await supabaseClient
+            .from('tickets')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .range(exportPage * ADMIN_PAGE_SIZE, (exportPage + 1) * ADMIN_PAGE_SIZE - 1);
+        if (error) { showToast('Gagal menyiapkan ekspor: ' + error.message, 'error'); return; }
+        exportRows.push(...(data || []));
+        if (!data || data.length < ADMIN_PAGE_SIZE) break;
+        exportPage++;
+    }
+
+    if (exportRows.length === 0) {
         showToast('Tidak ada data aduan untuk diekspor!', 'error');
         return;
     }
@@ -327,15 +349,14 @@ function exportToCSV() {
         return '"' + s.replace(/"/g, '""') + '"';
     }
 
-    const csvRows = [["Kode Tiket","Tanggal","Nama Pelapor","Fakultas","Program Studi","LINE ID","Kategori","Judul Masalah","Status"]];
-    allTickets.forEach(t => {
+    const csvRows = [["Kode Tiket","Tanggal","Nama Pelapor","Fakultas","Program Studi","Kategori","Judul Masalah","Status"]];
+    exportRows.forEach(t => {
         csvRows.push([
             t.ticket_code,
             new Date(t.created_at).toLocaleDateString('id-ID'),
             t.full_name || 'Tanpa Nama',
             t.faculty || '',
             t.study_program || '',
-            t.line_id || '',
             t.category || '',
             t.title || '',
             t.status || ''
@@ -438,7 +459,9 @@ async function handleUpdateStatus(event) {
     event.preventDefault();
 
     if (!selectedTicketId) return;
-    if (!window._adminRole) { showToast('Akses ditolak. Silakan login ulang.', 'error'); return; }
+    // Otorisasi dipegang server-side (RPC admin_update_ticket cek admin_users via RLS).
+    // Kalau bukan admin, RPC akan return error 403.
+    // Tidak lagi mengandalkan window._adminRole yang bisa dipalsukan via console.
 
     const newStatus = document.getElementById('updateStatusSelect').value;
     const newNotes = document.getElementById('updateNotesInput').value;
@@ -632,6 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
     supabaseClient.auth.onAuthStateChange((event, session) => {
         if (event === 'SIGNED_OUT' || (event === 'TOKEN_REFRESHED' && !session)) {
             window._adminRole = null;
+            adminRole = null;
             if (adminPresenceChannel) {
                 supabaseClient.removeChannel(adminPresenceChannel);
                 adminPresenceChannel = null;

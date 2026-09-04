@@ -15,13 +15,10 @@ SELECT id, ticket_code, updated_by FROM public.tickets ORDER BY created_at DESC 
 SELECT polname, polcmd, polqual, polwithcheck FROM pg_policies WHERE schemaname = 'public' AND (polqual::text ILIKE '%auth.email%' OR polqual::text ILIKE '%auth.jwt%');
 
 -- 5) Basic RLS presence: list policies on sensitive tables
-SELECT schemaname, tablename, policyname, permissive, cmd, qual, check FROM (
-  SELECT current_database() as db, schemaname, tablename, policyname, permissive, cmd, qual, check FROM pg_policies
-) t WHERE tablename IN ('tickets','messages','admin_users','storage_objects') ORDER BY tablename;
+SELECT schemaname, tablename, policyname, permissive, cmd, qual, "check"
+FROM pg_policies
+WHERE tablename IN ('tickets','messages','admin_users') ORDER BY tablename;
 
--- 6) Verify there are no admin_users entries using plain-case email only (just a sanity check)
-SELECT id,email,user_id FROM public.admin_users WHERE user_id IS NULL OR user_id = '';
-
--- 7) Optional: example query to verify an admin by uid
+-- 6) Optional: example query to verify an admin by uid
 -- Replace '<ADMIN_UID>' with actual UUID
 -- SELECT id,email,role FROM public.admin_users WHERE user_id = '<ADMIN_UID>' LIMIT 1;

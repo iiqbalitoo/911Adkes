@@ -14,25 +14,28 @@
     <!-- FAVICON -->
     <link rel="icon" type="image/png" href="favicon.png">
 
-    <!-- 📱 OPEN GRAPH / SOCIAL PREVIEW -->
+    <!-- ðŸ“± OPEN GRAPH / SOCIAL PREVIEW -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Kemahasiswaan BEM UPN Veteran Jakarta">
     <meta property="og:description" content="Suarakan aspirasimu dan pantau penanganan aduan secara real-time melalui Portal Resmi Kemahasiswaan BEM UPNVJ.">
-    <meta property="og:image" content="https://kemahasiswaanbemupnvj.vercel.app/Profil%20Kemhas.jpg">
+    <meta property="og:image" content="https://kemahasiswaan.tech/images/profil-kemhas.jpg">
 
     <!-- GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
 
     <!-- TAILWIND CSS (build statis, tanpa CDN agar CSP bisa ketat) -->
     <link href="assets/app.css" rel="stylesheet">
 
+    <!-- CLOUDFLARE TURNSTILE (CAPTCHA) -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
     <!-- SUPABASE JS SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"></script>
 
     <!-- SWIPER CAROUSEL CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous" />
 </head>
 
 <body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 animate-page-in">
@@ -47,7 +50,7 @@
             <!-- LOGO & TITLE -->
             <a href="index.html" class="flex items-center gap-3 group">
                 <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition duration-300">
-                    <img src="images/Profil Kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
+                    <img src="images/profil-kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition">Kemahasiswaan</h1>
@@ -106,7 +109,7 @@
                 <span id="adminTextStatus">Memeriksa status pengurus...</span>
                 </div>
 
-                <h2 class="home-hero-title text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight drop-shadow-sm animate-hero-in" style="animation-delay:0.2s">
+                <h2 class="home-hero-title text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight drop-shadow-sm animate-hero-in" style="animation-delay:0.2s; font-family:'Fraunces', Georgia, serif; font-weight:600; letter-spacing:-0.015em;">
                     #911Adkes: Laman Pengaduan Aspirasi Mahasiswa UPNVJ
                 </h2>
                 <p class="text-sm md:text-base text-slate-200/90 mb-6 max-w-lg drop-shadow-sm animate-hero-in" style="animation-delay:0.3s">
@@ -192,6 +195,11 @@
                         <label for="formAttachment" class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti Lampiran (Opsional)</label>
                         <input type="file" id="formAttachment" accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100 transition cursor-pointer">
                         <p class="text-[10px] text-slate-400 mt-1">Format: JPG, PNG, GIF, PDF, DOC. Maks 5MB.</p>
+                    </div>
+
+                    <!-- CAPTCHA Cloudflare Turnstile (anti-bot sebelum submit) -->
+                    <div class="flex justify-center">
+                        <div id="turnstileWidget" data-sitekey="GANTI_DENGAN_TURNSTILE_SITE_KEY" data-callback="__onTurnstileSuccess" data-expired-callback="__onTurnstileExpired" data-error-callback="__onTurnstileError"></div>
                     </div>
 
                     <button type="submit" id="btnSubmitLaporan" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-3.5 rounded-xl shadow-md transition duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 will-change-transform">
@@ -302,7 +310,7 @@
             <div>
                 <div class="flex items-center gap-2 text-white font-bold text-sm mb-2">
                     <div class="w-7 h-7 bg-brand-500 text-slate-900 rounded-lg flex items-center justify-center font-extrabold text-xs overflow-hidden">
-                        <img src="images/Profil Kemhas.jpg" alt="Logo Kemahasiswaan">
+                        <img src="images/profil-kemhas.jpg" alt="Logo Kemahasiswaan">
                     </div>
                     Kemahasiswaan
                 </div>
@@ -331,7 +339,7 @@
                             <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                             <span>LINE Official:
                                 <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-400 transition font-bold text-white">#911Adkes</a>
-                                · <a href="https://line.me/R/ti/p/@568pdzxa" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-400 transition font-bold text-white">DEKAP</a>
+                                Â· <a href="https://line.me/R/ti/p/@568pdzxa" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-400 transition font-bold text-white">DEKAP</a>
                             </span>
                         </div>
                     </li>
@@ -453,7 +461,7 @@
         }
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -573,11 +581,11 @@
     <script src="assets/js/shared.js"></script>
     <script src="app.js"></script>
 
-    <!-- 🎬 INTRO OVERLAY (once per session) -->
+    <!-- ðŸŽ¬ INTRO OVERLAY (once per session) -->
     <div id="introOverlay" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center transition-all duration-700" style="opacity:1">
         <div class="text-center animate-hero-in">
             <div class="w-20 h-20 bg-gradient-to-br from-brand-500 to-brand-700 rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-2xl shadow-brand-500/30 overflow-hidden">
-                <img src="images/Profil Kemhas.jpg" alt="Logo" class="w-full h-full object-cover">
+                <img src="images/profil-kemhas.jpg" alt="Logo" class="w-full h-full object-cover">
             </div>
             <h1 class="text-white font-extrabold text-xl md:text-2xl tracking-tight">Kemahasiswaan</h1>
             <p class="text-slate-200 text-sm mt-1 font-medium tracking-wide">BEM UPN "Veteran" Jakarta</p>
@@ -597,12 +605,16 @@
     <script>
         document.addEventListener('click', function(e) {
             var a = e.target.closest('a[href]');
-            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1 || a.href.indexOf(window.location.host) === -1) return;
-            if (a.href.split('#').length > 1 && a.href.split('#')[0] === window.location.href.split('#')[0]) return;
+            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
+            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
+            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
             e.preventDefault();
             document.body.style.opacity = '0';
             document.body.style.transition = 'opacity 0.25s ease';
-            setTimeout(function() { window.location = a.href; }, 250);
+            setTimeout(function() { window.location.href = a.href; }, 250);
+        });
+        window.addEventListener('pageshow', function(ev) {
+            if (ev.persisted) { document.body.style.opacity = '1'; }
         });
     </script>
 

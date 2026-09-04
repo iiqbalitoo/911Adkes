@@ -61,9 +61,9 @@ async function run() {
   try {
     // Example: call admin_get_stats RPC if present. Replace with actual safe RPCs your project has.
     if (typeof supabase.rpc === 'function') {
-      const { data, error } = await supabase.rpc('public_get_ticket_stats');
-      if (error) console.log(' RPC public_get_ticket_stats not available or restricted:', error.message || error);
-      else console.log(' RPC public_get_ticket_stats result:', data);
+      const { data, error } = await supabase.rpc('public_get_stats');
+      if (error) console.log(' RPC public_get_stats not available or restricted:', error.message || error);
+      else console.log(' RPC public_get_stats result:', data);
     } else {
       console.log(' supabase.rpc not available in this environment');
     }

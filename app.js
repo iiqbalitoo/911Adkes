@@ -10,6 +10,21 @@ let lastKnownStatus = '';
 let activeTrackPin = '';
 let activePollAbort = null;
 
+// ==========================================
+// CAPTCHA STATE (Cloudflare Turnstile)
+// Token diisi callback global di bawah; diverifikasi
+// via edge function verify-captcha SEBELUM submit RPC.
+// ==========================================
+let turnstileToken = '';
+
+// Reset widget supaya submit berikutnya butuh CAPTCHA baru.
+function resetTurnstile() {
+    turnstileToken = '';
+    if (window.turnstile) {
+        try { window.turnstile.reset(); } catch (e) { /* widget belum siap */ }
+    }
+}
+
 // escapeHtml & showToast moved to shared.js
 
 const STUDY_PROGRAMS_BY_FACULTY = {
@@ -82,6 +97,50 @@ function initStudyProgramDropdown() {
 // ==========================================
 // 1. SUBMIT LAPORAN BARU (DISINKRONKAN DENGAN DATABASE)
 // ==========================================
+// Callback global Turnstile (dipanggil widget via data-callback).
+window.__onTurnstileSuccess = function(token) { turnstileToken = token; };
+window.__onTurnstileExpired = function() { turnstileToken = ''; };
+window.__onTurnstileError = function() { turnstileToken = ''; };
+
+const SUPABASE_CONFIG_BASE = {
+    functionsUrl: (typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG.URL : '') + '/functions/v1'
+};
+
+// Verifikasi token CAPTCHA via edge function sebelum submit.
+async function verifyCaptcha() {
+    if (typeof turnstileToken !== 'string' || turnstileToken === '') {
+        return { ok: false, message: 'Selesaikan verifikasi manusia (CAPTCHA) dulu.' };
+    }
+    try {
+        const resp = await fetch(SUPABASE_CONFIG_BASE.functionsUrl + '/verify-captcha', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: turnstileToken })
+        });
+        const data = await resp.json().catch(function() { return {}; });
+        if (!resp.ok || !data.ok) {
+            return { ok: false, message: 'Verifikasi CAPTCHA gagal. Muat ulang halaman lalu coba lagi.' };
+        }
+        return { ok: true };
+    } catch (err) {
+        console.error('CAPTCHA verify error:', err);
+        return { ok: false, message: 'Verifikasi CAPTCHA tidak dapat dihubungi. Coba lagi.' };
+    }
+}
+
+// Baca 4 byte pertama file untuk validasi signature (magic bytes).
+function readFileSignature(file) {
+    return new Promise(function(resolve) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const bytes = new Uint8Array(reader.result.slice(0, 4));
+            resolve(Array.prototype.slice.call(bytes));
+        };
+        reader.onerror = function() { resolve([]); };
+        reader.readAsArrayBuffer(file.slice(0, 4));
+    });
+}
+
 function checkSpam() {
     const honeypot = document.getElementById('formWebsite');
     if (honeypot && honeypot.value.trim() !== '') return 'Honeypot terpicu.';
@@ -89,7 +148,7 @@ function checkSpam() {
     const formStart = parseInt(sessionStorage.getItem('formStartTime')) || 0;
     if (formStart > 0 && (Date.now() - formStart) < 3000) return 'Tunggu minimal 3 detik sebelum submit.';
 
-    const lastSubmit = localStorage.getItem('lastSubmitTime');
+    const lastSubmit = sessionStorage.getItem('lastSubmitTime');
     if (lastSubmit && (Date.now() - parseInt(lastSubmit)) < 300000) {
         const sisa = Math.ceil((300000 - (Date.now() - parseInt(lastSubmit))) / 60000);
         return 'Tunggu ' + sisa + ' menit lagi sebelum bisa kirim laporan baru.';
@@ -102,6 +161,11 @@ async function submitLaporan(event) {
 
     const spam = checkSpam();
     if (spam) { showToast(spam, 'error'); return; }
+
+    const captcha = await verifyCaptcha();
+    if (!captcha.ok) { showToast(captcha.message, 'error'); return; }
+    turnstileToken = '';
+    resetTurnstile();
 
     const btnSubmit = document.getElementById('btnSubmitLaporan');
     if (!btnSubmit) return;
@@ -130,6 +194,12 @@ async function submitLaporan(event) {
             const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
             if (!allowedTypes.includes(file.type)) { throw new Error('Tipe file tidak didukung. Gunakan JPG, PNG, GIF, PDF, atau DOC.'); }
             const fileExt = file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '');
+            // Validasi magic bytes: file.type bisa dispoof, signature biner tidak.
+            const sig = await readFileSignature(file);
+            const expectedSig = { jpg: [0xFF, 0xD8, 0xFF], jpeg: [0xFF, 0xD8, 0xFF], png: [0x89, 0x50, 0x4E, 0x47], gif: [0x47, 0x49, 0x46, 0x38], pdf: [0x25, 0x50, 0x44, 0x46], doc: [0xD0, 0xCF, 0x11, 0xE0], docx: [0x50, 0x4B, 0x03, 0x04] }[fileExt.toLowerCase()];
+            if (!expectedSig || !expectedSig.every((b, i) => sig[i] === b)) {
+                throw new Error('Isi file tidak cocok dengan ekstensinya. Gunakan file asli.');
+            }
             const randomSuffix = Math.random().toString(36).substring(2, 8);
             const fileName = `lampiran_${Date.now()}_${randomSuffix}.${fileExt}`;
             const filePath = `${fileName}`;
@@ -156,7 +226,13 @@ async function submitLaporan(event) {
                 p_attachment_url: attachmentUrl
             });
 
-        if (insertError) throw insertError;
+        if (insertError) {
+            // RPC gagal — bersihkan lampiran yang sudah terupload agar tidak orphan.
+            if (attachmentUrl) {
+                supabaseClient.storage.from('attachments').remove([attachmentUrl]).catch(function() {});
+            }
+            throw insertError;
+        }
         if (!ticketData || !Array.isArray(ticketData) || ticketData.length === 0 || !ticketData[0].ticket_code || !ticketData[0].verification_code) {
             throw new Error('Gagal memproses tiket dari server.');
         }
@@ -166,7 +242,7 @@ async function submitLaporan(event) {
         generatedTicketCode = ticketCode;
         generatedTicketPin = verificationPin;
 
-        localStorage.setItem('lastSubmitTime', Date.now().toString());
+        sessionStorage.setItem('lastSubmitTime', Date.now().toString());
         saveTicketToLocal(ticketCode, verificationPin);
 
         document.getElementById('displayTicketCode').innerText = ticketCode;
@@ -199,6 +275,8 @@ async function trackLaporan(event) {
     const btnTrack = document.getElementById('btnTrackCode');
 
     if (!ticketCodeInput || !trackPin) return;
+
+    maybeRequestNotifPermission();
 
     btnTrack.disabled = true;
     btnTrack.innerText = 'Mencari Tiket...';
@@ -374,6 +452,14 @@ function renderUserMessagesList(messages) {
     if (isNearBottom) chatList.scrollTop = chatList.scrollHeight;
 }
 
+// Minta izin notifikasi hanya dari gesture user (klik "Cek Progres"),
+// bukan dari polling — browser menolak request tanpa gesture.
+function maybeRequestNotifPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
 function notifyMe(title, body) {
     if (!('Notification' in window)) return;
     if (Notification.permission === 'granted') {
@@ -418,7 +504,7 @@ function startTrackPolling(ticketCode, trackPin) {
                 const fresh = tickets[0];
                 if (fresh.status !== lastKnownStatus) {
                     lastKnownStatus = fresh.status;
-                    notifyMe('Status Tiket ' + ticketCode, 'Sekarang: ' + ({ 'PENDING':'Pending', 'IN_REVIEW':'Ditinjau', 'AUDIENSI':'Audien', 'RESOLVED':'Selesai', 'REJECTED':'Ditolak' }[fresh.status] || fresh.status));
+                    notifyMe('Status Tiket ' + ticketCode, 'Sekarang: ' + ({ 'PENDING':'Pending', 'IN_REVIEW':'Ditinjau', 'AUDIENSI':'Audensi', 'RESOLVED':'Selesai', 'REJECTED':'Ditolak' }[fresh.status] || fresh.status));
 
                     const badge = resultContainer.querySelector('[data-role="status-badge"]');
                     if (badge) {
@@ -453,13 +539,13 @@ function startTrackPolling(ticketCode, trackPin) {
 // 4. RIWAYAT TIKET LOKAL (LOCALSTORAGE)
 // ==========================================
 function saveTicketToLocal(ticketCode, pin) {
-    let myTickets = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+    let myTickets = JSON.parse(sessionStorage.getItem('bem_upnvj_my_tickets') || '[]');
     const entry = JSON.stringify({ code: ticketCode, pin: pin });
     function parseEntry(e) { try { var p = JSON.parse(e); return typeof p === 'string' ? { code: p, pin: '' } : p; } catch (x) { return { code: e, pin: '' }; } }
     if (!myTickets.some(function(e) { return parseEntry(e).code === ticketCode; })) {
         myTickets.unshift(entry);
         if (myTickets.length > 5) myTickets.pop();
-        localStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(myTickets));
+        sessionStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(myTickets));
     }
 }
 
@@ -470,10 +556,10 @@ async function loadLocalTicketHistory() {
 
     let raw = [];
     try {
-        const parsed = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+        const parsed = JSON.parse(sessionStorage.getItem('bem_upnvj_my_tickets') || '[]');
         raw = Array.isArray(parsed) ? parsed : [];
     } catch (err) {
-        localStorage.removeItem('bem_upnvj_my_tickets');
+        sessionStorage.removeItem('bem_upnvj_my_tickets');
     }
 
     if (raw.length === 0) {
@@ -587,7 +673,7 @@ function fillAndTrack(code, pin) {
 }
 
 function clearLocalHistory() {
-    localStorage.removeItem('bem_upnvj_my_tickets');
+    sessionStorage.removeItem('bem_upnvj_my_tickets');
     document.getElementById('localHistoryContainer')?.classList.add('hidden');
     showToast('Riwayat perangkat dibersihkan', 'success');
 }
@@ -668,7 +754,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sessionStorage.setItem('formStartTime', Date.now().toString());
     }
     try {
-        var old = JSON.parse(localStorage.getItem('bem_upnvj_my_tickets') || '[]');
+        var old = JSON.parse(sessionStorage.getItem('bem_upnvj_my_tickets') || '[]');
         if (!Array.isArray(old)) throw new Error('bukan array');
         var migrated = old.map(function(e) {
             var entry = e;
@@ -679,11 +765,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (typeof p === 'string') entry = p;
                 } catch (x) {}
             } else if (entry && typeof entry === 'object') {
-                // ponytail: legacy object entries kept as-is; drop once all users migrated
                 return JSON.stringify(entry);
             }
             return JSON.stringify({ code: String(entry).replace(/^"+|"+$/g, ''), pin: '' });
         });
-        localStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(migrated));
+        sessionStorage.setItem('bem_upnvj_my_tickets', JSON.stringify(migrated));
     } catch (x) {}
 });

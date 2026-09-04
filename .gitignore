@@ -14,7 +14,27 @@ dist/
 build/
 out/
 
+# Backup & old UI snapshots (berisi hardcoded keys lama)
+backup/
+
+# IDE & editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
 *.log
+
+# UI UX Pro Max skill (kilocode local)
+.kilocode/
+
+# Kilo session state & patches (lokal, bukan bagian repo)
+.kilo/
+.git-patches/
+
+# Dev-only preview design files (jangan deploy)
+preview-*.html
+assets/preview-*.css

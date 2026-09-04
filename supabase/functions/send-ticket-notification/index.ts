@@ -1,4 +1,4 @@
-const corsHeaders = {
+﻿const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-secret'
 };
@@ -86,7 +86,7 @@ Deno.serve(async (request) => {
       });
     }
 
-    const trackingUrl = Deno.env.get('PUBLIC_TRACKING_URL') || 'https://kemahasiswaanbemupnvj.vercel.app/#hotline';
+    const trackingUrl = Deno.env.get('PUBLIC_TRACKING_URL') || 'https://kemahasiswaan.tech/#hotline';
     const subject = isInsert
       ? `[911Adkes] Laporan ${record.ticket_code} berhasil diterima`
       : `[911Adkes] Pembaruan tiket ${record.ticket_code}: ${statusLabel(record.status)}`;

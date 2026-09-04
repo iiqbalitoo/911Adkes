@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta http-equiv="X-Robots-Tag" content="noindex, nofollow">
     <title>Superadmin Dashboard | Adkesma UPNVJ</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- 🎨 TAILWIND CSS (build statis) -->
+    <!-- ðŸŽ¨ TAILWIND CSS (build statis) -->
     <link href="assets/app.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" integrity="sha384-yiVMs0R/Jyz7OhoXa/DsEMUSBLjEhr/QJta2ONO+zB6I8/GmNg/7AUFrZmAJV7KV" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"></script>
     <script src="assets/js/shared.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased h-dvh flex flex-col overflow-hidden">
@@ -24,7 +26,7 @@
             <div class="h-6 w-px bg-slate-200"></div>
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 bg-gradient-to-br from-brand-600 to-brand-800 text-white font-bold rounded-xl flex items-center justify-center shadow-md overflow-hidden">
-                    <img src="images/Profil Kemhas.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
+                    <img src="images/profil-kemhas.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
                 </div>
                 <div>
                     <h1 class="font-extrabold text-sm text-slate-900 leading-tight">SUPERADMIN ADKESMA</h1>
@@ -34,7 +36,7 @@
         </div>
         <a href="index.html" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
-            Buka Web Utama ↗
+            Buka Web Utama â†—
         </a>
     </nav>
 
@@ -120,386 +122,16 @@
             </div>
             <h3 id="superadminLoginTitle" class="text-lg font-extrabold text-slate-900 mb-1">Akses Superadmin</h3>
             <p class="text-xs text-slate-500 mb-6">Login dengan email & password admin Kemahasiswaan.</p>
-            <p class="text-xs text-amber-600 font-bold mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">Buat user admin di Supabase Dashboard → Authentication → Users, baru bisa login.</p>
+            <p class="text-xs text-amber-600 font-bold mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">Buat user admin di Supabase Dashboard â†’ Authentication â†’ Users, baru bisa login.</p>
             <form onsubmit="loginSuperadmin(event)" class="space-y-4 text-left">
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Email Admin</label><input type="email" id="superadminEmailInput" placeholder="admin@adkesma.com" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
-                <div><label class="block text-xs font-bold text-slate-700 mb-1">Password</label><input type="password" id="superadminPasswordInput" placeholder="••••••••" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Password</label><input type="password" id="superadminPasswordInput" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none" required></div>
                 <p id="superadminLoginError" aria-live="assertive" class="text-xs text-red-600 font-bold hidden"></p>
                 <button type="submit" id="btnSuperadminLogin" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg">Masuk Dashboard</button>
             </form>
         </div>
     </div>
 
-    <script>
-        const supabaseClient = window.supabaseClient;
-        let allTickets = [];
-        let filteredIds = [];
-        let adminPresenceChannel = null;
-        let superadminPage = 0;
-        const SUPERADMIN_PAGE_SIZE = 50;
-
-        async function loginSuperadmin(e) {
-            e.preventDefault();
-            const email = document.getElementById('superadminEmailInput').value;
-            const password = document.getElementById('superadminPasswordInput').value;
-            const errorMsg = document.getElementById('superadminLoginError');
-            const btnLogin = document.getElementById('btnSuperadminLogin');
-            errorMsg.classList.add('hidden');
-            btnLogin.disabled = true;
-            btnLogin.innerText = 'Memverifikasi...';
-            try {
-                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) throw error;
-                if (!data?.session?.user?.id) throw new Error('Sesi login tidak valid. Silakan coba lagi.');
-
-                const { data: adminCheck, error: adminError } = await supabaseClient
-                    .from('admin_users')
-                    .select('role')
-                    .eq('user_id', data.session.user.id)
-                    .maybeSingle();
-                if (adminError) throw adminError;
-                if (!adminCheck) throw new Error('Akun ini tidak terdaftar sebagai admin.');
-                if (adminCheck.role !== 'superadmin') throw new Error('Akses ditolak. Hanya superadmin yang bisa masuk.');
-
-                window._saRole = 'superadmin';
-
-                document.getElementById('superadminLoginModal').classList.add('hidden');
-                showToast('Berhasil masuk sebagai Superadmin!', 'success');
-                initAdminPresence();
-                loadSuperadminData();
-            } catch (err) {
-                errorMsg.innerText = err.message;
-                errorMsg.classList.remove('hidden');
-            } finally {
-                btnLogin.disabled = false;
-                btnLogin.innerText = 'Masuk Dashboard';
-            }
-        }
-
-        async function checkExistingSession() {
-            try {
-                const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
-                if (sessionError) throw sessionError;
-                if (!session) return;
-                const { data: adminCheck, error: adminError } = await supabaseClient
-                    .from('admin_users')
-                    .select('role')
-                    .eq('user_id', session.user.id)
-                    .maybeSingle();
-                if (adminError) throw adminError;
-                if (adminCheck && adminCheck.role === 'superadmin') {
-                    window._saRole = 'superadmin';
-                    document.getElementById('superadminLoginModal').classList.add('hidden');
-                    initAdminPresence();
-                    loadSuperadminData();
-                } else {
-                    await supabaseClient.auth.signOut();
-                }
-            } catch (err) {
-                console.error('Session check gagal:', err);
-                showToast('Gagal memeriksa sesi. Coba refresh halaman.', 'error');
-            }
-        }
-
-        function initAdminPresence() {
-            if (adminPresenceChannel) return;
-            adminPresenceChannel = supabaseClient.channel('adkesma_admin_presence', {
-                config: { presence: { key: 'sa_session_' + Math.random().toString(36).substring(2, 9) } }
-            });
-            adminPresenceChannel.subscribe(async (status) => {
-                if (status === 'SUBSCRIBED') {
-                    await adminPresenceChannel.track({ online_at: new Date().toISOString(), role: 'Superadmin' });
-                }
-            });
-        }
-
-        async function logoutSuperadmin() {
-            await supabaseClient.auth.signOut();
-            window._saRole = null;
-            if (adminPresenceChannel) { supabaseClient.removeChannel(adminPresenceChannel); adminPresenceChannel = null; }
-            document.getElementById('superadminTableBody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Sesi berakhir.</td></tr>';
-            document.getElementById('superadminLoginModal').classList.remove('hidden');
-        }
-
-        function getFilters() {
-            return {
-                dateFrom: document.getElementById('filterDateFrom').value,
-                dateTo: document.getElementById('filterDateTo').value,
-                faculty: document.getElementById('filterFaculty').value,
-                category: document.getElementById('filterCategory').value,
-                status: document.getElementById('filterStatus').value,
-                search: document.getElementById('filterSearch').value.trim().toLowerCase()
-            };
-        }
-
-        function resetFilter() {
-            document.getElementById('filterDateFrom').value = '';
-            document.getElementById('filterDateTo').value = '';
-            document.getElementById('filterFaculty').value = '';
-            document.getElementById('filterCategory').value = '';
-            document.getElementById('filterStatus').value = '';
-            document.getElementById('filterSearch').value = '';
-            superadminPage = 0;
-            loadSuperadminData();
-        }
-
-        function applyClientFilters(data) {
-            const f = getFilters();
-            return data.filter(t => {
-                if (f.dateFrom && new Date(t.created_at) < new Date(f.dateFrom)) return false;
-                if (f.dateTo) { const d = new Date(f.dateTo); d.setDate(d.getDate() + 1); if (new Date(t.created_at) > d) return false; }
-                if (f.faculty && t.faculty !== f.faculty) return false;
-                if (f.category && t.category !== f.category) return false;
-                if (f.status && t.status !== f.status) return false;
-                if (f.search) {
-                    const haystack = ((t.ticket_code||'') + (t.full_name||'') + (t.title||'')).toLowerCase();
-                    if (!haystack.includes(f.search)) return false;
-                }
-                return true;
-            });
-        }
-
-        function applyServerFilters(query, filters) {
-            if (filters.dateFrom) query = query.gte('created_at', filters.dateFrom);
-            if (filters.dateTo) {
-                const end = new Date(filters.dateTo);
-                end.setDate(end.getDate() + 1);
-                query = query.lt('created_at', end.toISOString());
-            }
-            if (filters.faculty) query = query.eq('faculty', filters.faculty);
-            if (filters.category) query = query.eq('category', filters.category);
-            if (filters.status) query = query.eq('status', filters.status);
-            if (filters.search) {
-                const term = filters.search.replace(/[,()%_\\]/g, ' ').trim();
-                if (term) {
-                    query = query.or(`ticket_code.ilike.%${term}%,full_name.ilike.%${term}%,title.ilike.%${term}%`);
-                }
-            }
-            return query;
-        }
-
-        async function loadSuperadminData() {
-            const tbody = document.getElementById('superadminTableBody');
-            tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Memuat data...</td></tr>';
-            clearSelection();
-            try {
-                const filters = getFilters();
-                const countQuery = applyServerFilters(supabaseClient.from('tickets').select('id', { count: 'exact', head: true }), filters);
-                const dataQuery = applyServerFilters(supabaseClient.from('tickets').select('*'), filters);
-                const { count } = await countQuery;
-                const { data, error } = await dataQuery.order('created_at', { ascending: false }).range(superadminPage * SUPERADMIN_PAGE_SIZE, (superadminPage + 1) * SUPERADMIN_PAGE_SIZE - 1);
-                if (error) throw error;
-                allTickets = data || [];
-
-                const filtered = allTickets;
-                filteredIds = filtered.map(t => t.id);
-
-                const allCount = count || 0;
-                document.getElementById('saStatTotal').innerText = allCount;
-                document.getElementById('saStatPending').innerText = '-';
-                document.getElementById('saStatProcess').innerText = '-';
-                document.getElementById('saStatResolved').innerText = '-';
-                document.getElementById('saStatRejected').innerText = '-';
-
-                if (allCount > 0) {
-                    const { data: stats } = await supabaseClient.from('tickets').select('status');
-                    if (stats) {
-                        document.getElementById('saStatPending').innerText = stats.filter(t => t.status === 'PENDING').length;
-                        document.getElementById('saStatProcess').innerText = stats.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
-                        document.getElementById('saStatResolved').innerText = stats.filter(t => t.status === 'RESOLVED').length;
-                        document.getElementById('saStatRejected').innerText = stats.filter(t => t.status === 'REJECTED').length;
-                    }
-                }
-
-                if (filtered.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Tidak ada data yang cocok dengan filter.</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = filtered.map((t, i) => {
-                    const badgeColor = {
-                        'PENDING': 'bg-amber-100 text-amber-800',
-                        'IN_REVIEW': 'bg-blue-100 text-blue-800',
-                        'AUDIENSI': 'bg-purple-100 text-purple-800',
-                        'RESOLVED': 'bg-emerald-100 text-emerald-800',
-                        'REJECTED': 'bg-red-100 text-red-800'
-                    }[t.status] || 'bg-slate-100 text-slate-800';
-                    const date = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-                    const lineInfo = t.line_id ? `<span class="text-[11px] text-slate-600 mt-0.5 block">LINE: ${escapeHtml(t.line_id)}</span>` : '';
-                    return `
-                        <tr class="hover:bg-slate-50 transition group">
-                            <td class="py-4 px-4"><input type="checkbox" value="${t.id}" onchange="updateBatchBar()" class="rounded row-checkbox"></td>
-                            <td class="py-4 px-6 font-bold text-brand-700">${escapeHtml(t.ticket_code)}</td>
-                            <td class="py-4 px-6 text-slate-500 text-xs">${date}</td>
-                            <td class="py-4 px-6">
-                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(t.full_name)}</div>
-                                <div class="text-[11px] text-slate-500">${escapeHtml(t.faculty || '-')}</div>
-                                ${lineInfo}
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-[10px] font-extrabold text-slate-400 uppercase">${escapeHtml(t.category)}</div>
-                                <div class="font-bold text-slate-900 text-xs mt-0.5">${escapeHtml(t.title)}</div>
-                            </td>
-                            <td class="py-4 px-6"><span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeColor}">${escapeHtml(t.status)}</span></td>
-                            <td class="py-4 px-6 text-right">
-                                <button onclick="hapus('${t.id}')" class="bg-white border border-red-200 text-red-600 hover:bg-red-50 font-bold text-[11px] px-3 py-2 rounded-lg transition shadow-sm inline-flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                    Hapus
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-
-                const totalPages = Math.ceil((count || 0) / SUPERADMIN_PAGE_SIZE);
-                tbody.innerHTML += `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${superadminPage + 1} dari ${totalPages || 1}${superadminPage > 0 ? ' · <button onclick="superadminPage--; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${superadminPage + 1 < totalPages ? ' · <button onclick="superadminPage++; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
-            } catch (err) {
-                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-red-500 text-xs">Gagal memuat data: ' + escapeHtml(err.message) + '</td></tr>';
-            }
-        }
-
-        function toggleAllCheckbox() {
-            const checked = document.getElementById('checkAll').checked;
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = checked);
-            updateBatchBar();
-        }
-
-        function updateBatchBar() {
-            const checked = document.querySelectorAll('.row-checkbox:checked').length;
-            document.getElementById('selectedCount').innerText = checked;
-            document.getElementById('batchBar').classList.toggle('hidden', checked === 0);
-        }
-
-        function clearSelection() {
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
-            document.getElementById('checkAll').checked = false;
-            updateBatchBar();
-        }
-
-        function getSelectedIds() {
-            return Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
-        }
-
-        function checkSaRole() { if (!window._saRole) { showToast('Akses ditolak. Login ulang.', 'error'); return false; } return true; }
-
-        async function batchUpdateStatus() {
-            if (!checkSaRole()) return;
-            const ids = getSelectedIds();
-            if (!ids.length) return;
-            const status = document.getElementById('batchStatusSelect').value;
-            if (!confirm('Ubah status ' + ids.length + ' tiket menjadi ' + status + '?')) return;
-            try {
-                const results = await Promise.all(ids.map(id => supabaseClient.rpc('admin_update_ticket', {
-                    p_ticket_id: id,
-                    p_status: status,
-                    p_admin_notes: null
-                })));
-                const failed = results.find(result => result.error);
-                if (failed) throw failed.error;
-                showToast(ids.length + ' tiket berhasil diubah ke ' + status, 'success');
-                clearSelection();
-                loadSuperadminData();
-            } catch (err) {
-                showToast('Gagal: ' + err.message, 'error');
-            }
-        }
-
-        async function deleteTicketAndMessages(id) {
-            const { data: t } = await supabaseClient.from('tickets').select('ticket_code, attachment_url').eq('id', id).single();
-            if (t && t.ticket_code) {
-                await supabaseClient.from('messages').delete().eq('ticket_code', t.ticket_code);
-            }
-            const { error } = await supabaseClient.from('tickets').delete().eq('id', id);
-            if (error) throw error;
-            if (t && t.attachment_url) {
-                const marker = '/attachments/';
-                const markerIndex = t.attachment_url.indexOf(marker);
-                const objectPath = markerIndex >= 0
-                    ? decodeURIComponent(t.attachment_url.slice(markerIndex + marker.length).split('?')[0])
-                    : t.attachment_url;
-                const { error: storageError } = await supabaseClient.storage.from('attachments').remove([objectPath]);
-                if (storageError) throw storageError;
-            }
-        }
-
-        async function batchDelete() {
-            if (!checkSaRole()) return;
-            const ids = getSelectedIds();
-            if (!ids.length) return;
-            if (!confirm('Hapus PERMANEN ' + ids.length + ' tiket? Semua chat terkait juga akan dihapus?')) return;
-            try {
-                for (const id of ids) { await deleteTicketAndMessages(id); }
-                showToast(ids.length + ' tiket + chat berhasil dihapus!', 'success');
-                clearSelection();
-                loadSuperadminData();
-            } catch (err) {
-                showToast('Gagal: ' + err.message, 'error');
-            }
-        }
-
-        async function hapus(id) {
-            if (!checkSaRole()) return;
-            if (!confirm('Hapus tiket + semua chat secara PERMANEN?')) return;
-            try {
-                await deleteTicketAndMessages(id);
-                showToast('Tiket berhasil dihapus!', 'success');
-                loadSuperadminData();
-            } catch (err) {
-                showToast('Gagal: ' + err.message, 'error');
-            }
-        }
-
-        async function exportFilteredCSV() {
-            if (!checkSaRole()) return;
-            const filters = getFilters();
-            let exportPage = 0;
-            const exportRows = [];
-            while (true) {
-                const exportQuery = applyServerFilters(supabaseClient.from('tickets').select('*'), filters);
-                const { data, error } = await exportQuery
-                    .order('created_at', { ascending: false })
-                    .range(exportPage * SUPERADMIN_PAGE_SIZE, (exportPage + 1) * SUPERADMIN_PAGE_SIZE - 1);
-                if (error) { showToast('Gagal menyiapkan ekspor: ' + error.message, 'error'); return; }
-                exportRows.push(...(data || []));
-                if (!data || data.length < SUPERADMIN_PAGE_SIZE) break;
-                exportPage++;
-            }
-            const visible = exportRows;
-            if (!visible.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
-            function csvSafe(v) {
-                var s = String(v ?? '');
-                if (s.match(/^[=+\-@\t\r]/)) s = "'" + s;
-                return '"' + s.replace(/"/g, '""') + '"';
-            }
-            const rows = [["Kode Tiket","Tanggal","Nama","Fakultas","Prodi","LINE ID","Kategori","Judul","Status"]];
-            visible.forEach(t => {
-                rows.push([
-                    t.ticket_code,
-                    new Date(t.created_at).toLocaleDateString('id-ID'),
-                    t.full_name || '',
-                    t.faculty || '',
-                    t.study_program || '',
-                    t.line_id || '',
-                    t.category || '',
-                    t.title || '',
-                    t.status || ''
-                ].map(csvSafe));
-            });
-            const blob = new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", "Rekap_Superadmin_" + new Date().toISOString().slice(0,10) + ".csv");
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast(visible.length + ' tiket diekspor!', 'success');
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            checkExistingSession();
-        });
-    </script>
+    <script src="superadmin.js"></script>
 </body>
 </html>

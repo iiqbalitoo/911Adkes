@@ -27,7 +27,7 @@
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-3 group">
                 <div class="w-10 h-10 bg-gradient-to-br from-brand-600 to-brand-800 text-white font-bold rounded-xl flex items-center justify-center shadow-md overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                    <img src="images/Profil Kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
+                    <img src="images/profil-kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition-colors">Kemahasiswaan</h1>
@@ -200,12 +200,16 @@
     <script>
         document.addEventListener('click', function(e) {
             var a = e.target.closest('a[href]');
-            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1 || a.href.indexOf(window.location.host) === -1) return;
-            if (a.href.split('#').length > 1 && a.href.split('#')[0] === window.location.href.split('#')[0]) return;
+            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
+            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
+            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
             e.preventDefault();
             document.body.style.opacity = '0';
             document.body.style.transition = 'opacity 0.25s ease';
-            setTimeout(function() { window.location = a.href; }, 250);
+            setTimeout(function() { window.location.href = a.href; }, 250);
+        });
+        window.addEventListener('pageshow', function(ev) {
+            if (ev.persisted) { document.body.style.opacity = '1'; }
         });
 
         function toggleMobileMenu() {

@@ -14,15 +14,15 @@ const MAX_UPLOAD_SIZE = parseInt(process.env.MAX_UPLOAD_SIZE || String(5 * 1024 
 const ALLOWED_MIME = (process.env.ALLOWED_MIME || 'image/jpeg,image/png,application/pdf').split(',');
 
 async function verifyTokenWithSupabase(token) {
-  // If SUPABASE_SERVICE_ROLE_KEY is provided, verify via Supabase admin call.
-  // If not, fall back to presence-of-token only (not recommended for prod).
+  // VERIFIED: token harus diverifikasi via Supabase admin call.
+  // Kalau service role key tidak ada, FAIL-CLOSED: tolak semua request.
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!token) return null;
   if (!SUPABASE_URL || !SERVICE_ROLE) {
-    // can't verify: return a best-effort object (NOT SECURE)
-    return { ok: false, reason: 'no_service_key', user: null };
+    // tidak bisa verifikasi = tolak (fail-closed, bukan fail-open)
+    return { ok: false, reason: 'server_not_configured' };
   }
+  if (!token) return { ok: false, reason: 'missing_token' };
   try {
     const { createClient } = require('@supabase/supabase-js');
     const sb = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false } });
@@ -52,22 +52,29 @@ app.post('/sign-upload', async (req, res) => {
 
     if (!ALLOWED_MIME.includes(content_type)) return res.status(400).json({ error: 'content_type not allowed' });
 
+    // Verify token — fail-closed: request ditolak kalau tidak terverifikasi
+    const v = await verifyTokenWithSupabase(token);
+    if (!v || !v.ok) {
+      const status = v?.reason === 'missing_token' ? 401 : 503;
+      return res.status(status).json({ error: 'authentication_required', detail: v?.reason });
+    }
+
     const requestedMax = parseInt(max_size || '0', 10);
     if (requestedMax > 0 && requestedMax > MAX_UPLOAD_SIZE) return res.status(400).json({ error: 'requested size exceeds limit' });
-
-    // Verify token if possible
-    const v = await verifyTokenWithSupabase(token);
-    if (v && v.ok === false && v.reason === 'no_service_key') {
-      // warn but continue limited: in production require service role verification
-      console.warn('No SUPABASE_SERVICE_ROLE_KEY configured; token cannot be verified server-side.');
-    }
 
     // Create ephemeral upload token (placeholder). In production, generate signed URL from provider (S3 / Supabase Storage)
     const uploadToken = crypto.randomBytes(24).toString('hex');
     const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
 
-    // Persist token mapping here (in-memory for skeleton). For prod use DB or Redis.
-    if (!global.__UPLOAD_TOKENS) global.__UPLOAD_TOKENS = new Map();
+    // Persist token mapping (in-memory skeleton; untuk prod pakai DB/Redis).
+    // Prune token kedaluwarsa tiap 5 menit (cegah memory leak).
+    if (!global.__UPLOAD_TOKENS) {
+      global.__UPLOAD_TOKENS = new Map();
+      setInterval(() => {
+        const now = Date.now();
+        for (const [k, v] of global.__UPLOAD_TOKENS) if (now > v.expiresAt) global.__UPLOAD_TOKENS.delete(k);
+      }, 5 * 60 * 1000).unref?.();
+    }
     global.__UPLOAD_TOKENS.set(uploadToken, { filename, content_type, max_size: requestedMax || MAX_UPLOAD_SIZE, expiresAt });
 
     // Response: caller should perform upload to provider using this token (implement provider-specific handler later)
@@ -79,9 +86,15 @@ app.post('/sign-upload', async (req, res) => {
 });
 
 app.post('/verify-upload', (req, res) => {
-  // Example endpoint where client notifies server an upload completed with uploadToken.
+  // Endpoint tempat klien melaporkan upload selesai dengan uploadToken.
   const { uploadToken, objectPath } = req.body || {};
   if (!uploadToken || !objectPath) return res.status(400).json({ error: 'uploadToken and objectPath required' });
+
+  // Validasi objectPath: cegah path traversal (.., null byte, leading slash)
+  if (typeof objectPath !== 'string' || objectPath.includes('..') || objectPath.includes('\0') || objectPath.startsWith('/')) {
+    return res.status(400).json({ error: 'invalid object path' });
+  }
+
   const map = global.__UPLOAD_TOKENS || new Map();
   const entry = map.get(uploadToken);
   if (!entry) return res.status(404).json({ error: 'upload token not found or expired' });
