@@ -18,6 +18,9 @@
         .anim-fade-in { animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
         .menu-slide { transition: all 0.3s ease-out; overflow: hidden; }
+        .live-dot { position: relative; }
+        .live-dot::after { content:''; position:absolute; inset:0; border-radius:9999px; background:inherit; animation: ping-soft 1.8s cubic-bezier(0,0,.2,1) infinite; }
+        @keyframes ping-soft { 0% { transform: scale(1); opacity:.7 } 80%,100% { transform: scale(2.4); opacity:0 } }
     </style>
 </head>
 <body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased anim-fade-in">
@@ -66,6 +69,10 @@
     </section>
 
     <main class="max-w-6xl mx-auto px-4 py-12">
+        <div class="flex items-center gap-3 mb-6">
+            <h2 class="text-lg font-extrabold text-slate-900 border-l-4 border-brand-700 pl-3">Aduan 911</h2>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hotline &amp; form aduan mahasiswa</span>
+        </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
             <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-slate-400 uppercase">Total</span><h3 id="pubStatTotal" class="tabular-nums text-3xl font-extrabold text-slate-900 mt-2">-</h3></div>
             <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-amber-600 uppercase">Pending</span><h3 id="pubStatPending" class="tabular-nums text-3xl font-extrabold text-amber-700 mt-2">-</h3></div>
@@ -73,7 +80,7 @@
             <div class="glass-card bg-white p-5 rounded-3xl border shadow-sm"><span class="text-[11px] font-bold text-emerald-600 uppercase">Tuntas</span><h3 id="pubStatResolved" class="tabular-nums text-3xl font-extrabold text-emerald-700 mt-2">-</h3></div>
         </div>
 
-        <div class="glass-panel bg-white rounded-3xl border shadow-sm p-6 md:p-8">
+        <div class="glass-panel bg-white rounded-3xl border shadow-sm p-6 md:p-8 mb-16">
             <h3 class="font-extrabold text-slate-900 text-base mb-4">Riwayat Penanganan Aduan Kampus</h3>
             <p class="text-sm text-slate-500 mb-5 max-w-[65ch]">Ringkasan status laporan terbaru tanpa menampilkan identitas pelapor.</p>
             <div class="overflow-x-auto max-h-96 overflow-y-auto">
@@ -90,10 +97,49 @@
                 </table>
             </div>
         </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div class="flex items-center gap-3">
+                <h2 class="text-lg font-extrabold text-slate-900 border-l-4 border-brand-700 pl-3">Inventaris Isu</h2>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Spreadsheet per fakultas &middot; sinkron 30 detik</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span id="liveChip" class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-500 bg-white border border-slate-200 rounded-full px-3.5 py-1.5 shadow-sm"><span class="live-dot inline-block w-2 h-2 rounded-full bg-emerald-500"></span>Menyambung ke spreadsheet&hellip;</span>
+                <button id="refreshBtn" class="text-[11px] font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-full px-4 py-1.5 shadow-md transition hover:-translate-y-0.5">Muat ulang</button>
+            </div>
+        </div>
+
+        <div id="statsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="glass-card bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
+            <div class="glass-card bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
+            <div class="glass-card bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
+            <div class="glass-card bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div id="kategoriCard" class="glass-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+                <div class="h-4 w-40 bg-slate-200 rounded animate-pulse mb-5"></div>
+                <div class="space-y-4"><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div></div>
+            </div>
+            <div id="fakultasCard" class="glass-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+                <div class="h-4 w-40 bg-slate-200 rounded animate-pulse mb-5"></div>
+                <div class="space-y-4"><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div></div>
+            </div>
+        </div>
+
+        <div id="statusCard" class="glass-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm mb-4">
+            <div class="h-4 w-56 bg-slate-200 rounded animate-pulse mb-5"></div>
+            <div class="space-y-4"><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-100 rounded-xl animate-pulse"></div></div>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400 leading-relaxed">
+            Sumber inventaris: <a href="https://docs.google.com/spreadsheets/d/1XmixY-Z6Sk8yqVrGJjF95uGTttKEPbROrfGUAFTBCp8/edit" target="_blank" rel="noopener noreferrer" class="text-brand-700 font-semibold hover:underline">Spreadsheet Inventaris Isu BEM UPNVJ</a> &middot; pembaruan Google dapat tertunda beberapa menit
+        </p>
     </main>
 
     <footer class="bg-slate-900 text-slate-400 text-xs py-10 border-t mt-16 text-center">&copy; 2026 BEM UPNVJ. All rights reserved. by <strong>iqb</strong></footer>
 
+    <script src="assets/js/inventaris-live.js"></script>
     <script>
         document.addEventListener('click', function(e) {
             var a = e.target.closest('a[href]');
@@ -180,7 +226,5 @@
         }
         document.addEventListener('DOMContentLoaded', loadPublicTransparency);
     </script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@typebot.io/js@0.3/dist/web.js" integrity="sha384-VIc+tQUZguaAObvVfJid8s/vT63yHpw6YRJb2xxJdnDsbVwh1gDrwvlmclDivHmf" crossorigin="anonymous"></script>
-    <typebot-bubble typebot="my-typebot-ex4flca"></typebot-bubble>
 </body>
 </html>

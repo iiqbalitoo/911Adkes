@@ -5,14 +5,18 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://*.typebot.io; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.instagram.com https://platform.instagram.com https://*.cdninstagram.com https://*.typebot.io https://challenges.cloudflare.com; connect-src 'self' https://gqzhxazflckgjknempdq.supabase.co wss://gqzhxazflckgjknempdq.supabase.co https://api.instagram.com https://graph.instagram.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://cdn.jsdelivr.net https://*.typebot.io https://challenges.cloudflare.com; frame-src 'self' https://www.instagram.com https://platform.instagram.com https://cdn.jsdelivr.net https://*.typebot.io https://challenges.cloudflare.com; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://docs.google.com https://www.instagram.com https://platform.instagram.com https://*.cdninstagram.com https://challenges.cloudflare.com; connect-src 'self' https://gqzhxazflckgjknempdq.supabase.co wss://gqzhxazflckgjknempdq.supabase.co https://api.instagram.com https://graph.instagram.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src 'self' https://www.instagram.com https://platform.instagram.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; form-action 'self'; upgrade-insecure-requests"
         },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), display-capture=()" },
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/superadmin", "destination": "/superadmin.html" }
   ]
 }

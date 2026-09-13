@@ -187,6 +187,34 @@ async function submitLaporan(event) {
 
         let attachmentUrl = null;
 
+        // ---- Tiket dibuat DULU, lampiran upload SETELAH tiket ada. ----
+        // Alasan keamanan: anon tidak bisa spam-upload file orphan ke bucket.
+        // Path lampiran = <ticket_code>/lampiran_... dan policy storage
+        // memvalidasi kode tiket benar2 ada sebelum object diterima.
+
+        const { data: ticketData, error: insertError } = await supabaseClient
+            .rpc('submit_ticket', {
+                p_full_name: name,
+                p_email: email,
+                p_faculty: faculty,
+                p_study_program: studyProgram,
+                p_category: category,
+                p_title: title,
+                p_description: description,
+                p_attachment_url: null
+            });
+
+        if (insertError) {
+            throw insertError;
+        }
+        if (!ticketData || !Array.isArray(ticketData) || ticketData.length === 0 || !ticketData[0].ticket_code || !ticketData[0].verification_code) {
+            throw new Error('Gagal memproses tiket dari server.');
+        }
+
+        const ticketCode = ticketData[0].ticket_code.trim().toUpperCase();
+        const verificationPin = ticketData[0].verification_code.trim();
+
+        // Upload lampiran (kalau ada) SEKARANG, setelah tiket valid.
         if (fileInput.files.length > 0) {
             const file = fileInput.files[0];
             const maxSize = 5 * 1024 * 1024;
@@ -202,46 +230,32 @@ async function submitLaporan(event) {
             }
             const randomSuffix = Math.random().toString(36).substring(2, 8);
             const fileName = `lampiran_${Date.now()}_${randomSuffix}.${fileExt}`;
-            const filePath = `${fileName}`;
+            const filePath = `${ticketCode}/${fileName}`;
 
-            const { data: uploadData, error: uploadError } = await supabaseClient.storage
+            const { error: uploadError } = await supabaseClient.storage
                 .from('attachments')
                 .upload(filePath, file);
 
-            if (uploadError) throw uploadError;
-
-            // Simpan object path; admin membuat signed URL setelah login.
-            attachmentUrl = filePath;
-        }
-
-        const { data: ticketData, error: insertError } = await supabaseClient
-            .rpc('submit_ticket', {
-                p_full_name: name,
-                p_email: email,
-                p_faculty: faculty,
-                p_study_program: studyProgram,
-                p_category: category,
-                p_title: title,
-                p_description: description,
-                p_attachment_url: attachmentUrl
-            });
-
-        if (insertError) {
-            // RPC gagal — bersihkan lampiran yang sudah terupload agar tidak orphan.
-            if (attachmentUrl) {
-                supabaseClient.storage.from('attachments').remove([attachmentUrl]).catch(function() {});
+            if (uploadError) {
+                // Tiket sudah dibuat; lampiran gagal upload = aduan tetap terkirim
+                // tanpa lampiran. Beri tahu user, jangan gagalkan aduan.
+                showToast('Lampiran gagal diunggah, aduan tetap terkirim tanpa lampiran.', 'error');
+            } else {
+                // Simpan object path; admin membuat signed URL setelah login.
+                attachmentUrl = filePath;
+                // Catat path lampiran ke tiket lewat RPC khusus anon-safe:
+                // hanya boleh attach ke tiket milik email yang sama, dan sekali saja.
+                const { error: attachError } = await supabaseClient
+                    .rpc('public_attach_file', { p_ticket_code: ticketCode, p_email: email, p_file_path: filePath });
+                if (attachError) {
+                    console.error('Gagal mencatat lampiran:', attachError);
+                    supabaseClient.storage.from('attachments').remove([filePath]).catch(function() {});
+                    showToast('Lampiran terunggah namun gagal dicatat. Aduan tetap terkirim.', 'error');
+                }
             }
-            throw insertError;
         }
-        if (!ticketData || !Array.isArray(ticketData) || ticketData.length === 0 || !ticketData[0].ticket_code || !ticketData[0].verification_code) {
-            throw new Error('Gagal memproses tiket dari server.');
-        }
-
-        const ticketCode = ticketData[0].ticket_code.trim().toUpperCase();
-        const verificationPin = ticketData[0].verification_code.trim();
         generatedTicketCode = ticketCode;
         generatedTicketPin = verificationPin;
-
         sessionStorage.setItem('lastSubmitTime', Date.now().toString());
         saveTicketToLocal(ticketCode, verificationPin);
 

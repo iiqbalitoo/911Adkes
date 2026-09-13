@@ -49,6 +49,10 @@ Aksi di bawah TIDAK bisa dilakukan dari repo ini — semuanya lewat Supabase Das
 - [ ] Live chat mahasiswa tetap jalan (sekarang polling 12 detik, bukan realtime).
 - [ ] Indikator "Tim Adkesma Online" tampil saat admin login.
 - [ ] Upload lampiran (JPG/PNG/GIF/PDF/DOC) lalu submit — harus sukses.
+      Alur baru: tiket dibuat dulu (`submit_ticket` tanpa lampiran), lalu file
+      diunggah ke `attachments/<KODE_TIKET>/lampiran_*.ext`, lalu dicatat via RPC
+      `public_attach_file`. Kalau upload gagal, aduan TETAP terkirim tanpa lampiran.
+      Test juga: upload kedua ke tiket yang sama → ditolak ("sudah memiliki lampiran").
 - [ ] Riwayat perangkat hanya mengembalikan tiket dengan pasangan kode + PIN yang cocok.
 - [ ] Percobaan PIN salah berulang pada tracking/chat mendapat cooldown.
 - [ ] Buat CSP tidak memblokir apa pun (cek Console browser).
@@ -60,6 +64,9 @@ Aksi di bawah TIDAK bisa dilakukan dari repo ini — semuanya lewat Supabase Das
 - [ ] Gunakan username/password yang kuat untuk semua akun admin + aktifkan 2FA jika Supabase
       Auth menyediakannya.
 - [ ] Rate-limit per-IP di edge (Cloudflare) untuk endpoint upload dan submit.
+      (Upload anon sekarang hanya bisa ke folder kode tiket valid —
+      policy `storage_insert_anon` + helper `ticket_code_exists()` —
+      jadi storage-bombing tanpa tiket sudah tertutup di level policy.)
 - [ ] Migrasi inline onclick/onsubmit → addEventListener external JS, lalu hapus
       `unsafe-inline` dari CSP di `.htaccess` (sekarang masih wajib karena inline handlers).
 - [ ] Rotasi anon key Supabase (backup/ lama berisi key yang committed ke git history).

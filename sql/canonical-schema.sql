@@ -243,9 +243,10 @@ BEGIN
     RAISE EXCEPTION 'Kategori tidak valid.';
   END IF;
 
-  -- Validasi lampiran server-side: object path flat, ekstensi diizinkan
+  -- Validasi lampiran server-side: format <KODE_TIKET>/lampiran_*.ext (flat lama diterima
+  -- untuk kompatibilitas; path baru selalu via public_attach_file)
   IF p_attachment_url IS NOT NULL AND p_attachment_url <> ''
-     AND p_attachment_url !~* '^[^/\\]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
+     AND p_attachment_url !~* '^([A-Za-z0-9]{3}-[A-F0-9]{6}/)?lampiran_[A-Za-z0-9_]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
     RAISE EXCEPTION 'Lampiran tidak valid.';
   END IF;
 
@@ -293,6 +294,66 @@ BEGIN
 END;
 $$;
 GRANT EXECUTE ON FUNCTION public.submit_ticket(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon;
+
+-- ---------- public_attach_file (catat lampiran ke tiket, anon-safe) ----------
+-- Dipanggil app.js SETELAH upload sukses. Guard:
+-- 1. Kode tiket harus ada.
+-- 2. Email pemohon harus = email pemilik tiket.
+-- 3. Tiket masih PENDING / IN_REVIEW (belum ditangani admin).
+-- 4. Tiket belum punya lampiran (satu lampiran per tiket).
+-- 5. Path wajib format <KODE_TIKET>/lampiran_... (folder = tiket miliknya).
+-- 6. Rate limit: tiket berumur > 24 jam tidak boleh attach.
+CREATE OR REPLACE FUNCTION public.public_attach_file(
+  p_ticket_code TEXT,
+  p_email TEXT,
+  p_file_path TEXT
+) RETURNS VOID
+SECURITY DEFINER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  t_rec RECORD;
+BEGIN
+  IF p_file_path !~* '^[A-Za-z0-9]{3}-[A-F0-9]{6}/lampiran_[A-Za-z0-9_]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$' THEN
+    RAISE EXCEPTION 'Path lampiran tidak valid.';
+  END IF;
+
+  SELECT * INTO t_rec FROM public.tickets
+  WHERE upper(trim(ticket_code)) = upper(trim(p_ticket_code));
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Kode tiket tidak ditemukan.';
+  END IF;
+
+  IF lower(trim(coalesce(p_email, ''))) !~ '^[0-9]+@mahasiswa\.upnvj\.ac\.id$' THEN
+    RAISE EXCEPTION 'Email tidak valid.';
+  END IF;
+  IF t_rec.email <> lower(trim(p_email)) THEN
+    RAISE EXCEPTION 'Lampiran hanya untuk tiket milik email yang sama.';
+  END IF;
+
+  IF upper(split_part(p_file_path, '/', 1)) <> upper(trim(t_rec.ticket_code)) THEN
+    RAISE EXCEPTION 'Folder lampiran harus sama dengan kode tiket.';
+  END IF;
+
+  IF t_rec.attachment_url IS NOT NULL AND t_rec.attachment_url <> '' THEN
+    RAISE EXCEPTION 'Tiket ini sudah memiliki lampiran.';
+  END IF;
+
+  IF t_rec.status NOT IN ('PENDING', 'IN_REVIEW') THEN
+    RAISE EXCEPTION 'Tiket sudah diproses; lampiran tidak bisa ditambahkan lagi.';
+  END IF;
+
+  IF t_rec.created_at < now() - interval '24 hours' THEN
+    RAISE EXCEPTION 'Batas waktu unggah lampiran (24 jam) sudah lewat.';
+  END IF;
+
+  UPDATE public.tickets
+  SET attachment_url = p_file_path
+  WHERE id = t_rec.id;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.public_attach_file(TEXT, TEXT, TEXT) TO anon;
 
 -- ---------- public_get_ticket (tracking mahasiswa) ----------
 CREATE OR REPLACE FUNCTION public.public_get_ticket(p_ticket_code TEXT, p_verification TEXT)
@@ -638,7 +699,26 @@ REVOKE ALL ON FUNCTION public.notify_ticket_email() FROM PUBLIC;
 -- ============================================================
 UPDATE storage.buckets SET public = false WHERE id = 'attachments';
 
--- Upload: anon boleh, ekstensi & ukuran dibatasi.
+-- Helper SECURITY DEFINER: storage policy jalan sebagai anon, sedangkan
+-- SELECT langsung ke public.tickets diblokir RLS anon (USING false).
+-- Fungsi ini satu-satunya cara policy storage mengecek keberadaan kode tiket.
+CREATE OR REPLACE FUNCTION public.ticket_code_exists(p_code TEXT)
+RETURNS BOOLEAN
+SECURITY DEFINER
+LANGUAGE sql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.tickets WHERE upper(ticket_code) = upper(trim(p_code))
+  );
+$$;
+REVOKE EXECUTE ON FUNCTION public.ticket_code_exists(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.ticket_code_exists(TEXT) TO anon;
+
+-- Upload: anon boleh HANYA ke folder kode tiket yang benar-benar ada di DB.
+-- Path wajib format: <TICKETCODE>/lampiran_<random>.<ext>
+-- Ini memutus storage-bombing anon (upload sampah tanpa tiket valid).
 -- Catatan: validasi ekstensi di sini; validasi MIME asli (magic bytes)
 -- sudah dilakukan sisi klien di app.js sebelum upload.
 DROP POLICY IF EXISTS "storage_insert_anon" ON storage.objects;
@@ -646,7 +726,8 @@ CREATE POLICY "storage_insert_anon" ON storage.objects
   FOR INSERT TO anon
   WITH CHECK (
     bucket_id = 'attachments'
-    AND lower(name) ~ '\.(jpg|jpeg|png|gif|pdf|doc|docx)$'
+    AND name ~ '^[A-Za-z0-9]{3}-[A-F0-9]{6}/lampiran_[A-Za-z0-9_]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$'
+    AND public.ticket_code_exists(split_part(name, '/', 1))
     AND coalesce((metadata->>'size')::bigint, 0) <= 5242880
   );
 
