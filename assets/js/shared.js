@@ -1,12 +1,28 @@
 /**
  * 911Adkes Shared Utilities & Configuration
- * Senior Dev Note: Centralizing this prevents logic drift and eases maintenance.
+ * Backend: PHP API at /api (session cookie auth for admin).
  */
 
-const SUPABASE_CONFIG = {
-    URL: 'https://gqzhxazflckgjknempdq.supabase.co',
-    KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxemh4YXpmbGNrZ2prbmVtcGRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MDU4MTgsImV4cCI6MjEwMDQ4MTgxOH0.Djf8y5PY3vStI_kccW5VX0k_cwPU7LaVVSGuZUdp2_M'
-};
+const API_BASE = '/api';
+
+async function apiFetch(path, options = {}) {
+    const opts = Object.assign({ method: 'GET', credentials: 'same-origin' }, options);
+    if (opts.body && !(opts.body instanceof FormData)) {
+        opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+        if (typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
+    }
+    const resp = await fetch(API_BASE + path, opts);
+    const text = await resp.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (!resp.ok) {
+        const message = (data && data.error) ? data.error : ('HTTP ' + resp.status);
+        const err = new Error(message);
+        err.status = resp.status;
+        throw err;
+    }
+    return data;
+}
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -21,7 +37,6 @@ function escapeHtml(str) {
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     if (!container) {
-        // Fallback if container doesn't exist
         console.log(`[${type.toUpperCase()}] ${message}`);
         return;
     }
@@ -46,17 +61,4 @@ function showToast(message, type = 'success') {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
     }, 3000);
-}
-
-// Global initialization with fallback check
-if (typeof supabase !== 'undefined') {
-    window.supabaseClient = supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.KEY);
-} else {
-    console.error('Supabase SDK belum dimuat!');
-    // ponytail: retry once after short delay in case script loads async
-    window.addEventListener('load', function() {
-        if (typeof supabase !== 'undefined' && !window.supabaseClient) {
-            window.supabaseClient = supabase.createClient(SUPABASE_CONFIG.URL, SUPABASE_CONFIG.KEY);
-        }
-    });
 }

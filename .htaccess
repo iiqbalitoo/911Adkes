@@ -19,7 +19,7 @@ RewriteRule ^([^\.]+)/?$ $1.html [L]
 
 # --- Security Headers (port dari vercel.json) ---
 <IfModule mod_headers.c>
-    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://docs.google.com https://www.instagram.com https://platform.instagram.com https://*.cdninstagram.com https://challenges.cloudflare.com; connect-src 'self' https://gqzhxazflckgjknempdq.supabase.co wss://gqzhxazflckgjknempdq.supabase.co https://api.instagram.com https://graph.instagram.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src 'self' https://www.instagram.com https://platform.instagram.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; form-action 'self'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://docs.google.com https://www.instagram.com https://platform.instagram.com https://*.cdninstagram.com https://challenges.cloudflare.com; connect-src 'self' https://api.instagram.com https://graph.instagram.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src 'self' https://www.instagram.com https://platform.instagram.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; form-action 'self'; upgrade-insecure-requests"
     Header always set X-Frame-Options "DENY"
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
@@ -73,6 +73,9 @@ ErrorDocument 404 /404.html
 <DirectoryMatch "/(node_modules|backup|sql|supabase|\.github|\.kilo|\.kilocode|\.git|\.git-patches|\.vscode|css)(/.*)?$">
     Require all denied
 </DirectoryMatch>
+<FilesMatch "^(config|auth|helpers)\.php$">
+    Require all denied
+</FilesMatch>
 
 # Best practice tetap: file/dir di atas jangan di-upload sama sekali ke public_html.
 # Blok ini cuma lapisan kedua kalau tak sengaja ikut ter-upload.

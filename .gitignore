@@ -6,15 +6,16 @@ local.env
 
 # Dependency directories
 node_modules/
-supabase/.temp/
-supabase/.local/
-
-# Build output
+.vite/
 dist/
 build/
 out/
 
-# Backup & old UI snapshots (berisi hardcoded keys lama)
+# Supabase (migrated to PHP/MySQL)
+supabase/
+supabase_test.js
+
+# Backup & snapshots
 backup/
 
 # IDE & editor
@@ -27,14 +28,22 @@ backup/
 .DS_Store
 Thumbs.db
 *.log
+*.tmp
 
-# UI UX Pro Max skill (kilocode local)
-.kilocode/
-
-# Kilo session state & patches (lokal, bukan bagian repo)
+# Kilo session state
 .kilo/
 .git-patches/
+.kilocode/
 
-# Dev-only preview design files (jangan deploy)
+# Dev-only preview files (jangan deploy)
 preview-*.html
 assets/preview-*.css
+
+# Uploaded attachments (git-ignored, served by PHP)
+uploads/
+
+# SQL schema source of truth (exclude old migrations)
+sql/archive/
+
+# Package lock for npm-only project
+package-lock.json

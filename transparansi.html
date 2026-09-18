@@ -11,7 +11,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"></script>
     <script src="assets/js/shared.js"></script>
     <link href="assets/app.css" rel="stylesheet">
     <style>
@@ -185,8 +184,6 @@
             toggleMobileMenu();
         }
 
-        const supabaseClient = window.supabaseClient;
-
         const badgeColor = {
             'PENDING': 'bg-amber-100 text-amber-800 border-amber-200',
             'IN_REVIEW': 'bg-blue-100 text-blue-800 border-blue-200',
@@ -199,18 +196,15 @@
             const tableBody = document.getElementById('publicTableBody');
             if (!tableBody) return;
             try {
-                const { data: stats, error: statsError } = await supabaseClient.rpc('public_get_stats');
-                if (statsError) throw statsError;
-                if (stats && stats.length > 0) {
-                    document.getElementById('pubStatTotal').innerText = stats[0].total || 0;
-                    document.getElementById('pubStatPending').innerText = stats[0].pending || 0;
-                    document.getElementById('pubStatProcess').innerText = stats[0].in_process || 0;
-                    document.getElementById('pubStatResolved').innerText = stats[0].resolved || 0;
+                const stats = await apiFetch('/get-stats.php');
+                if (stats) {
+                    document.getElementById('pubStatTotal').innerText = stats.total || 0;
+                    document.getElementById('pubStatPending').innerText = stats.pending || 0;
+                    document.getElementById('pubStatProcess').innerText = stats.in_process || 0;
+                    document.getElementById('pubStatResolved').innerText = stats.resolved || 0;
                 }
 
-                const { data: tickets, error } = await supabaseClient.rpc('public_get_recent_tickets');
-                if (error) throw error;
-
+                const tickets = await apiFetch('/get-recent-tickets.php');
                 if (!tickets || tickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-slate-400">Belum ada aduan.</td></tr>`; return; }
                 tableBody.innerHTML = tickets.map(t => `
                     <tr class="hover:bg-slate-50 transition">

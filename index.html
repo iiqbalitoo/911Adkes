@@ -31,9 +31,7 @@
     <!-- CLOUDFLARE TURNSTILE (CAPTCHA) -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-    <!-- SUPABASE JS SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"></script>
-
+    
     <!-- SWIPER CAROUSEL CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous" />
 </head>
@@ -532,16 +530,17 @@
                 document.body.appendChild(instagramScript);
             }
 
-            supabaseClient.from('instagram_feeds').select('permalink, created_at_ig').order('created_at_ig', { ascending: false }).limit(20).then(function(r) {
-                if (r.data && r.data.length > 0) {
-                    var feeds = r.data.map(function(f) { return { url: f.permalink, mid: new Date(f.created_at_ig).getTime() }; });
-                    buildSwiper(feeds);
-                } else {
+            fetch('/api/instagram-feeds.php').then(function(r) { return r.json(); })
+                .then(function(feeds) {
+                    if (feeds && feeds.length > 0) {
+                        var posts = feeds.map(function(f) { return { url: f.permalink, mid: new Date(f.created_at_ig).getTime() }; });
+                        buildSwiper(posts);
+                    } else {
+                        buildSwiper(fallbackPosts);
+                    }
+                }).catch(function() {
                     buildSwiper(fallbackPosts);
-                }
-            }).catch(function() {
-                buildSwiper(fallbackPosts);
-            });
+                });
         });
 
         var observer = new IntersectionObserver(function(entries) {

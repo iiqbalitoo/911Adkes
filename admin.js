@@ -4,28 +4,26 @@
 let selectedTicketId = null;
 let currentFilter = 'ALL';
 let allTickets = [];
-let adminPresenceChannel = null;
+let adminPresenceTimer = null;
+let adminChatPollTimer = null;
+let sessionCheckTimer = null;
 let adminPage = 0;
 const ADMIN_PAGE_SIZE = 50;
 let paginationHTML = '';
 let detailModalLoading = false;
-let adminRole = null; // diset dari respons RPC, bukan window object (anti-spoof)
+let adminRole = null;
 
 function attachmentObjectPath(value) {
     if (!value) return '';
-    const marker = '/attachments/';
-    const markerIndex = value.indexOf(marker);
-    let rawPath = markerIndex >= 0 ? decodeURIComponent(value.slice(markerIndex + marker.length).split('?')[0]) : value;
-    // Strip any path traversal attempts (.., leading slashes, null bytes)
-    rawPath = rawPath.replace(/\.\./g, '').replace(/\0/g, '').replace(/^\/+/, '');
-    return rawPath;
+    const base = String(value).split('?')[0].split('/').pop();
+    return String(base).replace(/\.\./g, '').replace(/\0/g, '').replace(/^\/+/, '');
 }
 
 // escapeHtml & showToast moved to shared.js
 
 
 // ==========================================
-// 1. LOGIN ADMIN PAKAI SUPABASE AUTH
+// 1. LOGIN ADMIN (PHP SESSION)
 // ==========================================
 async function loginAdmin(event) {
     event.preventDefault();
@@ -39,23 +37,15 @@ async function loginAdmin(event) {
     btnLogin.innerText = 'Memverifikasi...';
 
     try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: password
+        const data = await apiFetch('/login.php', {
+            method: 'POST',
+            body: { email: email, password: password }
         });
 
-        if (error) throw error;
         if (!data?.session?.user?.id) throw new Error('Sesi login tidak valid. Silakan coba lagi.');
 
-        const { data: adminCheck, error: adminError } = await supabaseClient
-            .from('admin_users')
-            .select('role')
-            .eq('user_id', data.session.user.id)
-            .maybeSingle();
-        if (adminError) throw adminError;
-        if (!adminCheck) throw new Error('Akun ini tidak terdaftar sebagai admin.');
-
-        window._adminRole = adminCheck.role;
+        adminRole = data.session.role;
+        window._adminRole = adminRole;
 
         document.getElementById('loginModal').classList.add('hidden');
         showToast('Berhasil masuk sebagai Admin!', 'success');
@@ -72,37 +62,21 @@ async function loginAdmin(event) {
     }
 }
 
-// Cek apakah admin sudah login sebelumnya (session tersimpan)
+// Cek apakah admin sudah login sebelumnya (session cookie PHP)
 async function checkExistingSession() {
     try {
-        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
-        if (sessionError) throw sessionError;
+        const data = await apiFetch('/session.php');
 
-        if (!session) {
+        if (!data || !data.session) {
             document.getElementById('loginModal').classList.remove('hidden');
             return;
         }
 
-        const { data: adminCheck, error: adminError } = await supabaseClient
-            .from('admin_users')
-            .select('role')
-            .eq('user_id', session.user.id)
-            .maybeSingle();
-
-        if (adminError) throw adminError;
-
-        if (adminCheck) {
-            window._adminRole = adminCheck.role;
-            adminRole = adminCheck.role;
-            document.getElementById('loginModal').classList.add('hidden');
-            initAdminPresence();
-            loadTickets();
-        } else {
-            await supabaseClient.auth.signOut();
-            document.getElementById('loginModal').classList.remove('hidden');
-            document.getElementById('loginErrorMsg').innerText = 'Akun ini tidak terdaftar sebagai admin.';
-            document.getElementById('loginErrorMsg').classList.remove('hidden');
-        }
+        adminRole = data.session.role;
+        window._adminRole = adminRole;
+        document.getElementById('loginModal').classList.add('hidden');
+        initAdminPresence();
+        loadTickets();
     } catch (err) {
         console.error('Session check gagal:', err);
         showToast('Gagal memeriksa sesi login. Coba refresh halaman.', 'error');
@@ -111,36 +85,33 @@ async function checkExistingSession() {
 }
 
 async function logoutAdmin() {
-    await supabaseClient.auth.signOut();
-    if (adminPresenceChannel) {
-        supabaseClient.removeChannel(adminPresenceChannel);
-        adminPresenceChannel = null;
+    try {
+        await apiFetch('/logout.php', { method: 'POST' });
+    } catch (err) {
+        console.error('Logout gagal:', err);
     }
+    stopAdminPresence();
     location.reload();
 }
 
 // ==========================================
-// KODE REALTIME ADMIN PRESENCE
+// HEARTBEAT PRESENCE (PENGGANTI REALTIME)
 // ==========================================
 function initAdminPresence() {
-    if (adminPresenceChannel) return;
+    if (adminPresenceTimer) return;
 
-    adminPresenceChannel = supabaseClient.channel('adkesma_admin_presence', {
-        config: {
-            presence: {
-                key: 'admin_session_' + Math.random().toString(36).substring(2, 9)
-            }
-        }
-    });
+    function heartbeat() {
+        apiFetch('/admin/presence.php', { method: 'POST' }).catch(function() {});
+    }
+    heartbeat();
+    adminPresenceTimer = setInterval(heartbeat, 30000);
+}
 
-    adminPresenceChannel.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-            await adminPresenceChannel.track({
-                online_at: new Date().toISOString(),
-                role: 'Tim Pengurus Adkesma Standby'
-            });
-        }
-    });
+function stopAdminPresence() {
+    if (adminPresenceTimer) {
+        clearInterval(adminPresenceTimer);
+        adminPresenceTimer = null;
+    }
 }
 
 // ==========================================
@@ -165,7 +136,7 @@ function filterByTab(status) {
 }
 
 // ==========================================
-// 3. LOAD DAFTAR TIKET DARI SUPABASE
+// 3. LOAD DAFTAR TIKET DARI API
 // ==========================================
 async function loadTickets() {
     const tableBody = document.getElementById('ticketTableBody');
@@ -174,21 +145,16 @@ async function loadTickets() {
         tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">Memuat data aduan...</td></tr>`;
 
     try {
-        const { count } = await supabaseClient.from('tickets').select('id', { count: 'exact', head: true });
-        const { data: tickets, error } = await supabaseClient
-            .from('tickets')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .range(adminPage * ADMIN_PAGE_SIZE, (adminPage + 1) * ADMIN_PAGE_SIZE - 1);
+        const data = await apiFetch('/admin/tickets.php?page=' + adminPage);
+        const tickets = data.tickets || [];
+        const count = data.total || 0;
 
-        if (error) throw error;
+        allTickets = tickets;
 
-        allTickets = tickets || [];
+        updateKPIStats(count);
+        updateStatusCounts(data.status_counts || {});
 
-        updateKPIStats(count || 0);
-        updateStatusCounts();
-
-        const totalPages = Math.ceil((count || 0) / ADMIN_PAGE_SIZE);
+        const totalPages = Math.ceil(count / ADMIN_PAGE_SIZE);
         paginationHTML = `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${adminPage + 1} dari ${totalPages || 1}${adminPage > 0 ? ' · <button onclick="adminPage--; loadTickets()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${adminPage + 1 < totalPages ? ' · <button onclick="adminPage++; loadTickets()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
 
         renderTickets();
@@ -200,21 +166,13 @@ async function loadTickets() {
     }
 }
 
-async function updateStatusCounts() {
-    try {
-        const statuses = ['PENDING', 'IN_REVIEW', 'AUDIENSI', 'RESOLVED'];
-        const results = await Promise.all(statuses.map(s =>
-            supabaseClient.from('tickets').select('id', { count: 'exact', head: true }).eq('status', s)
-        ));
-        const pendingEl = document.getElementById('statPending');
-        const processEl = document.getElementById('statProcess');
-        const resolvedEl = document.getElementById('statResolved');
-        if (pendingEl) pendingEl.innerText = results[0].count || 0;
-        if (processEl) processEl.innerText = (results[1].count || 0) + (results[2].count || 0);
-        if (resolvedEl) resolvedEl.innerText = results[3].count || 0;
-    } catch (err) {
-        console.error('Gagal memuat statistik status:', err);
-    }
+function updateStatusCounts(counts) {
+    const pendingEl = document.getElementById('statPending');
+    const processEl = document.getElementById('statProcess');
+    const resolvedEl = document.getElementById('statResolved');
+    if (pendingEl) pendingEl.innerText = counts.PENDING || 0;
+    if (processEl) processEl.innerText = (counts.IN_REVIEW || 0) + (counts.AUDIENSI || 0);
+    if (resolvedEl) resolvedEl.innerText = counts.RESOLVED || 0;
 }
 
 // ==========================================
@@ -327,14 +285,16 @@ async function exportToCSV() {
     const exportRows = [];
     let exportPage = 0;
     while (true) {
-        const { data, error } = await supabaseClient
-            .from('tickets')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .range(exportPage * ADMIN_PAGE_SIZE, (exportPage + 1) * ADMIN_PAGE_SIZE - 1);
-        if (error) { showToast('Gagal menyiapkan ekspor: ' + error.message, 'error'); return; }
-        exportRows.push(...(data || []));
-        if (!data || data.length < ADMIN_PAGE_SIZE) break;
+        let pageData;
+        try {
+            pageData = await apiFetch('/admin/tickets.php?page=' + exportPage);
+        } catch (err) {
+            showToast('Gagal menyiapkan ekspor: ' + err.message, 'error');
+            return;
+        }
+        const data = pageData.tickets || [];
+        exportRows.push(...data);
+        if (data.length < ADMIN_PAGE_SIZE) break;
         exportPage++;
     }
 
@@ -387,13 +347,8 @@ async function openDetailModal(ticketId) {
     const modal = document.getElementById('detailModal');
 
     try {
-        const { data: ticket, error } = await supabaseClient
-            .from('tickets')
-            .select('*')
-            .eq('id', ticketId)
-            .single();
-
-        if (error) throw error;
+        const ticket = allTickets.find(function(t) { return t.id === ticketId; });
+        if (!ticket) throw new Error('Tiket tidak ditemukan.');
 
         modal.dataset.ticketCode = ticket.ticket_code;
 
@@ -422,11 +377,7 @@ async function openDetailModal(ticketId) {
         const attachmentLink = document.getElementById('modalAttachmentLink');
 
         if (ticket.attachment_url) {
-            const { data: signedAttachment, error: signedAttachmentError } = await supabaseClient.storage
-                .from('attachments')
-                .createSignedUrl(attachmentObjectPath(ticket.attachment_url), 300);
-            if (signedAttachmentError) throw signedAttachmentError;
-            attachmentLink.href = signedAttachment.signedUrl;
+            attachmentLink.href = '/api/admin/download-attachment.php?file=' + encodeURIComponent(attachmentObjectPath(ticket.attachment_url));
             attachmentWrapper.classList.remove('hidden');
         } else {
             attachmentWrapper.classList.add('hidden');
@@ -471,13 +422,14 @@ async function handleUpdateStatus(event) {
     btnSave.innerText = 'Menyimpan...';
 
     try {
-        const { error } = await supabaseClient.rpc('admin_update_ticket', {
-            p_ticket_id: selectedTicketId,
-            p_status: newStatus,
-            p_admin_notes: newNotes
+        await apiFetch('/admin/update-ticket.php', {
+            method: 'POST',
+            body: {
+                p_ticket_id: selectedTicketId,
+                p_status: newStatus,
+                p_admin_notes: newNotes
+            }
         });
-
-        if (error) throw error;
 
         showToast('Status tiket berhasil diperbarui!', 'success');
         closeModal();
@@ -498,10 +450,8 @@ async function handleUpdateStatus(event) {
 
 
 // ==========================================
-// 11. LIVE CHAT ADMIN (MEMBALAS PESAN MAHASISWA)
+// 11. LIVE CHAT ADMIN (POLLING 5 DETIK)
 // ==========================================
-let adminChatSubscription = null;
-
 async function openAdminChat(ticketCode) {
     const chatContainer = document.getElementById('modalAdminChatSection');
     if (!chatContainer) return;
@@ -510,16 +460,16 @@ async function openAdminChat(ticketCode) {
     document.getElementById('adminChatTicketCode').innerText = ticketCode;
 
     await loadAdminMessages(ticketCode);
-    subscribeAdminRealtimeChat(ticketCode);
+    startAdminChatPolling(ticketCode);
 }
 
 function closeAdminChat() {
     const chatContainer = document.getElementById('modalAdminChatSection');
     if (chatContainer) chatContainer.classList.add('hidden');
 
-    if (adminChatSubscription) {
-        supabaseClient.removeChannel(adminChatSubscription);
-        adminChatSubscription = null;
+    if (adminChatPollTimer) {
+        clearInterval(adminChatPollTimer);
+        adminChatPollTimer = null;
     }
 }
 
@@ -528,13 +478,7 @@ async function loadAdminMessages(ticketCode) {
     if (!chatList) return;
 
     try {
-        const { data: messages, error } = await supabaseClient
-            .from('messages')
-            .select('*')
-            .eq('ticket_code', ticketCode)
-            .order('created_at', { ascending: true });
-
-        if (error) throw error;
+        const messages = await apiFetch('/admin/messages.php?ticket_code=' + encodeURIComponent(ticketCode));
 
         if (!messages || messages.length === 0) {
             chatList.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs">Belum ada riwayat percakapan pada tiket ini.</div>`;
@@ -586,13 +530,11 @@ async function sendAdminMessage(event, ticketCode) {
     input.value = '';
 
     try {
-        const { error } = await supabaseClient.rpc('admin_send_message', {
-            p_ticket_code: ticketCode,
-            p_message: messageText
+        await apiFetch('/admin/send-message.php', {
+            method: 'POST',
+            body: { p_ticket_code: ticketCode, p_message: messageText }
         });
-
-        if (error) throw error;
-
+        await loadAdminMessages(ticketCode);
     } catch (err) {
         console.error('Gagal kirim pesan admin:', err);
         input.value = messageText;
@@ -600,49 +542,11 @@ async function sendAdminMessage(event, ticketCode) {
     }
 }
 
-function subscribeAdminRealtimeChat(ticketCode) {
-    if (adminChatSubscription) {
-        supabaseClient.removeChannel(adminChatSubscription);
-        adminChatSubscription = null;
-    }
-
-    adminChatSubscription = supabaseClient
-        .channel(`admin_chat_${ticketCode}`)
-        .on('postgres_changes', {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'messages',
-            filter: `ticket_code=eq.${ticketCode}`
-        }, payload => {
-            const chatList = document.getElementById('adminChatMessagesList');
-            if (!chatList) return;
-
-            if (chatList.querySelector('.text-center')) {
-                chatList.innerHTML = '';
-            }
-
-            const m = payload.new;
-            const isAdmin = m.sender_type === 'admin';
-            const isAi = m.sender_type === 'ai';
-
-            let bubbleAlign = 'mr-auto bg-white text-slate-800 border border-slate-200';
-            if (isAdmin) bubbleAlign = 'ml-auto bg-brand-700 text-white';
-            else if (isAi) bubbleAlign = 'mr-auto bg-purple-50 text-purple-900 border border-purple-200';
-
-            const senderLabel = isAdmin ? 'Tim Pengurus (Anda)' : (isAi ? 'Asisten AI' : 'Mahasiswa');
-
-            const newBubble = document.createElement('div');
-            newBubble.className = `max-w-[85%] ${isAdmin ? 'text-right' : 'text-left'}`;
-            newBubble.innerHTML = `
-                <span class="text-[9px] font-bold text-slate-400 block mb-0.5">${senderLabel}</span>
-                <div class="p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${bubbleAlign}">
-                    ${escapeHtml(m.message)}
-                </div>
-            `;
-            chatList.appendChild(newBubble);
-            chatList.scrollTop = chatList.scrollHeight;
-        })
-        .subscribe();
+function startAdminChatPolling(ticketCode) {
+    if (adminChatPollTimer) clearInterval(adminChatPollTimer);
+    adminChatPollTimer = setInterval(function() {
+        loadAdminMessages(ticketCode);
+    }, 5000);
 }
 
 // ==========================================
@@ -651,18 +555,21 @@ function subscribeAdminRealtimeChat(ticketCode) {
 document.addEventListener('DOMContentLoaded', () => {
     checkExistingSession();
 
-    // Listen for session expiry (token refresh failure, manual signout from other tab, etc.)
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT' || (event === 'TOKEN_REFRESHED' && !session)) {
-            window._adminRole = null;
-            adminRole = null;
-            if (adminPresenceChannel) {
-                supabaseClient.removeChannel(adminPresenceChannel);
-                adminPresenceChannel = null;
+    if (sessionCheckTimer) clearInterval(sessionCheckTimer);
+    sessionCheckTimer = setInterval(async function() {
+        try {
+            const data = await apiFetch('/session.php');
+            if (!data || !data.session) {
+                window._adminRole = null;
+                adminRole = null;
+                stopAdminPresence();
+                const loginModal = document.getElementById('loginModal');
+                if (loginModal) loginModal.classList.remove('hidden');
+                showToast('Sesi login berakhir. Silakan masuk kembali.', 'error');
+                clearInterval(sessionCheckTimer);
             }
-            const loginModal = document.getElementById('loginModal');
-            if (loginModal) loginModal.classList.remove('hidden');
-            showToast('Sesi login berakhir. Silakan masuk kembali.', 'error');
+        } catch (err) {
+            // silent
         }
-    });
+    }, 60000);
 });

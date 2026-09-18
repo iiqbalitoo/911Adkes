@@ -102,23 +102,28 @@ window.__onTurnstileSuccess = function(token) { turnstileToken = token; };
 window.__onTurnstileExpired = function() { turnstileToken = ''; };
 window.__onTurnstileError = function() { turnstileToken = ''; };
 
-const SUPABASE_CONFIG_BASE = {
-    functionsUrl: (typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG.URL : '') + '/functions/v1'
-};
+// Verifikasi token CAPTCHA via API sebelum submit.
+// Catatan: jika sitekey belum diganti, CAPTCHA dilewati untuk memudahkan testing.
+function isCaptchaConfigured() {
+    const widget = document.getElementById('turnstileWidget');
+    if (!widget) return false;
+    const sitekey = widget.getAttribute('data-sitekey') || '';
+    return sitekey !== '' && sitekey !== 'GANTI_DENGAN_TURNSTILE_SITE_KEY';
+}
 
-// Verifikasi token CAPTCHA via edge function sebelum submit.
 async function verifyCaptcha() {
+    if (!isCaptchaConfigured()) {
+        return { ok: true };
+    }
     if (typeof turnstileToken !== 'string' || turnstileToken === '') {
         return { ok: false, message: 'Selesaikan verifikasi manusia (CAPTCHA) dulu.' };
     }
     try {
-        const resp = await fetch(SUPABASE_CONFIG_BASE.functionsUrl + '/verify-captcha', {
+        const data = await apiFetch('/verify-captcha.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token: turnstileToken })
+            body: { token: turnstileToken }
         });
-        const data = await resp.json().catch(function() { return {}; });
-        if (!resp.ok || !data.ok) {
+        if (!data || !data.ok) {
             return { ok: false, message: 'Verifikasi CAPTCHA gagal. Muat ulang halaman lalu coba lagi.' };
         }
         return { ok: true };
@@ -192,8 +197,9 @@ async function submitLaporan(event) {
         // Path lampiran = <ticket_code>/lampiran_... dan policy storage
         // memvalidasi kode tiket benar2 ada sebelum object diterima.
 
-        const { data: ticketData, error: insertError } = await supabaseClient
-            .rpc('submit_ticket', {
+        const ticketData = await apiFetch('/submit-ticket.php', {
+            method: 'POST',
+            body: {
                 p_full_name: name,
                 p_email: email,
                 p_faculty: faculty,
@@ -202,17 +208,15 @@ async function submitLaporan(event) {
                 p_title: title,
                 p_description: description,
                 p_attachment_url: null
-            });
+            }
+        });
 
-        if (insertError) {
-            throw insertError;
-        }
-        if (!ticketData || !Array.isArray(ticketData) || ticketData.length === 0 || !ticketData[0].ticket_code || !ticketData[0].verification_code) {
+        if (!ticketData || !ticketData.ticket_code || !ticketData.verification_code) {
             throw new Error('Gagal memproses tiket dari server.');
         }
 
-        const ticketCode = ticketData[0].ticket_code.trim().toUpperCase();
-        const verificationPin = ticketData[0].verification_code.trim();
+        const ticketCode = ticketData.ticket_code.trim().toUpperCase();
+        const verificationPin = ticketData.verification_code.trim();
 
         // Upload lampiran (kalau ada) SEKARANG, setelah tiket valid.
         if (fileInput.files.length > 0) {
@@ -228,30 +232,19 @@ async function submitLaporan(event) {
             if (!expectedSig || !expectedSig.every((b, i) => sig[i] === b)) {
                 throw new Error('Isi file tidak cocok dengan ekstensinya. Gunakan file asli.');
             }
-            const randomSuffix = Math.random().toString(36).substring(2, 8);
-            const fileName = `lampiran_${Date.now()}_${randomSuffix}.${fileExt}`;
-            const filePath = `${ticketCode}/${fileName}`;
 
-            const { error: uploadError } = await supabaseClient.storage
-                .from('attachments')
-                .upload(filePath, file);
-
-            if (uploadError) {
+            try {
+                const form = new FormData();
+                form.append('ticket_code', ticketCode);
+                form.append('email', email);
+                form.append('file', file);
+                const attachData = await apiFetch('/attach-file.php', { method: 'POST', body: form });
+                attachmentUrl = attachData.attachment_url;
+            } catch (attachErr) {
                 // Tiket sudah dibuat; lampiran gagal upload = aduan tetap terkirim
                 // tanpa lampiran. Beri tahu user, jangan gagalkan aduan.
+                console.error('Gagal mengunggah lampiran:', attachErr);
                 showToast('Lampiran gagal diunggah, aduan tetap terkirim tanpa lampiran.', 'error');
-            } else {
-                // Simpan object path; admin membuat signed URL setelah login.
-                attachmentUrl = filePath;
-                // Catat path lampiran ke tiket lewat RPC khusus anon-safe:
-                // hanya boleh attach ke tiket milik email yang sama, dan sekali saja.
-                const { error: attachError } = await supabaseClient
-                    .rpc('public_attach_file', { p_ticket_code: ticketCode, p_email: email, p_file_path: filePath });
-                if (attachError) {
-                    console.error('Gagal mencatat lampiran:', attachError);
-                    supabaseClient.storage.from('attachments').remove([filePath]).catch(function() {});
-                    showToast('Lampiran terunggah namun gagal dicatat. Aduan tetap terkirim.', 'error');
-                }
             }
         }
         generatedTicketCode = ticketCode;
@@ -267,10 +260,7 @@ async function submitLaporan(event) {
 
     } catch (err) {
         console.error('Error submitting:', err);
-        const detail = err?.status === 404 || err?.code === 'PGRST202'
-            ? 'Fungsi database submit_ticket belum tersedia. Jalankan ulang SQL migration di Supabase.'
-            : 'Gagal mengirim laporan: ' + err.message;
-        showToast(detail, 'error');
+        showToast('Gagal mengirim laporan: ' + err.message, 'error');
     } finally {
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = `<span>Kirim Laporan & Buat Tiket</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
@@ -299,10 +289,17 @@ async function trackLaporan(event) {
     stopTrackPolling();
 
     try {
-        const { data: tickets, error } = await supabaseClient
-            .rpc('public_get_ticket', { p_ticket_code: ticketCodeInput, p_verification: trackPin });
+        let ticket = null;
+        try {
+            ticket = await apiFetch('/get-ticket.php', {
+                method: 'POST',
+                body: { p_ticket_code: ticketCodeInput, p_verification: trackPin }
+            });
+        } catch (lookupErr) {
+            ticket = null;
+        }
 
-        if (error || !tickets || tickets.length === 0) {
+        if (!ticket) {
             resultContainer.innerHTML = `
                 <div class="p-4 bg-red-50 border border-red-100 rounded-2xl text-xs text-red-600 font-semibold text-center">
                     Kode Tiket atau PIN tidak cocok. Pastikan keduanya benar.
@@ -311,8 +308,6 @@ async function trackLaporan(event) {
             resultContainer.classList.remove('hidden');
             return;
         }
-
-        const ticket = tickets[0];
         lastKnownStatus = ticket.status;
         activeTrackPin = trackPin;
 
@@ -401,12 +396,14 @@ async function sendUserMessageDirect(ticketCode) {
     input.value = '';
 
     try {
-        const { error } = await supabaseClient.rpc('public_send_message', {
-            p_ticket_code: ticketCode,
-            p_verification: activeTrackPin,
-            p_message: messageText
+        await apiFetch('/send-message.php', {
+            method: 'POST',
+            body: {
+                p_ticket_code: ticketCode,
+                p_verification: activeTrackPin,
+                p_message: messageText
+            }
         });
-        if (error) throw error;
     } catch (err) {
         console.error('Gagal kirim pesan mahasiswa:', err);
         showToast('Gagal mengirim pesan: ' + err.message, 'error');
@@ -420,10 +417,10 @@ async function loadUserMessages(ticketCode, verification) {
     if (!chatList) return;
 
     try {
-        const { data: messages, error } = await supabaseClient
-            .rpc('public_get_messages', { p_ticket_code: ticketCode, p_verification: verification });
-
-        if (error) throw error;
+        const messages = await apiFetch('/get-messages.php', {
+            method: 'POST',
+            body: { p_ticket_code: ticketCode, p_verification: verification }
+        });
 
         if (!messages || messages.length === 0) {
             chatList.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs">Belum ada percakapan. Ketik pesan di bawah untuk memulai diskusi dengan admin.</div>`;
@@ -511,11 +508,13 @@ function startTrackPolling(ticketCode, trackPin) {
         const pollSignal = activePollAbort.signal;
 
         try {
-            const { data: tickets } = await supabaseClient
-                .rpc('public_get_ticket', { p_ticket_code: ticketCode, p_verification: trackPin }, { signal: pollSignal });
+            const fresh = await apiFetch('/get-ticket.php', {
+                method: 'POST',
+                body: { p_ticket_code: ticketCode, p_verification: trackPin },
+                signal: pollSignal
+            });
             if (pollSignal.aborted) return;
-            if (tickets && tickets[0]) {
-                const fresh = tickets[0];
+            if (fresh) {
                 if (fresh.status !== lastKnownStatus) {
                     lastKnownStatus = fresh.status;
                     notifyMe('Status Tiket ' + ticketCode, 'Sekarang: ' + ({ 'PENDING':'Pending', 'IN_REVIEW':'Ditinjau', 'AUDIENSI':'Audensi', 'RESOLVED':'Selesai', 'REJECTED':'Ditolak' }[fresh.status] || fresh.status));
@@ -617,10 +616,10 @@ async function loadLocalTicketHistory() {
         const myPins = myTickets.map(function(code) {
             return pinMap[String(code).toUpperCase()] || '';
         });
-        const { data: tickets, error } = await supabaseClient
-            .rpc('public_get_my_tickets', { p_codes: myTickets, p_pins: myPins });
-
-        if (error) throw error;
+        const tickets = await apiFetch('/get-my-tickets.php', {
+            method: 'POST',
+            body: { p_codes: myTickets, p_pins: myPins }
+        });
 
         if (!tickets || tickets.length === 0) {
             listEl.innerHTML = `<div class="text-[11px] text-slate-400 italic">Tidak ada data tiket aktif di perangkat ini.</div>`;
@@ -724,7 +723,7 @@ function closeSuccessModal() {
 
 
 // ==========================================
-// 6. REALTIME ADMIN PRESENCE LISTENER
+// 6. STATUS ONLINE TIM ADKESMA (POLLING)
 // ==========================================
 function initAdminPresenceListener() {
     const dotStatus = document.getElementById('adminDotStatus');
@@ -732,28 +731,26 @@ function initAdminPresenceListener() {
     
     if (!dotStatus || !textStatus) return;
 
-    const presenceChannel = supabaseClient.channel('adkesma_admin_presence');
+    async function refreshPresence() {
+        let isOnline = false;
+        try {
+            const data = await apiFetch('/admin/presence.php');
+            isOnline = !!(data && data.online);
+        } catch (err) {
+            isOnline = false;
+        }
 
-    presenceChannel
-        .on('presence', { event: 'sync' }, () => {
-            const state = presenceChannel.presenceState();
-            const all = Object.values(state).flat();
-            // Hanya anggap "online" entri yang baru di-track (< 5 menit) — mencegah indikator basi.
-            const now = Date.now();
-            const activeAdmins = all.filter(function(p) {
-                return p && p.online_at && (now - new Date(p.online_at).getTime()) < 5 * 60 * 1000;
-            });
-            const isOnline = activeAdmins.length > 0;
+        if (isOnline) {
+            dotStatus.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+            textStatus.innerHTML = "Tim Adkesma: <strong class='text-emerald-700'>Online / Standby</strong>";
+        } else {
+            dotStatus.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+            textStatus.innerHTML = "Tim Adkesma: <span class='text-slate-500'>Offline (Pesan dibalas berkala)</span>";
+        }
+    }
 
-            if (isOnline) {
-                dotStatus.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-                textStatus.innerHTML = "Tim Adkesma: <strong class='text-emerald-700'>Online / Standby</strong>";
-            } else {
-                dotStatus.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
-                textStatus.innerHTML = "Tim Adkesma: <span class='text-slate-500'>Offline (Pesan dibalas berkala)</span>";
-            }
-        })
-        .subscribe();
+    refreshPresence();
+    setInterval(refreshPresence, 30000);
 }
 
 // ==========================================

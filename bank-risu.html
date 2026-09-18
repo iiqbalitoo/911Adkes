@@ -14,7 +14,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="assets/app.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous"></script>
     <script src="assets/js/shared.js"></script>
     <style>
         .anim-fade-in { animation: fadeIn 0.4s ease-out; }
@@ -138,8 +137,6 @@
             toggleMobileMenu();
         }
 
-        const supabaseClient = window.supabaseClient;
-
         const fallbackDocs = [
             {
                 type: 'bank_isu',
@@ -234,15 +231,10 @@
 
             let docs = null;
             try {
-                const { data, error } = await supabaseClient
-                    .from('public_documents')
-                    .select('*')
-                    .eq('is_active', true)
-                    .order('sort_order')
-                    .order('created_at', { ascending: false });
-                if (!error && data && data.length > 0) docs = data;
+                const data = await apiFetch('/public-documents.php');
+                if (data && data.length > 0) docs = data;
             } catch (err) {
-                console.warn('Gagal memuat dokumen dari Supabase, pakai fallback.', err);
+                console.warn('Gagal memuat dokumen dari API, pakai fallback.', err);
             }
 
             renderDocs(docs || fallbackDocs);

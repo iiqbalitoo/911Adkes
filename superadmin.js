@@ -1,15 +1,9 @@
-// ==========================================
-// SUPERADMIN DASHBOARD
-// Ekstrak dari superadmin.html (inline JS) untuk CSP strict.
-// ==========================================
-
-const supabaseClient = window.supabaseClient;
 let allTickets = [];
 let filteredIds = [];
-let adminPresenceChannel = null;
 let superadminPage = 0;
 const SUPERADMIN_PAGE_SIZE = 50;
-let saRole = null; // diset dari respons RPC, bukan window object (anti-spoof)
+let saRole = null;
+let saPresenceTimer = null;
 
 async function loginSuperadmin(e) {
     e.preventDefault();
@@ -21,18 +15,12 @@ async function loginSuperadmin(e) {
     btnLogin.disabled = true;
     btnLogin.innerText = 'Memverifikasi...';
     try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        const data = await apiFetch('/login.php', {
+            method: 'POST',
+            body: { email: email, password: password }
+        });
         if (!data?.session?.user?.id) throw new Error('Sesi login tidak valid. Silakan coba lagi.');
-
-        const { data: adminCheck, error: adminError } = await supabaseClient
-            .from('admin_users')
-            .select('role')
-            .eq('user_id', data.session.user.id)
-            .maybeSingle();
-        if (adminError) throw adminError;
-        if (!adminCheck) throw new Error('Akun ini tidak terdaftar sebagai admin.');
-        if (adminCheck.role !== 'superadmin') throw new Error('Akses ditolak. Hanya superadmin yang bisa masuk.');
+        if (data.session.role !== 'superadmin') throw new Error('Akses ditolak. Hanya superadmin yang bisa masuk.');
 
         saRole = 'superadmin';
 
@@ -51,22 +39,15 @@ async function loginSuperadmin(e) {
 
 async function checkExistingSession() {
     try {
-        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
-        if (sessionError) throw sessionError;
-        if (!session) return;
-        const { data: adminCheck, error: adminError } = await supabaseClient
-            .from('admin_users')
-            .select('role')
-            .eq('user_id', session.user.id)
-            .maybeSingle();
-        if (adminError) throw adminError;
-        if (adminCheck && adminCheck.role === 'superadmin') {
+        const data = await apiFetch('/session.php');
+        if (!data || !data.session) return;
+        if (data.session.role === 'superadmin') {
             saRole = 'superadmin';
             document.getElementById('superadminLoginModal').classList.add('hidden');
             initAdminPresence();
             loadSuperadminData();
         } else {
-            await supabaseClient.auth.signOut();
+            await apiFetch('/logout.php', { method: 'POST' });
         }
     } catch (err) {
         console.error('Session check gagal:', err);
@@ -75,21 +56,18 @@ async function checkExistingSession() {
 }
 
 function initAdminPresence() {
-    if (adminPresenceChannel) return;
-    adminPresenceChannel = supabaseClient.channel('adkesma_admin_presence', {
-        config: { presence: { key: 'sa_session_' + Math.random().toString(36).substring(2, 9) } }
-    });
-    adminPresenceChannel.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-            await adminPresenceChannel.track({ online_at: new Date().toISOString(), role: 'Superadmin' });
-        }
-    });
+    if (saPresenceTimer) return;
+    function heartbeat() {
+        apiFetch('/admin/presence.php', { method: 'POST' }).catch(function() {});
+    }
+    heartbeat();
+    saPresenceTimer = setInterval(heartbeat, 30000);
 }
 
 async function logoutSuperadmin() {
-    await supabaseClient.auth.signOut();
+    try { await apiFetch('/logout.php', { method: 'POST' }); } catch (err) {}
     saRole = null;
-    if (adminPresenceChannel) { supabaseClient.removeChannel(adminPresenceChannel); adminPresenceChannel = null; }
+    if (saPresenceTimer) { clearInterval(saPresenceTimer); saPresenceTimer = null; }
     document.getElementById('superadminTableBody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Sesi berakhir.</td></tr>';
     document.getElementById('superadminLoginModal').classList.remove('hidden');
 }
@@ -116,23 +94,16 @@ function resetFilter() {
     loadSuperadminData();
 }
 
-function applyServerFilters(query, filters) {
-    if (filters.dateFrom) query = query.gte('created_at', filters.dateFrom);
-    if (filters.dateTo) {
-        const end = new Date(filters.dateTo);
-        end.setDate(end.getDate() + 1);
-        query = query.lt('created_at', end.toISOString());
-    }
-    if (filters.faculty) query = query.eq('faculty', filters.faculty);
-    if (filters.category) query = query.eq('category', filters.category);
-    if (filters.status) query = query.eq('status', filters.status);
-    if (filters.search) {
-        const term = filters.search.replace(/[,()%_\\]/g, ' ').trim();
-        if (term) {
-            query = query.or(`ticket_code.ilike.%${term}%,full_name.ilike.%${term}%,title.ilike.%${term}%`);
-        }
-    }
-    return query;
+function buildQueryParams(filters) {
+    const params = new URLSearchParams();
+    params.set('page', String(superadminPage));
+    if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+    if (filters.dateTo) params.set('dateTo', filters.dateTo);
+    if (filters.faculty) params.set('faculty', filters.faculty);
+    if (filters.category) params.set('category', filters.category);
+    if (filters.status) params.set('status', filters.status);
+    if (filters.search) params.set('search', filters.search);
+    return params.toString();
 }
 
 async function loadSuperadminData() {
@@ -141,39 +112,26 @@ async function loadSuperadminData() {
     clearSelection();
     try {
         const filters = getFilters();
-        const countQuery = applyServerFilters(supabaseClient.from('tickets').select('id', { count: 'exact', head: true }), filters);
-        const dataQuery = applyServerFilters(supabaseClient.from('tickets').select('*'), filters);
-        const { count } = await countQuery;
-        const { data, error } = await dataQuery.order('created_at', { ascending: false }).range(superadminPage * SUPERADMIN_PAGE_SIZE, (superadminPage + 1) * SUPERADMIN_PAGE_SIZE - 1);
-        if (error) throw error;
-        allTickets = data || [];
+        const qs = buildQueryParams(filters);
+        const data = await apiFetch('/admin/tickets.php?' + qs);
+        const tickets = data.tickets || [];
+        const count = data.total || 0;
+        allTickets = tickets;
+        filteredIds = allTickets.map(t => t.id);
 
-        const filtered = allTickets;
-        filteredIds = filtered.map(t => t.id);
+        document.getElementById('saStatTotal').innerText = count;
+        const sc = data.status_counts || {};
+        document.getElementById('saStatPending').innerText = sc.PENDING || 0;
+        document.getElementById('saStatProcess').innerText = (sc.IN_REVIEW || 0) + (sc.AUDIENSI || 0);
+        document.getElementById('saStatResolved').innerText = sc.RESOLVED || 0;
+        document.getElementById('saStatRejected').innerText = sc.REJECTED || 0;
 
-        const allCount = count || 0;
-        document.getElementById('saStatTotal').innerText = allCount;
-        document.getElementById('saStatPending').innerText = '-';
-        document.getElementById('saStatProcess').innerText = '-';
-        document.getElementById('saStatResolved').innerText = '-';
-        document.getElementById('saStatRejected').innerText = '-';
-
-        if (allCount > 0) {
-            const { data: stats } = await supabaseClient.from('tickets').select('status');
-            if (stats) {
-                document.getElementById('saStatPending').innerText = stats.filter(t => t.status === 'PENDING').length;
-                document.getElementById('saStatProcess').innerText = stats.filter(t => t.status === 'IN_REVIEW' || t.status === 'AUDIENSI').length;
-                document.getElementById('saStatResolved').innerText = stats.filter(t => t.status === 'RESOLVED').length;
-                document.getElementById('saStatRejected').innerText = stats.filter(t => t.status === 'REJECTED').length;
-            }
-        }
-
-        if (filtered.length === 0) {
+        if (allTickets.length === 0) {
             tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Tidak ada data yang cocok dengan filter.</td></tr>';
             return;
         }
 
-        tbody.innerHTML = filtered.map((t) => {
+        tbody.innerHTML = allTickets.map((t) => {
             const badgeColor = {
                 'PENDING': 'bg-amber-100 text-amber-800',
                 'IN_REVIEW': 'bg-blue-100 text-blue-800',
@@ -206,7 +164,7 @@ async function loadSuperadminData() {
             `;
         }).join('');
 
-        const totalPages = Math.ceil((count || 0) / SUPERADMIN_PAGE_SIZE);
+        const totalPages = Math.ceil(count / SUPERADMIN_PAGE_SIZE);
         tbody.innerHTML += `<tr><td colspan="7" class="p-3 text-center text-xs text-slate-400">Halaman ${superadminPage + 1} dari ${totalPages || 1}${superadminPage > 0 ? ' · <button onclick="superadminPage--; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">← Sebelumnya</button>' : ''}${superadminPage + 1 < totalPages ? ' · <button onclick="superadminPage++; loadSuperadminData()" class="text-brand-700 font-bold hover:underline">Selanjutnya →</button>' : ''}</td></tr>`;
     } catch (err) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-red-500 text-xs">Gagal memuat data: ' + escapeHtml(err.message) + '</td></tr>';
@@ -244,47 +202,13 @@ async function batchUpdateStatus() {
     const status = document.getElementById('batchStatusSelect').value;
     if (!confirm('Ubah status ' + ids.length + ' tiket menjadi ' + status + '?')) return;
     try {
-        const results = await Promise.all(ids.map(id => supabaseClient.rpc('admin_update_ticket', {
-            p_ticket_id: id,
-            p_status: status,
-            p_admin_notes: null
-        })));
-        const failed = results.find(result => result.error);
-        if (failed) throw failed.error;
+        for (const id of ids) {
+            await apiFetch('/admin/update-ticket.php', {
+                method: 'POST',
+                body: { p_ticket_id: id, p_status: status, p_admin_notes: null }
+            });
+        }
         showToast(ids.length + ' tiket berhasil diubah ke ' + status, 'success');
-        clearSelection();
-        loadSuperadminData();
-    } catch (err) {
-        showToast('Gagal: ' + err.message, 'error');
-    }
-}
-
-async function deleteTicketAndMessages(id) {
-    const { data: t } = await supabaseClient.from('tickets').select('ticket_code, attachment_url').eq('id', id).single();
-    if (t && t.ticket_code) {
-        await supabaseClient.from('messages').delete().eq('ticket_code', t.ticket_code);
-    }
-    const { error } = await supabaseClient.from('tickets').delete().eq('id', id);
-    if (error) throw error;
-    if (t && t.attachment_url) {
-        const marker = '/attachments/';
-        const markerIndex = t.attachment_url.indexOf(marker);
-        const objectPath = markerIndex >= 0
-            ? decodeURIComponent(t.attachment_url.slice(markerIndex + marker.length).split('?')[0])
-            : t.attachment_url;
-        const { error: storageError } = await supabaseClient.storage.from('attachments').remove([objectPath]);
-        if (storageError) throw storageError;
-    }
-}
-
-async function batchDelete() {
-    if (!checkSaRole()) return;
-    const ids = getSelectedIds();
-    if (!ids.length) return;
-    if (!confirm('Hapus PERMANEN ' + ids.length + ' tiket? Semua chat terkait juga akan dihapus?')) return;
-    try {
-        for (const id of ids) { await deleteTicketAndMessages(id); }
-        showToast(ids.length + ' tiket + chat berhasil dihapus!', 'success');
         clearSelection();
         loadSuperadminData();
     } catch (err) {
@@ -296,8 +220,29 @@ async function hapus(id) {
     if (!checkSaRole()) return;
     if (!confirm('Hapus tiket + semua chat secara PERMANEN?')) return;
     try {
-        await deleteTicketAndMessages(id);
+        await apiFetch('/admin/delete-ticket.php', {
+            method: 'POST',
+            body: { ids: [id] }
+        });
         showToast('Tiket berhasil dihapus!', 'success');
+        loadSuperadminData();
+    } catch (err) {
+        showToast('Gagal: ' + err.message, 'error');
+    }
+}
+
+async function batchDelete() {
+    if (!checkSaRole()) return;
+    const ids = getSelectedIds();
+    if (!ids.length) return;
+    if (!confirm('Hapus PERMANEN ' + ids.length + ' tiket? Semua chat terkait juga akan dihapus?')) return;
+    try {
+        await apiFetch('/admin/delete-ticket.php', {
+            method: 'POST',
+            body: { ids: ids }
+        });
+        showToast(ids.length + ' tiket + chat berhasil dihapus!', 'success');
+        clearSelection();
         loadSuperadminData();
     } catch (err) {
         showToast('Gagal: ' + err.message, 'error');
@@ -310,24 +255,28 @@ async function exportFilteredCSV() {
     let exportPage = 0;
     const exportRows = [];
     while (true) {
-        const exportQuery = applyServerFilters(supabaseClient.from('tickets').select('*'), filters);
-        const { data, error } = await exportQuery
-            .order('created_at', { ascending: false })
-            .range(exportPage * SUPERADMIN_PAGE_SIZE, (exportPage + 1) * SUPERADMIN_PAGE_SIZE - 1);
-        if (error) { showToast('Gagal menyiapkan ekspor: ' + error.message, 'error'); return; }
-        exportRows.push(...(data || []));
-        if (!data || data.length < SUPERADMIN_PAGE_SIZE) break;
+        const params = buildQueryParams(filters);
+        const url = '/admin/tickets.php?' + params.replace('page=' + superadminPage, 'page=' + exportPage);
+        let pageData;
+        try {
+            pageData = await apiFetch(url);
+        } catch (err) {
+            showToast('Gagal menyiapkan ekspor: ' + err.message, 'error');
+            return;
+        }
+        const data = pageData.tickets || [];
+        exportRows.push(...data);
+        if (data.length < SUPERADMIN_PAGE_SIZE) break;
         exportPage++;
     }
-    const visible = exportRows;
-    if (!visible.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
+    if (!exportRows.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
     function csvSafe(v) {
         var s = String(v ?? '');
         if (s.match(/^[=+\-@\t\r]/)) s = "'" + s;
         return '"' + s.replace(/"/g, '""') + '"';
     }
     const rows = [["Kode Tiket","Tanggal","Nama","Fakultas","Prodi","Kategori","Judul","Status"]];
-    visible.forEach(t => {
+    exportRows.forEach(t => {
         rows.push([
             t.ticket_code,
             new Date(t.created_at).toLocaleDateString('id-ID'),
@@ -348,7 +297,7 @@ async function exportFilteredCSV() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(visible.length + ' tiket diekspor!', 'success');
+    showToast(exportRows.length + ' tiket diekspor!', 'success');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
