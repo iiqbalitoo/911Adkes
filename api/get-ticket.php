@@ -28,10 +28,11 @@ $ticket = $stmt->fetch();
 if (!$ticket) {
     $stmt = $pdo->prepare('INSERT INTO ticket_access_attempts (id, ticket_code, attempted_at) VALUES (?, ?, NOW())');
     $stmt->execute([generateUUID(), $ticketCode]);
+    // Cleanup baris tua JANGAN hanya saat tiket ketemu — kalau tidak, spammer
+    // mengunci tabel rate-limit secara permanen.
+    $pdo->prepare('DELETE FROM ticket_access_attempts WHERE attempted_at <= DATE_SUB(NOW(), INTERVAL 1 DAY)')->execute();
     jsonError('Kode tiket atau PIN tidak cocok.', 401);
 }
-
-$pdo->prepare('DELETE FROM ticket_access_attempts WHERE UPPER(TRIM(ticket_code)) = UPPER(?) AND attempted_at <= DATE_SUB(NOW(), INTERVAL 1 DAY)')->execute([$ticketCode]);
 
 jsonResponse([
     'ticket_code'  => $ticket['ticket_code'],

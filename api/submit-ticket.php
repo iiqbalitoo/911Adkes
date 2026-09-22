@@ -83,7 +83,8 @@ try {
     $pdo->commit();
 } catch (Exception $e) {
     $pdo->rollBack();
-    jsonError('Gagal menyimpan tiket: ' . $e->getMessage(), 500);
+    error_log('Submit ticket error: ' . $e->getMessage());
+    jsonError('Gagal menyimpan tiket. Silakan coba lagi.', 500);
 }
 
 sendTicketNotification([

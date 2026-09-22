@@ -14,7 +14,10 @@ function jsonError(string $message, int $status = 400): void {
 
 function sanitize(?string $str): string {
     if ($str === null) return '';
-    return htmlspecialchars(trim($str), ENT_QUOTES, 'UTF-8');
+    // TRIM SAJA. Jangan escape di sini: output di-escape saat render (escapeHtml
+    // di JS / htmlspecialchars di template email). Escape di input bikin teks
+    // tersimpan double-escaped ke DB ("&" jadi "&amp;" permanen).
+    return trim($str);
 }
 
 function generateTicketCode(PDO $pdo): string {

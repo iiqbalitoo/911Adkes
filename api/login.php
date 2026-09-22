@@ -14,13 +14,23 @@ if (!$email || !$password) {
     jsonError('Email dan password wajib diisi', 400);
 }
 
+$limStmt = $pdo->prepare('SELECT COUNT(*) as cnt FROM login_attempts WHERE email = ? AND attempted_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
+$limStmt->execute([strtolower($email)]);
+if ((int)$limStmt->fetch()['cnt'] >= 10) {
+    jsonError('Terlalu banyak percobaan. Coba lagi dalam beberapa menit.', 429);
+}
+
 $stmt = $pdo->prepare('SELECT id, email, password_hash, role FROM admin_users WHERE email = ? LIMIT 1');
 $stmt->execute([$email]);
 $admin = $stmt->fetch();
 
 if (!$admin || !password_verify($password, $admin['password_hash'])) {
+    $pdo->prepare('INSERT INTO login_attempts (id, email, attempted_at) VALUES (?, ?, NOW())')
+        ->execute([generateUUID(), strtolower($email)]);
     jsonError('Email atau password salah', 401);
 }
+
+$pdo->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([strtolower($email)]);
 
 session_regenerate_id(true);
 $_SESSION['admin_id']    = $admin['id'];

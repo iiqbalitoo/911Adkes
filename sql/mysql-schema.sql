@@ -95,6 +95,14 @@ CREATE TABLE IF NOT EXISTS `public_documents` (
   UNIQUE KEY `uq_public_documents_url` (`url`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `login_attempts` (
+  `id` CHAR(36) NOT NULL DEFAULT (UUID()),
+  `email` VARCHAR(255) NOT NULL,
+  `attempted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_login_attempts_email_at` (`email`, `attempted_at` DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================================

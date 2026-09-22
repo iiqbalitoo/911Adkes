@@ -11,10 +11,11 @@ if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
 
 $ticketCode = strtoupper(sanitize($_POST['ticket_code'] ?? ''));
 $email = strtolower(sanitize($_POST['email'] ?? ''));
+$verification = sanitize($_POST['verification'] ?? '');
 $file = $_FILES['file'];
 
-if (!$ticketCode || !$email) {
-    jsonError('ticket_code dan email wajib diisi.', 400);
+if (!$ticketCode || !$email || !$verification) {
+    jsonError('ticket_code, email, dan PIN wajib diisi.', 400);
 }
 if (!preg_match('/^[0-9]+@mahasiswa\.upnvj\.ac\.id$/', $email)) {
     jsonError('Email tidak valid.', 400);
@@ -38,7 +39,14 @@ if (!isset($allowedMime[$mime])) {
 }
 $ext = $allowedMime[$mime];
 
-$stmt = $pdo->prepare('SELECT ticket_code, email, status, attachment_url, created_at FROM tickets WHERE UPPER(TRIM(ticket_code)) = UPPER(?) LIMIT 1');
+$stmt = $pdo->prepare('SELECT COUNT(*) as cnt FROM ticket_access_attempts WHERE UPPER(TRIM(ticket_code)) = UPPER(?) AND attempted_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
+$stmt->execute([$ticketCode]);
+$failedAttempts = $stmt->fetch()['cnt'];
+if ($failedAttempts >= 10) {
+    jsonError('Terlalu banyak percobaan. Coba lagi dalam beberapa menit.', 429);
+}
+
+$stmt = $pdo->prepare('SELECT ticket_code, email, status, attachment_url, created_at, verification_code FROM tickets WHERE UPPER(TRIM(ticket_code)) = UPPER(?) LIMIT 1');
 $stmt->execute([$ticketCode]);
 $ticket = $stmt->fetch();
 
@@ -46,7 +54,14 @@ if (!$ticket) {
     jsonError('Kode tiket tidak ditemukan.', 404);
 }
 if (strtolower($ticket['email']) !== $email) {
+    $stmt = $pdo->prepare('INSERT INTO ticket_access_attempts (id, ticket_code, attempted_at) VALUES (?, ?, NOW())');
+    $stmt->execute([generateUUID(), $ticketCode]);
     jsonError('Lampiran hanya untuk tiket milik email yang sama.', 403);
+}
+if ($ticket['verification_code'] !== $verification) {
+    $stmt = $pdo->prepare('INSERT INTO ticket_access_attempts (id, ticket_code, attempted_at) VALUES (?, ?, NOW())');
+    $stmt->execute([generateUUID(), $ticketCode]);
+    jsonError('PIN tidak valid.', 401);
 }
 if (!empty($ticket['attachment_url'])) {
     jsonError('Tiket ini sudah memiliki lampiran.', 409);

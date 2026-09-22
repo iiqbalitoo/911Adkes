@@ -8,7 +8,7 @@ requireMethod('POST');
 $data = getJsonInput();
 $ticketCode = sanitize($data['p_ticket_code'] ?? '');
 $verification = sanitize($data['p_verification'] ?? '');
-$message = sanitize($data['p_message'] ?? '');
+$message = trim((string)($data['p_message'] ?? ''));
 
 if (!$ticketCode || !$verification || !$message) {
     jsonError('Kode tiket, PIN, dan pesan wajib diisi.', 400);
@@ -47,16 +47,17 @@ if ($hourlyCount >= 30) {
 $pdo->prepare('DELETE FROM ticket_access_attempts WHERE UPPER(TRIM(ticket_code)) = UPPER(?)')->execute([$ticketCode]);
 
 try {
-    $stmt = $pdo->prepare('INSERT INTO messages (id, ticket_code, sender_type, sender_name, message, created_at) VALUES (?, ?, ?, ?, ?, NOW())');
-    $stmt->execute([
-        generateUUID(),
-        $ticket['ticket_code'],
-        'student',
-        'Mahasiswa Pelapor',
-        $message
-    ]);
-} catch (Exception $e) {
-    jsonError('Gagal menyimpan pesan: ' . $e->getMessage(), 500);
-}
+     $stmt = $pdo->prepare('INSERT INTO messages (id, ticket_code, sender_type, sender_name, message, created_at) VALUES (?, ?, ?, ?, ?, NOW())');
+     $stmt->execute([
+         generateUUID(),
+         $ticket['ticket_code'],
+         'student',
+         'Mahasiswa Pelapor',
+         $message
+     ]);
+ } catch (Exception $e) {
+     error_log('Send message error: ' . $e->getMessage());
+     jsonError('Gagal menyimpan pesan. Silakan coba lagi.', 500);
+ }
 
 jsonResponse(['sent' => true], 201);

@@ -46,7 +46,7 @@
                 </div>
                 <div>
                     <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="adminPasswordInput" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all" required>
+                    <input type="password" id="adminPasswordInput" placeholder="••••••••" class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all" required>
                 </div>
                 <p id="loginErrorMsg" aria-live="assertive" class="text-xs text-red-600 font-bold hidden"></p>
                 <button type="submit" id="btnLoginAdmin" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5">
@@ -74,7 +74,7 @@
                     Keluar
                 </button>
                 <a href="index.html" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-200 px-4 py-2.5 rounded-xl text-slate-700 transition shadow-sm hover:shadow-md hover:-translate-y-0.5">
-                    Buka web utama â†—
+                    Buka web utama ↗
                 </a>
             </div>
         </div>
@@ -161,14 +161,15 @@
                             <th scope="col" class="p-4 pl-6">Kode Tiket</th>
                             <th scope="col" class="p-4">Tanggal Masuk</th>
                             <th scope="col" class="p-4">Pelapor & Kontak</th>
-                            <th scope="col" class="p-4">Kategori & Judul</th>
+                             <th scope="col" class="p-4">Kategori</th>
+                             <th scope="col" class="p-4">Judul</th>
                             <th scope="col" class="p-4">Status</th>
                             <th scope="col" class="p-4 pr-6 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="ticketTableBody" class="divide-y divide-slate-100">
                         <tr>
-                            <td colspan="6" class="p-10 text-center text-slate-400 font-medium">Memuat data aduan...</td>
+                            <td colspan="7" class="p-10 text-center text-slate-400 font-medium">Memuat data aduan...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -180,7 +181,7 @@
     <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300">
         <div class="glass-panel bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl relative transform transition-transform scale-100">
             <!-- Tombol Close Modal -->
-            <button onclick="closeModal()" aria-label="Tutup detail tiket" class="absolute top-6 right-6 text-slate-400 hover:text-red-500 font-bold text-lg bg-slate-100 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">Ã—</button>
+            <button onclick="closeModal()" aria-label="Tutup detail tiket" class="absolute top-6 right-6 text-slate-400 hover:text-red-500 font-bold text-lg bg-slate-100 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">×</button>
 
             <!-- Badge Header -->
             <div class="flex items-center gap-2 mb-4">
@@ -214,7 +215,7 @@
                 <div id="modalAttachmentWrapper" class="hidden pt-2">
                     <strong class="block text-slate-800 font-bold mb-2 text-xs">Bukti Lampiran:</strong>
                     <a id="modalAttachmentLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-brand-700 bg-brand-50 border border-brand-200 hover:bg-brand-100 px-4 py-2.5 rounded-xl font-bold text-xs transition-colors shadow-sm">
-                        Buka file lampiran â†—
+                        Buka file lampiran ↗
                     </a>
                 </div>
             </div>
@@ -254,7 +255,7 @@
                 <div id="modalAdminChatSection" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-3">
                     <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <span class="text-xs font-bold text-slate-700">Live Chat Tiket: <strong id="adminChatTicketCode" class="text-brand-700">-</strong></span>
-                        <button type="button" onclick="closeAdminChat()" class="text-red-600 hover:text-white font-bold text-xs bg-red-50 hover:bg-red-500 px-3 py-1.5 rounded-lg transition-colors border border-red-100 hover:border-red-500">Tutup chat Ã—</button>
+                        <button type="button" onclick="closeAdminChat()" class="text-red-600 hover:text-white font-bold text-xs bg-red-50 hover:bg-red-500 px-3 py-1.5 rounded-lg transition-colors border border-red-100 hover:border-red-500">Tutup chat ×</button>
                     </div>
 
                     <div id="adminChatMessagesList" class="h-60 overflow-y-auto space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs shadow-inner">

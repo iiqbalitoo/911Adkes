@@ -219,6 +219,7 @@ async function submitLaporan(event) {
         const verificationPin = ticketData.verification_code.trim();
 
         // Upload lampiran (kalau ada) SEKARANG, setelah tiket valid.
+        // Auth = ticket_code + email + PIN; server memverifikasi ketiganya.
         if (fileInput.files.length > 0) {
             const file = fileInput.files[0];
             const maxSize = 5 * 1024 * 1024;
@@ -237,6 +238,7 @@ async function submitLaporan(event) {
                 const form = new FormData();
                 form.append('ticket_code', ticketCode);
                 form.append('email', email);
+                form.append('verification', verificationPin);
                 form.append('file', file);
                 const attachData = await apiFetch('/attach-file.php', { method: 'POST', body: form });
                 attachmentUrl = attachData.attachment_url;

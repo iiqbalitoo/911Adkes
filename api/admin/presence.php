@@ -8,7 +8,6 @@ setCorsHeaders();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requireAuth();
     $pdo->prepare('UPDATE admin_users SET last_seen = NOW() WHERE id = ?')->execute([$_SESSION['admin_id']]);
-    $pdo->prepare('DELETE FROM admin_users WHERE last_seen IS NULL AND created_at < DATE_SUB(NOW(), INTERVAL 1 DAY)')->execute();
     jsonResponse(['ok' => true], 200);
 }
 

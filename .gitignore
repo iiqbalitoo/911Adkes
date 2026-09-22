@@ -11,13 +11,6 @@ dist/
 build/
 out/
 
-# Supabase (migrated to PHP/MySQL)
-supabase/
-supabase_test.js
-
-# Backup & snapshots
-backup/
-
 # IDE & editor
 .vscode/
 .idea/
@@ -41,9 +34,6 @@ assets/preview-*.css
 
 # Uploaded attachments (git-ignored, served by PHP)
 uploads/
-
-# SQL schema source of truth (exclude old migrations)
-sql/archive/
 
 # Package lock for npm-only project
 package-lock.json
