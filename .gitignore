@@ -32,6 +32,9 @@ Thumbs.db
 preview-*.html
 assets/preview-*.css
 
+# One-time admin seed script (hapus setelah dipakai, jangan commit)
+api/setup-admin.php
+
 # Uploaded attachments (git-ignored, served by PHP)
 uploads/
 
