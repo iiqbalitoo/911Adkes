@@ -16,7 +16,7 @@ if (!$email || !$password) {
 
 $limStmt = $pdo->prepare('SELECT COUNT(*) as cnt FROM login_attempts WHERE email = ? AND attempted_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
 $limStmt->execute([strtolower($email)]);
-if ((int)$limStmt->fetch()['cnt'] >= 10) {
+if ((int)$limStmt->fetch()['cnt'] >= 100) {
     jsonError('Terlalu banyak percobaan. Coba lagi dalam beberapa menit.', 429);
 }
 
