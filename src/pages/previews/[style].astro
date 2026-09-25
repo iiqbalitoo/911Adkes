@@ -1,0 +1,250 @@
+---
+import { previewStyles } from '../../data/previewStyles';
+
+export function getStaticPaths() {
+  return Object.entries(previewStyles).map(([style, config]) => ({
+    params: { style },
+    props: { style, config },
+  }));
+}
+
+const { style, config } = Astro.props;
+const styleEntries = Object.entries(previewStyles);
+const issues = [
+  ['RA', 'Ruang Aman Kampus', 'Kesejahteraan Mahasiswa'],
+  ['AF', 'Akses Fasilitas', 'Sarana & Prasarana'],
+  ['BU', 'Beasiswa & UKT', 'Advokasi Kebijakan'],
+  ['KO', 'Kehidupan Organisasi', 'Kemahasiswaan'],
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{config.name} | Preview UI #911Adkes</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #0a0a0a;
+        --paper: #f5f7f4;
+        --surface: #161616;
+        --surface-2: #222;
+        --brand: #00e86b;
+        --brand-dark: #007330;
+        --muted: #9da5a0;
+        --line: rgba(255,255,255,.14);
+        --radius: 22px;
+        --shadow: 0 24px 60px rgba(0,0,0,.28);
+        --display: 'Plus Jakarta Sans', sans-serif;
+        --body: 'DM Sans', sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; color: #f7faf7; background: var(--ink); font: 14px/1.5 var(--body); }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; }
+      .page { min-height: 100vh; background: var(--page-bg, var(--ink)); }
+      .topbar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 70px; padding: 12px clamp(18px, 5vw, 72px); background: var(--top-bg, rgba(10,10,10,.84)); border-bottom: 1px solid var(--line); backdrop-filter: blur(18px); }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.03em; }
+      .brand img { width: 34px; height: 34px; object-fit: cover; border-radius: 10px; background: var(--brand); }
+      .brand small { display: block; color: var(--brand); font: 600 9px/1.2 'IBM Plex Mono', monospace; letter-spacing: .1em; }
+      .style-switcher { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+      .style-switcher a { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; transition: .2s ease; }
+      .style-switcher a:hover, .style-switcher a.active { color: var(--ink); background: var(--brand); border-color: var(--brand); }
+      .wrap { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+      .intro { display: flex; justify-content: space-between; gap: 24px; align-items: end; padding: 42px 0 24px; }
+      .eyebrow { margin: 0 0 8px; color: var(--brand); font: 600 11px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .13em; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1, h2, h3 { font-family: var(--display); letter-spacing: -.045em; }
+      .intro h1 { margin-bottom: 6px; font-size: clamp(28px, 5vw, 56px); line-height: .98; }
+      .intro-note { max-width: 310px; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+      .hero { position: relative; display: grid; grid-template-columns: 1fr .92fr; gap: 46px; align-items: center; min-height: 420px; padding: clamp(36px, 7vw, 84px); margin-bottom: 62px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--hero-bg, linear-gradient(110deg, rgba(10,10,10,.97), rgba(10,10,10,.7)), url('/images/kem-has.JPG') center/cover); box-shadow: var(--shadow); }
+      .hero-copy, .report-card { position: relative; z-index: 1; }
+      .hero h2 { max-width: 620px; margin-bottom: 20px; font-size: clamp(44px, 8vw, 90px); line-height: .88; }
+      .hero-copy > p { max-width: 500px; color: #d4ddd7; }
+      .status-dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: #6dffaa; vertical-align: middle; box-shadow: 0 0 0 4px rgba(109,255,170,.12); }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+      .secondary { display: inline-flex; align-items: center; padding: 13px 17px; color: #f7faf7; background: rgba(255,255,255,.1); border: 1px solid var(--line); border-radius: 12px; font-size: 12px; font-weight: 800; transition: .2s ease; }
+      .secondary:hover { background: rgba(255,255,255,.18); transform: translateY(-2px); }
+      .primary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 17px; color: var(--button-ink, #07120c); background: var(--brand); border: 1px solid var(--brand); border-radius: 12px; font-size: 12px; font-weight: 800; box-shadow: var(--button-shadow, none); transition: .2s ease; }
+      .primary:hover { transform: translateY(-2px); }
+      .report-card { padding: 24px; border: 1px solid var(--line); border-radius: calc(var(--radius) - 4px); background: var(--card-bg, rgba(22,22,22,.8)); box-shadow: var(--card-shadow, none); }
+      .tabs { display: flex; gap: 18px; padding-bottom: 12px; margin-bottom: 22px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+      .tabs strong { color: var(--brand); border-bottom: 2px solid var(--brand); padding-bottom: 13px; margin-bottom: -14px; }
+      .report-card h3 { margin-bottom: 7px; font-size: 21px; }
+      .report-card p { color: var(--muted); font-size: 12px; }
+      .fields { display: grid; gap: 10px; }
+      .field { display: grid; gap: 5px; }
+      .field label { color: #d8e0da; font-size: 10px; font-weight: 700; }
+      .field span { padding: 10px; color: #7f8982; background: var(--field-bg, rgba(255,255,255,.06)); border: 1px solid var(--line); border-radius: 9px; font-size: 10px; }
+      .report-card .primary { width: 100%; justify-content: space-between; margin-top: 15px; }
+      .section { margin-bottom: 62px; }
+      .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 16px; }
+      .section-head h3 { margin: 0; font-size: clamp(22px, 4vw, 32px); }
+      .section-head a { color: var(--brand); font-size: 11px; font-weight: 700; }
+      .process { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      .process article { min-height: 175px; padding: 22px; background: var(--card-bg, rgba(255,255,255,.04)); border-right: 1px solid var(--line); }
+      .process article:last-child { border-right: 0; }
+      .process b { color: var(--brand); font: 600 12px 'IBM Plex Mono', monospace; }
+      .process h4 { margin: 30px 0 6px; font: 700 17px var(--display); letter-spacing: -.04em; }
+      .process p { margin: 0; color: var(--muted); font-size: 12px; }
+      .issues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .issue { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-bg, rgba(255,255,255,.04)); transition: .2s ease; }
+      .issue:hover { transform: translateY(-4px); border-color: var(--brand); }
+      .issue-mark { display: grid; place-items: center; aspect-ratio: 1.2; border-radius: calc(var(--radius) - 7px); color: var(--ink); background: var(--issue-bg, var(--brand)); font: 800 28px var(--display); }
+      .issue h4 { margin: 14px 0 3px; font: 700 13px var(--display); }
+      .issue p { margin: 0; color: var(--muted); font-size: 10px; }
+      .programs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .program { padding: 22px; min-height: 152px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-bg, rgba(255,255,255,.04)); }
+      .program span { color: var(--brand); font: 600 10px 'IBM Plex Mono', monospace; text-transform: uppercase; }
+      .program h4 { margin: 28px 0 6px; font: 700 17px var(--display); }
+      .program p { margin: 0; color: var(--muted); font-size: 12px; }
+      .faq { border-top: 1px solid var(--line); }
+      .faq div { display: flex; justify-content: space-between; gap: 20px; padding: 17px 2px; border-bottom: 1px solid var(--line); color: #dce5df; font-size: 12px; }
+      .faq b { color: var(--brand); font-size: 18px; line-height: 1; }
+      footer { display: flex; justify-content: space-between; gap: 20px; padding: 30px 0 50px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); }
+      footer strong { color: white; }
+
+      .style-brutal { --page-bg: #f2f0e8; --top-bg: #f2f0e8; --ink: #111; --surface: #fff; --surface-2: #ffca3a; --brand: #ff5d5d; --muted: #303030; --line: #111; --radius: 0px; --shadow: 7px 7px 0 #111; --card-bg: #fff; --hero-bg: linear-gradient(110deg, rgba(255,255,255,.9), rgba(255,255,255,.65)), url('/images/kem-has.JPG') center/cover; --button-ink: #111; --button-shadow: 4px 4px 0 #111; }
+      .style-brutal .topbar { backdrop-filter: none; }
+      .style-brutal .brand small, .style-brutal .eyebrow, .style-brutal .section-head a, .style-brutal .tabs strong, .style-brutal .process b, .style-brutal .program span, .style-brutal .faq b { color: #d92828; }
+      .style-brutal .hero h2 { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; }
+      .style-brutal .primary { border-radius: 0; }
+      .style-brutal .report-card, .style-brutal .issue, .style-brutal .program, .style-brutal .process article { box-shadow: 4px 4px 0 #111; }
+      .style-brutal .hero { box-shadow: 9px 9px 0 #111; }
+
+      .style-neu { --page-bg: #dce3df; --top-bg: rgba(220,227,223,.82); --ink: #23342e; --surface: #dce3df; --surface-2: #d2dad5; --brand: #168b52; --muted: #62736b; --line: transparent; --radius: 24px; --shadow: 16px 16px 30px #b9c4bd, -14px -14px 28px #f7fbf8; --card-bg: #dce3df; --hero-bg: linear-gradient(110deg, rgba(220,227,223,.9), rgba(220,227,223,.6)), url('/images/kem-has.JPG') center/cover; --button-ink: #fff; --button-shadow: inset 3px 3px 6px rgba(0,0,0,.16), inset -3px -3px 6px rgba(255,255,255,.3); }
+      .style-neu .topbar, .style-neu .hero, .style-neu .report-card, .style-neu .issue, .style-neu .program, .style-neu .process, .style-neu .faq { border: 0; box-shadow: var(--shadow); }
+      .style-neu .hero, .style-neu .report-card, .style-neu .issue, .style-neu .program, .style-neu .process article { background: #dce3df; }
+      .style-neu .hero h2, .style-neu h3, .style-neu h4 { color: #23342e; }
+      .style-neu .hero-copy > p, .style-neu .report-card p, .style-neu .process p, .style-neu .program p, .style-neu .issue p { color: #62736b; }
+      .style-neu .primary { border: 0; border-radius: 14px; }
+
+      .style-skeuo { --page-bg: #263129; --top-bg: #334137; --ink: #f1e6c8; --surface: #3c4d3e; --surface-2: #50664e; --brand: #d6b35a; --muted: #b9b69d; --line: rgba(214,179,90,.35); --radius: 10px; --shadow: inset 0 1px rgba(255,255,255,.16), 0 10px 25px rgba(0,0,0,.35); --card-bg: linear-gradient(145deg, #4a5c49, #334234); --hero-bg: linear-gradient(110deg, rgba(38,49,41,.95), rgba(38,49,41,.66)), url('/images/kem-has.JPG') center/cover; --button-ink: #302617; --button-shadow: inset 0 1px rgba(255,255,255,.45), inset 0 -3px rgba(70,45,12,.32), 0 4px 7px rgba(0,0,0,.3); }
+      .style-skeuo .topbar, .style-skeuo .hero, .style-skeuo .report-card, .style-skeuo .issue, .style-skeuo .program, .style-skeuo .process { background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px); background-size: 100% 4px; }
+      .style-skeuo .primary { border-radius: 7px; }
+      .style-skeuo .issue-mark { border: 2px solid rgba(255,255,255,.25); }
+
+      .style-minimal { --page-bg: #fafbf9; --top-bg: rgba(250,251,249,.9); --ink: #14211b; --surface: #fff; --surface-2: #edf2ee; --brand: #007330; --muted: #637169; --line: #dbe4de; --radius: 14px; --shadow: 0 12px 30px rgba(35,58,44,.08); --card-bg: #fff; --hero-bg: linear-gradient(110deg, rgba(250,251,249,.95), rgba(250,251,249,.76)), url('/images/kem-has.JPG') center/cover; --button-ink: #fff; }
+      .style-minimal .hero h2, .style-minimal h3, .style-minimal h4 { color: #14211b; }
+      .style-minimal .hero-copy > p, .style-minimal .report-card p, .style-minimal .process p, .style-minimal .program p, .style-minimal .issue p { color: #637169; }
+      .style-minimal .secondary, .style-editorial .secondary, .style-organic .secondary { color: var(--ink); background: rgba(0,0,0,.04); }
+      .style-minimal .hero, .style-minimal .report-card, .style-minimal .issue, .style-minimal .program, .style-minimal .process { box-shadow: var(--shadow); }
+      .style-minimal .report-card, .style-minimal .process article { background: #fff; }
+      .style-minimal .field span { background: #f1f5f2; }
+      .style-minimal footer strong { color: #14211b; }
+
+      .style-editorial { --page-bg: #e8e3d8; --top-bg: #e8e3d8; --ink: #20211d; --surface: #f4f0e7; --surface-2: #d3c4a7; --brand: #b5482d; --muted: #6f6b60; --line: #bdb6a7; --radius: 2px; --shadow: none; --card-bg: #f4f0e7; --hero-bg: linear-gradient(110deg, rgba(232,227,216,.95), rgba(232,227,216,.62)), url('/images/kem-has.JPG') center/cover; --button-ink: #fff; }
+      .style-editorial .hero h2, .style-editorial h3, .style-editorial h4 { font-family: Fraunces, Georgia, serif; color: #20211d; }
+      .style-editorial .hero h2 { font-size: clamp(50px, 9vw, 104px); }
+      .style-editorial .hero, .style-editorial .report-card, .style-editorial .issue, .style-editorial .program, .style-editorial .process { box-shadow: none; }
+      .style-editorial .eyebrow, .style-editorial .section-head a, .style-editorial .tabs strong, .style-editorial .process b, .style-editorial .program span, .style-editorial .faq b { color: #b5482d; }
+      .style-editorial .hero-copy > p, .style-editorial .report-card p, .style-editorial .process p, .style-editorial .program p, .style-editorial .issue p { color: #6f6b60; }
+      .style-editorial .primary { border-radius: 2px; }
+
+      .style-cyber { --page-bg: #080b13; --top-bg: rgba(8,11,19,.86); --ink: #e4f6ff; --surface: #111827; --surface-2: #1e293b; --brand: #37f3d0; --muted: #88a5b2; --line: rgba(55,243,208,.28); --radius: 4px; --shadow: 0 0 32px rgba(55,243,208,.12); --card-bg: rgba(17,24,39,.8); --hero-bg: linear-gradient(110deg, rgba(8,11,19,.96), rgba(8,11,19,.66)), url('/images/kem-has.JPG') center/cover; --button-ink: #071016; }
+      .style-cyber .page { background-image: linear-gradient(rgba(55,243,208,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(55,243,208,.035) 1px, transparent 1px); background-size: 32px 32px; }
+      .style-cyber .hero h2 { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; }
+      .style-cyber .hero, .style-cyber .report-card, .style-cyber .issue, .style-cyber .program, .style-cyber .process { box-shadow: var(--shadow); }
+      .style-cyber .primary { border-radius: 2px; }
+
+      .style-organic { --page-bg: #f2ede4; --top-bg: rgba(242,237,228,.88); --ink: #27372f; --surface: #fbf8f2; --surface-2: #d9e3d5; --brand: #5e8b55; --muted: #708074; --line: #d4ded1; --radius: 30px; --shadow: 0 14px 30px rgba(57,77,61,.1); --card-bg: #fbf8f2; --hero-bg: linear-gradient(110deg, rgba(242,237,228,.94), rgba(242,237,228,.68)), url('/images/kem-has.JPG') center/cover; --button-ink: #fff; }
+      .style-organic .hero h2, .style-organic h3, .style-organic h4 { font-family: Fraunces, Georgia, serif; color: #27372f; }
+      .style-organic .hero, .style-organic .report-card, .style-organic .issue, .style-organic .program, .style-organic .process { box-shadow: var(--shadow); }
+      .style-organic .hero-copy > p, .style-organic .report-card p, .style-organic .process p, .style-organic .program p, .style-organic .issue p { color: #708074; }
+
+      @media (max-width: 760px) {
+        .topbar { align-items: flex-start; flex-direction: column; }
+        .style-switcher { justify-content: flex-start; }
+        .intro { display: block; }
+        .intro-note { margin-top: 14px; }
+        .hero { grid-template-columns: 1fr; gap: 28px; padding: 30px 22px; }
+        .process, .programs { grid-template-columns: 1fr; }
+        .process article { border-right: 0; border-bottom: 1px solid var(--line); }
+        .process article:last-child { border-bottom: 0; }
+        .issues { grid-template-columns: repeat(2, 1fr); }
+        footer { display: block; }
+        footer span, footer small { display: block; margin-top: 8px; }
+      }
+    </style>
+  </head>
+  <body class={config.className}>
+    <div class="page">
+      <header class="topbar">
+        <a class="brand" href="/previews/glassmorphism">
+          <img src="/images/profil-kemhas.jpg" alt="Logo Kemahasiswaan" />
+          <span>#911Adkes<small>KEMAHASISWAAN BEM UPNVJ</small></span>
+        </a>
+        <nav class="style-switcher" aria-label="Pilihan style preview">
+          {styleEntries.map(([key, item]) => <a href={`/previews/${key}`} class={key === style ? 'active' : ''}>{item.name}</a>)}
+        </nav>
+      </header>
+
+      <main class="wrap">
+        <section class="intro">
+          <div><p class="eyebrow">Preview {config.name}</p><h1>Homepage #911Adkes</h1></div>
+          <p class="intro-note">{config.note} Struktur konten dan alur tetap mengikuti website utama.</p>
+        </section>
+
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Memeriksa status pengurus...</p>
+            <h2 id="hero-title">#911Adkes</h2>
+            <p>Laman pengaduan dan aspirasi mahasiswa UPNVJ. Salurkan keluhan akademik, UKT, fasilitas, atau aspirasi melalui kanal resmi Adkesma.</p>
+            <div class="hero-actions">
+              <a class="primary" href="/#formAduanMain">Buat laporan <span aria-hidden="true">→</span></a>
+              <a class="secondary" href="/transparansi">Lihat statistik</a>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="tabs"><strong>Buat laporan baru</strong><span>Cek status tiket</span></div>
+            <h3>Sampaikan laporanmu.</h3>
+            <p>Isi formulir dengan kronologi yang jelas. Simpan kode tiket untuk memantau tindak lanjutnya.</p>
+            <div class="fields">
+              <div class="field"><label>Nama lengkap</label><span>Contoh: Erling Haaland</span></div>
+              <div class="field"><label>Email mahasiswa / NIM</label><span>nim@mahasiswa.upnvj.ac.id</span></div>
+              <div class="field"><label>Kategori masalah</label><span>Perkuliahan / Layanan Akademik</span></div>
+              <div class="field"><label>Judul masalah</label><span>Misal: Kendala Input KRS / KTM Hilang</span></div>
+            </div>
+            <button class="primary" type="button">Kirim laporan &amp; buat tiket <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="process-title">
+          <div class="section-head"><h3 id="process-title">Bagaimana prosesnya?</h3><a href="/profil">Tentang Adkesma <span aria-hidden="true">→</span></a></div>
+          <div class="process">
+            <article><b>01</b><h4>Isi formulir</h4><p>Tuliskan kronologi masalah dan sertakan bukti pendukung jika ada.</p></article>
+            <article><b>02</b><h4>Dapatkan kode tiket</h4><p>Sistem akan memberi kode tiket untuk memantau status laporan.</p></article>
+            <article><b>03</b><h4>Pantau tindak lanjut</h4><p>Laporan diproses dan hasilnya diperbarui melalui kanal resmi.</p></article>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="issues-title">
+          <div class="section-head"><h3 id="issues-title">Jelajahi isu mahasiswa</h3><a href="/bank-risu">Lihat semua <span aria-hidden="true">→</span></a></div>
+          <div class="issues">{issues.map(([mark, title, meta]) => <a class="issue" href="/bank-risu"><div class="issue-mark">{mark}</div><h4>{title}</h4><p>{meta}</p></a>)}</div>
+        </section>
+
+        <section class="section" aria-labelledby="program-title">
+          <div class="section-head"><h3 id="program-title">Program dan kanal mahasiswa</h3><a href="/dekap">Selengkapnya <span aria-hidden="true">→</span></a></div>
+          <div class="programs">
+            <a class="program" href="/dekap"><span>Pendampingan</span><h4>DEKAP</h4><p>Dengar, kawal, dan dampingi aspirasi mahasiswa.</p></a>
+            <a class="program" href="/bank-risu"><span>Transparansi</span><h4>Bank Risu</h4><p>Temukan isu yang sedang dikawal bersama.</p></a>
+            <a class="program" href="/profil"><span>Informasi</span><h4>Kemahasiswaan</h4><p>Informasi layanan dan kanal resmi untuk mahasiswa UPNVJ.</p></a>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="faq-title">
+          <div class="section-head"><h3 id="faq-title">Pertanyaan yang sering ditanyakan</h3><a href="/#faq">Lihat FAQ <span aria-hidden="true">→</span></a></div>
+          <div class="faq"><div><span>Apakah laporan saya bersifat rahasia?</span><b>+</b></div><div><span>Berapa lama laporan diproses?</span><b>+</b></div></div>
+        </section>
+
+        <footer><strong>Kemahasiswaan BEM UPN Veteran Jakarta</strong><span>Laman pengaduan dan aspirasi mahasiswa UPNVJ.</span><small>© 2026 Kemahasiswaan BEM UPNVJ</small></footer>
+      </main>
+    </div>
+  </body>
+</html>

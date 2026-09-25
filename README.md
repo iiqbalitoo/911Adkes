@@ -9,7 +9,7 @@ npm install   # sekali saja
 npm start     # Astro dev server, buka http://localhost:3000
 ```
 
-Halaman: `http://localhost:3000` (portal publik), `/admin.html` (dashboard admin), `/superadmin.html` (superadmin).
+Halaman: `http://localhost:3000` (portal publik), `/admin` (dashboard admin), `/superadmin` (superadmin).
 
 Build production Astro:
 

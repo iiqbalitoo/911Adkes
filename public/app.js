@@ -762,7 +762,7 @@ function initAdminPresenceListener() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initStudyProgramDropdown();
-    initAdminPresenceListener();
+    // initAdminPresenceListener(); // dihapus: badge status online sudah dibuang
     if (!sessionStorage.getItem('formStartTime')) {
         sessionStorage.setItem('formStartTime', Date.now().toString());
     }

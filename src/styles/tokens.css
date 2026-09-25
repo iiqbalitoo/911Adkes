@@ -1,0 +1,36 @@
+---
+// Design tokens: edit this file to retheme the whole site
+---
+export const tokens = {
+  font: {
+    display: "'Space Grotesk', sans-serif",
+    body: "'Inter', sans-serif",
+  },
+  color: {
+    foliage: '#006041',
+    foliageDark: '#004a31',
+    seed: '#97a259',
+    seedLight: '#d0d784',
+    cream: '#f4f2ef',
+    ink: '#222126',
+    textPrimary: '#1d1d1f',
+    textSecondary: '#86868b',
+    surface: '#ffffff',
+    surfaceMuted: '#f7f7f7',
+    borderSubtle: 'rgba(0,0,0,0.06)',
+    borderStrong: 'rgba(0,0,0,0.12)',
+  },
+  radius: {
+    sm: '10px',
+    md: '16px',
+    lg: '24px',
+    pill: '999px',
+  },
+  shadow: {
+    card: '0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)',
+    float: '0 12px 32px rgba(0,0,0,0.10), 0 20px 48px rgba(0,0,0,0.06)',
+    btn: '0 8px 20px rgba(0,96,65,0.18)',
+  },
+  maxWidth: '1200px',
+  sectionSpacing: '96px',
+};

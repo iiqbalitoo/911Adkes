@@ -1,0 +1,25 @@
+---
+// Generic 3-step process band
+// Usage: <Process steps={[{number, title, desc}, ...]} />
+---
+const { steps = [] } = Astro.props;
+---
+<section class="ref-section" style="padding-top: 0;" aria-labelledby="process-title">
+  <div class="ref-section-inner">
+    <div class="ref-section-header">
+      <div>
+        <div class="ref-section-kicker">Alur Transparan</div>
+        <h2 id="process-title" class="ref-section-title">3 Langkah Pengawalan Aduan</h2>
+      </div>
+    </div>
+    <div class="ref-process">
+      {steps.map((step, i) => (
+        <div class="ref-process-step">
+          <span>{String(i + 1).padStart(2, '0')}</span>
+          <h3>{step.title}</h3>
+          <p>{step.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
