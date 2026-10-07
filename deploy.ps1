@@ -21,11 +21,41 @@ Copy-Item -Path dist\* -Destination $deployDir -Recurse -Force
 # Copy backend PHP API
 Copy-Item -Path api -Destination $deployDir -Recurse -Force
 
+# Hapus script seed satu-pakai: jangan ikut deploy produksi (akses web juga sudah diblokir api/.htaccess)
+Remove-Item -Path "$deployDir\api\setup-admin.php" -Force -ErrorAction SilentlyContinue
+
+# Cleanup: hapus file/folder preview yang tidak perlu di produksi
+$previewPaths = @(
+    "$deployDir\preview",
+    "$deployDir\preview-realtime",
+    "$deployDir\previews",
+    "$deployDir\preview-ref.html"
+)
+foreach ($p in $previewPaths) {
+    if (Test-Path $p) { Remove-Item $p -Recurse -Force }
+}
+
+# Cleanup: hapus preview pages yang di-generate di dalam folder lain (admin, superadmin)
+$previewPages = @(
+    "$deployDir\admin\preview",
+    "$deployDir\superadmin\preview"
+)
+foreach ($p in $previewPages) {
+    if (Test-Path $p) { Remove-Item $p -Recurse -Force }
+}
+
 # Copy uploads folder (kosong, tapi struktur harus ada)
 New-Item -ItemType Directory -Path "$deployDir\uploads\attachments" -Force | Out-Null
+# Proteksi folder upload di produksi ( Require all denied ) — lampiran hanya via endpoint admin
+if (Test-Path "uploads\attachments\.htaccess") {
+    Copy-Item -Path "uploads\attachments\.htaccess" -Destination "$deployDir\uploads\attachments\.htaccess" -Force
+}
 
 # Copy .htaccess production
 Copy-Item -Path .htaccess -Destination $deployDir -Force
+
+# Copy api/.htaccess untuk proteksi file sensitif di server
+Copy-Item -Path api/.htaccess -Destination "$deployDir\api/.htaccess" -Force
 
 # Copy robots.txt dan sitemap jika ada di public/
 if (Test-Path public\robots.txt) { Copy-Item public\robots.txt $deployDir -Force }

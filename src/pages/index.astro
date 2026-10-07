@@ -398,7 +398,7 @@
     </div>
 
     <!-- SCRIPT UTAMA -->
-    <script>
+    <script is:inline>
         function toggleMobileMenu() {
             var menu = document.getElementById('mobileMenu');
             var menuButton = document.getElementById('mobileMenuBtn');
@@ -456,7 +456,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous"></script>
 
-    <script>
+    <script is:inline>
         document.addEventListener('DOMContentLoaded', function () {
             var fallbackPosts = [
                 { url: 'https://www.instagram.com/p/DcST5VsJIAg/', mid: 3955000000000000000 },
@@ -589,7 +589,7 @@
         </div>
     </div>
 
-    <script>
+    <script is:inline>
         (function() {
             var el = document.getElementById('introOverlay');
             if (!el) return;
@@ -604,7 +604,7 @@
     </script>
 
     <!-- PAGE TRANSITIONS -->
-    <script>
+    <script is:inline>
         document.addEventListener('click', function(e) {
             var a = e.target.closest('a[href]');
             if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;

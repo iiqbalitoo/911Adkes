@@ -55,7 +55,7 @@ if ($statusChanged || $notesChanged) {
         'email'       => $old['email'],
         'status'      => $status,
         'admin_notes' => $newNotes,
-    ]);
+    ]) or error_log('Mailer: Gagal kirim email UPDATE untuk tiket ' . $old['ticket_code']);
 }
 
 jsonResponse(['updated' => true], 200);

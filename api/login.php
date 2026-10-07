@@ -39,6 +39,9 @@ $_SESSION['admin_role']  = $admin['role'];
 
 $pdo->prepare('UPDATE admin_users SET last_seen = NOW() WHERE id = ?')->execute([$admin['id']]);
 
+require_once __DIR__ . '/lib/mailer.php';
+sendAdminLoginNotification($admin['email'], $admin['role']);
+
 jsonResponse([
     'session' => [
         'user' => ['id' => $admin['id'], 'email' => $admin['email']],

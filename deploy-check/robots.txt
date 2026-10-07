@@ -1,6 +1,0 @@
-﻿User-agent: *
-Disallow: /admin.html
-Disallow: /superadmin.html
-Allow: /
-
-Sitemap: https://kemahasiswaan.tech/sitemap.xml

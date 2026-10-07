@@ -94,6 +94,18 @@ sendTicketNotification([
     'email'       => $email,
     'status'      => 'PENDING',
     'admin_notes' => null,
+]) or error_log('Mailer: Gagal kirim email INSERT untuk tiket ' . $ticketCode);
+
+sendAdminNewTicketNotification([
+    'ticket_code'  => $ticketCode,
+    'full_name'    => $name,
+    'email'        => $email,
+    'faculty'      => $faculty,
+    'study_program' => $studyProgram,
+    'category'     => $category,
+    'title'        => $title,
+    'description'  => $description,
+    'created_at'   => date('Y-m-d H:i:s'),
 ]);
 
 jsonResponse([
