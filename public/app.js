@@ -12,8 +12,8 @@ let activePollAbort = null;
 
 // ==========================================
 // CAPTCHA STATE (Cloudflare Turnstile)
-// Token diisi callback global di bawah; diverifikasi
-// via edge function verify-captcha SEBELUM submit RPC.
+// Token diisi callback global di bawah; diverifikasi ulang
+// di server (submit-ticket.php) tepat saat tiket dibuat.
 // ==========================================
 let turnstileToken = '';
 

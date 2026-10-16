@@ -28,7 +28,7 @@ Copy-Item -Path api -Destination $deployDir -Recurse -Force
 Remove-Item -Path "$deployDir\api\setup-admin.php" -Force -ErrorAction SilentlyContinue
 
 # Halaman preview gaya: hanya untuk pengembangan, jangan tayang di produksi
-$previewPaths = @("$deployDir\preview", "$deployDir\preview-realtime", "$deployDir\previews")
+$previewPaths = @("$deployDir\previews")
 foreach ($p in $previewPaths) { if (Test-Path $p) { Remove-Item $p -Recurse -Force } }
 
 # Folder lampiran + proteksinya (tanpa syarat — ini pengaman PII)
