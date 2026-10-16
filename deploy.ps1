@@ -1,5 +1,5 @@
 # ==========================================
-# deploy.ps1 — Siapkan paket upload ke cPanel Rumahweb
+# deploy.ps1 - Siapkan paket upload ke cPanel Rumahweb
 # Jalankan : .\deploy.ps1
 # Output   : deploy-rumahweb/  +  deploy-rumahweb.zip
 # ==========================================
@@ -31,7 +31,7 @@ Remove-Item -Path "$deployDir\api\setup-admin.php" -Force -ErrorAction SilentlyC
 $previewPaths = @("$deployDir\previews")
 foreach ($p in $previewPaths) { if (Test-Path $p) { Remove-Item $p -Recurse -Force } }
 
-# Folder lampiran + proteksinya (tanpa syarat — ini pengaman PII)
+# Folder lampiran + proteksinya (tanpa syarat - ini pengaman PII)
 New-Item -ItemType Directory -Path "$deployDir\uploads\attachments" -Force | Out-Null
 Copy-Item -Path "uploads\attachments\.htaccess" -Destination "$deployDir\uploads\attachments\.htaccess" -Force
 
@@ -49,7 +49,7 @@ $zipFile = "deploy-rumahweb.zip"
 if (Test-Path $zipFile) { Remove-Item $zipFile -Force }
 Compress-Archive -Path "$deployDir\*" -DestinationPath $zipFile -Force
 
-Write-Host "`n✅ Deploy siap!" -ForegroundColor Green
+Write-Host "`n[OK] Deploy siap!" -ForegroundColor Green
 Write-Host "   Folder : $deployDir/"
 Write-Host "   Zip    : $zipFile"
 Write-Host ""
@@ -59,4 +59,4 @@ Write-Host "  2. Extract zip di cPanel File Manager"
 Write-Host "  3. Pastikan .env sudah ada di public_html (isi dari .env.example)"
 Write-Host "  4. Pastikan uploads/attachments/ writeable (chmod 755)"
 Write-Host ""
-Write-Host "⚠  Folder & zip deploy masuk .gitignore — JANGAN pernah di-commit" -ForegroundColor DarkYellow
+Write-Host "Folder & zip deploy masuk .gitignore - JANGAN pernah di-commit" -ForegroundColor DarkYellow
