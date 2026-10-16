@@ -14,11 +14,11 @@ if (!$email || !$password) {
     jsonError('Email dan password wajib diisi', 400);
 }
 
-$limStmt = $pdo->prepare('SELECT COUNT(*) as cnt FROM login_attempts WHERE email = ? AND attempted_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
-$limStmt->execute([strtolower($email)]);
-if ((int)$limStmt->fetch()['cnt'] >= 100) {
-    jsonError('Terlalu banyak percobaan. Coba lagi dalam beberapa menit.', 429);
-}
+// Batas percobaan dua arah: per IP (sebaran akun tidak bisa brute-force
+// tanpa henti) dan per email (satu akun tidak bisa ditebak terus-menerus).
+rateLimit('login_ip_15m', clientIp(), 20, 900);
+rateLimit('login_ip_day', clientIp(), 150, 86400);
+rateLimit('login_email_15m', strtolower($email), 10, 900);
 
 $stmt = $pdo->prepare('SELECT id, email, password_hash, role FROM admin_users WHERE email = ? LIMIT 1');
 $stmt->execute([$email]);
@@ -31,6 +31,12 @@ if (!$admin || !password_verify($password, $admin['password_hash'])) {
 }
 
 $pdo->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([strtolower($email)]);
+
+// Perbarui hash bila parameter default PHP sudah usang (otomatis saat ada login)
+if (password_needs_rehash($admin['password_hash'], PASSWORD_DEFAULT)) {
+    $pdo->prepare('UPDATE admin_users SET password_hash = ? WHERE id = ?')
+        ->execute([password_hash($password, PASSWORD_DEFAULT), $admin['id']]);
+}
 
 session_regenerate_id(true);
 $_SESSION['admin_id']    = $admin['id'];

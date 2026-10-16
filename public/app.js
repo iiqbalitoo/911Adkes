@@ -102,8 +102,8 @@ window.__onTurnstileSuccess = function(token) { turnstileToken = token; };
 window.__onTurnstileExpired = function() { turnstileToken = ''; };
 window.__onTurnstileError = function() { turnstileToken = ''; };
 
-// Verifikasi token CAPTCHA via API sebelum submit.
-// Catatan: jika sitekey belum diganti, CAPTCHA dilewati untuk memudahkan testing.
+// Apakah widget Turnstile benar-benar terpasang di halaman ini?
+// (sitekey berawalan GANTI_ dianggap belum dikonfigurasi)
 function isCaptchaConfigured() {
     const widget = document.getElementById('turnstileWidget');
     if (!widget) return false;
@@ -111,26 +111,13 @@ function isCaptchaConfigured() {
     return sitekey !== '' && sitekey !== 'GANTI_DENGAN_TURNSTILE_SITE_KEY';
 }
 
-async function verifyCaptcha() {
-    if (!isCaptchaConfigured()) {
-        return { ok: true };
-    }
-    if (typeof turnstileToken !== 'string' || turnstileToken === '') {
-        return { ok: false, message: 'Selesaikan verifikasi manusia (CAPTCHA) dulu.' };
-    }
-    try {
-        const data = await apiFetch('/verify-captcha.php', {
-            method: 'POST',
-            body: { token: turnstileToken }
-        });
-        if (!data || !data.ok) {
-            return { ok: false, message: 'Verifikasi CAPTCHA gagal. Muat ulang halaman lalu coba lagi.' };
-        }
-        return { ok: true };
-    } catch (err) {
-        console.error('CAPTCHA verify error:', err);
-        return { ok: false, message: 'Verifikasi CAPTCHA tidak dapat dihubungi. Coba lagi.' };
-    }
+// Catatan: verifikasi Turnstile yang SESUNGUHNYA terjadi di server
+// (api/submit-ticket.php memanggil verifyTurnstile()). Di sini hanya
+// memastikan token sudah terisi, supaya pengguna tidak kena error 403
+// di tengah proses. Verifikasi dari browser saja bisa dilewati.
+function isCaptchaSatisfied() {
+    if (!isCaptchaConfigured()) return true;
+    return typeof turnstileToken === 'string' && turnstileToken !== '';
 }
 
 // Baca 4 byte pertama file untuk validasi signature (magic bytes).
@@ -167,10 +154,12 @@ async function submitLaporan(event) {
     const spam = checkSpam();
     if (spam) { showToast(spam, 'error'); return; }
 
-    const captcha = await verifyCaptcha();
-    if (!captcha.ok) { showToast(captcha.message, 'error'); return; }
-    turnstileToken = '';
-    resetTurnstile();
+    if (!isCaptchaSatisfied()) {
+        showToast('Selesaikan verifikasi manusia (CAPTCHA) dulu.', 'error');
+        return;
+    }
+    // Token sekali pakai: ikut dikirim, dan baru direset setelah server menjawab
+    const cfTurnstileResponse = turnstileToken;
 
     const btnSubmit = document.getElementById('btnSubmitLaporan');
     if (!btnSubmit) return;
@@ -207,7 +196,9 @@ async function submitLaporan(event) {
                 p_category: category,
                 p_title: title,
                 p_description: description,
-                p_attachment_url: null
+                p_attachment_url: null,
+                // Server memverifikasi ulang token ini ke Cloudflare
+                cf_turnstile_response: cfTurnstileResponse || null
             }
         });
 
@@ -217,6 +208,10 @@ async function submitLaporan(event) {
 
         const ticketCode = ticketData.ticket_code.trim().toUpperCase();
         const verificationPin = ticketData.verification_code.trim();
+
+        // Token sudah terpakai — bersihkan widget untuk pengiriman berikutnya
+        turnstileToken = '';
+        resetTurnstile();
 
         // Upload lampiran (kalau ada) SEKARANG, setelah tiket valid.
         // Auth = ticket_code + email + PIN; server memverifikasi ketiganya.

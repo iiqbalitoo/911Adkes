@@ -4,6 +4,12 @@
 !.env.example
 local.env
 
+# Hasil deploy — dahulu pernah ter-commit dan jadi sumber bocornya
+# kredensial admin ke git history. Dilarang keras di-commit.
+deploy-*/
+deploy-*.zip
+*.zip
+
 # Dependency directories
 node_modules/
 .vite/
@@ -29,15 +35,15 @@ Thumbs.db
 .git-patches/
 .kilocode/
 
-# Dev-only preview files (jangan deploy)
-preview-*.html
-assets/preview-*.css
-
 # One-time admin seed script (hapus setelah dipakai, jangan commit)
 api/setup-admin.php
 
-# Uploaded attachments (git-ignored, served by PHP)
-uploads/
+# Uploaded attachments — isinya tidak di-commit, TAPI proteksinya wajib ikut
+# (Git tak bisa re-include file di dalam direktori yang di-exclude, jadi pakai
+#  uploads/** + negasi berurutan, bukan "uploads/")
+uploads/**
+!uploads/attachments/
+!uploads/attachments/.htaccess
 
-# Package lock for npm-only project
-package-lock.json
+# package-lock.json HARUS di-commit: mereproduksi versi dependensi yang sama
+# untuk semua orang. Jangan di-ignore.

@@ -12,8 +12,10 @@ const previews = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Style Gallery | Preview UI #911Adkes</title>
+    <!-- Hanya untuk pengembangan — jangan diindeks -->
+    <meta name="robots" content="noindex, nofollow" />
     <style>
-      :root { color-scheme: dark; --bg: #0a0a0a; --card: #161616; --line: #2b2b2b; --brand: #00e86b; --muted: #a1a1aa; }
+      :root { color-scheme: dark; --bg: #0a0a0a; --card: #161616; --line: #2b2b2b; --brand: #16a35b; --muted: #a1a1aa; }
       * { box-sizing: border-box; }
       body { margin: 0; color: #f6f8f5; background: radial-gradient(circle at 15% 0%, rgba(0,232,107,.12), transparent 30rem), var(--bg); font: 14px/1.5 Arial, sans-serif; }
       main { width: min(1100px, calc(100% - 36px)); margin: auto; padding: 70px 0; }
@@ -35,8 +37,8 @@ const previews = [
   <body>
     <main>
       <p class="eyebrow">#911Adkes / UI exploration</p>
-      <h1>Delapan arah visual. Satu struktur homepage.</h1>
-      <p class="lede">Pilih style yang paling cocok untuk portal Kemahasiswaan UPNVJ. Semua preview mempertahankan alur konten utama, copywriting, dan CTA yang sama.</p>
+      <h1>Sembilan arah visual. Struktur tetap sama.</h1>
+      <p class="lede">Bandingkan sembilan gaya pada homepage asli. Urutan section, isi, dan fungsi tetap; hanya tipografi, warna, komponen, dan treatment visual yang berubah.</p>
       <div class="grid">
         {previews.map(([slug, title, description], index) => (
           <a class="card" href={`/previews/${slug}`}>

@@ -5,6 +5,10 @@ require_once __DIR__ . '/helpers.php';
 setCorsHeaders();
 requireMethod('POST');
 
+// Batas unggah per IP: selain mencegah banjir file, ia menghentikan
+// pembajakan PIN enam digit dari banyak kode tiket berbeda.
+rateLimit('attach_ip_15m', clientIp(), 20, 900);
+
 if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
     jsonError('File tidak ditemukan atau gagal diunggah.', 400);
 }

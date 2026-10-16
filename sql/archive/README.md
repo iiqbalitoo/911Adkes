@@ -1,5 +1,0 @@
--- ARSIP — JANGAN DIJALANKAN di DB fresh.
--- Semua versi lama dari submit_ticket & policies ada di sini;
--- menjalankan file ini SETELAH canonical-schema.sql akan MEREVERT
--- security fix (PIN abs(), rate limit per-email, RLS ketat).
--- Single source of truth: ../canonical-schema.sql

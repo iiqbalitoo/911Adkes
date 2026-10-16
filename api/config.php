@@ -32,6 +32,14 @@ $MAIL_FROM_NAME   = getenv('MAIL_FROM_NAME') ?: 'Kemahasiswaan UPNVJ';
 $BREVO_API_KEY    = getenv('BREVO_API_KEY') ?: '';
 $PUBLIC_TRACKING_URL = getenv('PUBLIC_TRACKING_URL') ?: 'https://kemahasiswaan.tech/#hotline';
 
+// Asal yang boleh memanggil API (dipakai CORS + penolakan CSRF lintas-origin).
+// Pisahkan dengan koma. Untuk pengembangan di mesin sendiri, tambahkan
+// http://localhost:3000 di .env (file itu tidak ikut di-commit).
+$ALLOWED_ORIGINS = array_values(array_filter(array_map(
+    'strtolower',
+    array_map('trim', explode(',', getenv('ALLOWED_ORIGINS') ?: 'https://kemahasiswaan.tech,https://www.kemahasiswaan.tech'))
+)));
+
 $SESSION_LIFETIME = 8 * 3600;
 $UPLOAD_DIR = __DIR__ . '/../uploads/attachments/';
 $MAX_UPLOAD_SIZE = 5 * 1024 * 1024;

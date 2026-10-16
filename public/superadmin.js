@@ -3,7 +3,8 @@ let filteredIds = [];
 let superadminPage = 0;
 const SUPERADMIN_PAGE_SIZE = 50;
 let saRole = null;
-let saPresenceTimer = null;
+
+// initAdminPresence, stopAdminPresence, csvSafe, apiFetch, escapeHtml, showToast → shared.js
 
 async function loginSuperadmin(e) {
     e.preventDefault();
@@ -55,19 +56,10 @@ async function checkExistingSession() {
     }
 }
 
-function initAdminPresence() {
-    if (saPresenceTimer) return;
-    function heartbeat() {
-        apiFetch('/admin/presence.php', { method: 'POST' }).catch(function() {});
-    }
-    heartbeat();
-    saPresenceTimer = setInterval(heartbeat, 30000);
-}
-
 async function logoutSuperadmin() {
     try { await apiFetch('/logout.php', { method: 'POST' }); } catch (err) {}
     saRole = null;
-    if (saPresenceTimer) { clearInterval(saPresenceTimer); saPresenceTimer = null; }
+    stopAdminPresence();
     document.getElementById('superadminTableBody').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Sesi berakhir.</td></tr>';
     document.getElementById('superadminLoginModal').classList.remove('hidden');
 }
@@ -270,11 +262,6 @@ async function exportFilteredCSV() {
         exportPage++;
     }
     if (!exportRows.length) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
-    function csvSafe(v) {
-        var s = String(v ?? '');
-        if (s.match(/^[=+\-@\t\r]/)) s = "'" + s;
-        return '"' + s.replace(/"/g, '""') + '"';
-    }
     const rows = [["Kode Tiket","Tanggal","Nama","Fakultas","Prodi","Kategori","Judul","Status"]];
     exportRows.forEach(t => {
         rows.push([

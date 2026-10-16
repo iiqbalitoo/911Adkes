@@ -8,6 +8,10 @@ requireMethod('POST');
 
 $data = getJsonInput();
 
+// Rate limit per IP: satu pelaku tidak bisa memutar banyak email
+rateLimit('ticket_ip_hour', clientIp(), 5, 3600);
+rateLimit('ticket_ip_day', clientIp(), 20, 86400);
+
 $name          = sanitize($data['p_full_name'] ?? '');
 $email         = strtolower(sanitize($data['p_email'] ?? ''));
 $faculty       = sanitize($data['p_faculty'] ?? '');
@@ -37,6 +41,14 @@ if (!in_array($category, $VALID_CATEGORIES)) {
 
 if ($attachmentUrl && !preg_match('/^([A-Za-z0-9]{3}-[A-F0-9]{6}\/)?lampiran_[A-Za-z0-9_]+\.(jpg|jpeg|png|gif|pdf|doc|docx)$/i', $attachmentUrl)) {
     jsonError('Lampiran tidak valid.', 400);
+}
+
+/* Verifikasi CAPTCHA di sisi SERVER — inilah verifikasi yang sesungguhnya.
+   Token dikirim pengguna dan dicek ulang ke Cloudflare tepat sebelum tiket
+   disimpan; verifikasi dari browser saja bisa dilewati. */
+$turnstileResponse = is_string($data['cf_turnstile_response'] ?? null) ? $data['cf_turnstile_response'] : '';
+if (!verifyTurnstile($turnstileResponse)) {
+    jsonError('Verifikasi CAPTCHA gagal. Muat ulang halaman lalu coba lagi.', 403);
 }
 
 $stmt = $pdo->prepare('SELECT COUNT(*) as cnt FROM tickets WHERE LOWER(email) = LOWER(?) AND created_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)');

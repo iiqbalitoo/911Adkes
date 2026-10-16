@@ -34,6 +34,32 @@ function escapeHtml(str) {
         .replace(/'/g, '&#039;');
 }
 
+// Escape karakter berbahaya pada nilai CSV (formula injection: =, +, -, @, tab, CR).
+function csvSafe(v) {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+}
+
+// Heartbeat presence admin (pengganti realtime Supabase) — dipakai admin & superadmin.
+let adminPresenceTimer = null;
+
+function initAdminPresence() {
+    if (adminPresenceTimer) return;
+    function heartbeat() {
+        apiFetch('/admin/presence.php', { method: 'POST' }).catch(function () {});
+    }
+    heartbeat();
+    adminPresenceTimer = setInterval(heartbeat, 30000);
+}
+
+function stopAdminPresence() {
+    if (adminPresenceTimer) {
+        clearInterval(adminPresenceTimer);
+        adminPresenceTimer = null;
+    }
+}
+
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     if (!container) {

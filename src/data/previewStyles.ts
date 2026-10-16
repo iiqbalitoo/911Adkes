@@ -34,9 +34,49 @@ export const previewStyles = {
     note: 'Aksen neon, grid teknis, dan energi digital.',
     className: 'style-cyber',
   },
+  premium: {
+    name: 'Premium Luxury',
+    note: 'Editorial premium, ruang lega, warna warm neutral, dan garis visual yang lebih mewah.',
+    className: 'style-luxury',
+  },
   organic: {
     name: 'Organic Modern',
     note: 'Bentuk membulat, warna tenang, dan rasa yang lebih human.',
     className: 'style-organic',
+  },
+  // ============================================================
+  // ARAH BARU — disusun dari reference: ui-ux-pro-max (colors.csv,
+  // typography.csv, styles.csv) + high-end-visual-design,
+  // minimalist-ui, industrial-brutalist-ui. Semua tetap berhijau.
+  // ============================================================
+  'editorial-inst': {
+    name: 'Editorial Institusional',
+    note: 'Serif display Fraunces, kertas krem, garis tegas. Kredibel untuk portal resmi.',
+    className: 'style-editorial-inst',
+  },
+  civic: {
+    name: 'Civic Product-Grade',
+    note: 'Rapi dan padat informasi, hijau sebagai satu-satunya aksen. Terbaik untuk dashboard.',
+    className: 'style-civic',
+  },
+  swiss: {
+    name: 'Swiss Minimal',
+    note: 'Grid ketat, tipografi grotesk, hairline, tanpa bayangan. Fokus murni ke isi.',
+    className: 'style-swiss',
+  },
+  'brutal-green': {
+    name: 'Neo-Brutalist Hijau',
+    note: 'Border hitam 2px, bayangan offset, huruf kapital. Karakter kuat, beda dari portal kampus lain.',
+    className: 'style-brutal-green',
+  },
+  'glass-refined': {
+    name: 'Refined Glass',
+    note: 'Lapisan kaca halus di atas foto, hijau pekat, bayangan berwarna. Elegan tanpa norak.',
+    className: 'style-glass-refined',
+  },
+  'organic-warm': {
+    name: 'Organic Warm',
+    note: 'Beige hangat, hijau hutan, sudut lembut, tekstur kertas. Ramah dan manusiawi.',
+    className: 'style-organic-warm',
   },
 } as const;

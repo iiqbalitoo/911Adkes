@@ -1,9 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './src/**/*.astro',
+    './src/**/*.{astro,html,js,jsx,ts,tsx,md,mdx}',
     './public/**/*.js',
-    './assets/js/**/*.js',
   ],
   safelist: [
     // dynamic badge/status colors built via template substitution
@@ -37,33 +36,72 @@ module.exports = {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
         mono: ['"Plus Jakarta Sans"', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
       },
       colors: {
+        // Palet "cream & dark green" (Organic Warm): hijau hutan hangat.
+        // 700 = warna tombol utama, kontras teks putih ≈ 5:1 (WCAG AA).
+        // 950 = panel/footer hijau tua.
         brand: {
-          50: '#f3fff6',
-          100: '#d8ffe6',
-          200: '#adffcc',
-          300: '#6dffaa',
-          400: '#2bff7e',
-          500: '#00e86b',
-          600: '#00c256',
-          700: '#009a40',
-          800: '#007330',
-          900: '#004d20',
+          50: '#f3f7ec',
+          100: '#e6ecda',
+          200: '#cfdcbd',
+          300: '#aec797',
+          400: '#7fae66',
+          500: '#5c9a4a',
+          600: '#4b8a3d',
+          700: '#3f7d3a',
+          800: '#326530',
+          900: '#2a5228',
+          950: '#1e2d1a',
         },
+        // Netral dingin (slate) di-remap ke oliva hangat: halaman beige,
+        // teks tinta hangat, garis hangat — seluruh situs ikut tema tanpa
+        // mengganti ratusan kelas satu per satu.
+        slate: {
+          50: '#f4efe2',
+          100: '#efe9d7',
+          200: '#e2dac4',
+          300: '#cfc5a8',
+          400: '#6a6752',
+          500: '#5f5c48',
+          600: '#514e3c',
+          700: '#454233',
+          800: '#38352a',
+          900: '#2b2a20',
+          950: '#211f18',
+        },
+        // Putih murni diganti krem (kartu/panel); teks putih jadi krem.
+        white: '#fbf8ef',
+        // Panel gelap dashboard: hitam kehijauan hangat.
         surface: {
-          0: '#0a0a0a',
-          50: '#111111',
-          100: '#161616',
-          200: '#1a1a1a',
-          300: '#222222',
-          400: '#2a2a2a',
-          500: '#333333',
-          600: '#3e3e3e',
-          700: '#4a4a4a',
-          800: '#5a5a5a',
-          900: '#7a7a7a',
+          0: '#131611',
+          50: '#191d15',
+          100: '#1f2419',
+          200: '#262c1f',
+          300: '#2f3626',
+          400: '#3a4230',
+          500: '#48513b',
+          600: '#59634a',
+          700: '#6d785c',
+          800: '#879271',
+          900: '#a3ad8e',
         },
+      },
+      boxShadow: {
+        soft: '0 8px 24px rgba(43, 42, 32, .08)',
+        lift: '0 16px 40px rgba(43, 42, 32, .13)',
+        ring: '0 0 0 1px rgba(43, 42, 32, .10)',
+        offset: '5px 5px 0 #1e2d1a',
+      },
+      borderRadius: {
+        xl: '1.625rem',
+        '2xl': '1.625rem',
+        '3xl': '1.625rem',
+      },
+      transitionTimingFunction: {
+        // Satu easing untuk seluruh situs: terasa halus, bukan "default CSS"
+        'out-expo': 'cubic-bezier(.16, 1, .3, 1)',
       },
       keyframes: {
         'shimmer': { '0%,100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },

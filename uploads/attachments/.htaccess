@@ -1,0 +1,4 @@
+# 911Adkes — lampiran mahasiswa (KTM, nilai, UKT) TIDAK boleh bisa diakses langsung.
+# Akses hanya lewat api/admin/download-attachment.php (cek sesi admin + cek DB).
+# File ini ikut ter-deploy: lihat deploy.ps1 (dipindah tanpa syarat).
+Require all denied

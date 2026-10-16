@@ -4,15 +4,17 @@
   "private": true,
   "description": "Portal Aduan & Informasi Kemahasiswaan BEM UPNVJ",
   "scripts": {
-    "build:css": "tailwindcss -i ./css/input.css -o ./assets/app.css --minify",
+    "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/assets/app.css --minify",
+    "check:css": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/check-classes.ps1",
+    "predev": "npm run build:css",
     "dev": "astro dev --port 3000",
-    "start": "astro dev --port 3000",
+    "start": "npm run dev",
+    "prebuild": "npm run build:css",
     "build": "astro build",
     "preview": "astro preview"
   },
   "devDependencies": {
     "astro": "^7.3.4",
-    "serve": "^14.2.4",
     "tailwindcss": "^3.4.4"
   }
 }

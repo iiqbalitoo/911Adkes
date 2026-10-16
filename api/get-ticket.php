@@ -5,6 +5,10 @@ require_once __DIR__ . '/helpers.php';
 setCorsHeaders();
 requireMethod('POST');
 
+// Batas per IP juga: kode tiket bisa dirotasi antar akun, jadi PIN enam digit
+// tidak boleh bisa ditebak habis-habisan dari satu sumber.
+rateLimit('track_ip_15m', clientIp(), 60, 900);
+
 $data = getJsonInput();
 $ticketCode = sanitize($data['p_ticket_code'] ?? '');
 $verification = sanitize($data['p_verification'] ?? '');

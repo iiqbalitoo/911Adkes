@@ -4,7 +4,6 @@
 let selectedTicketId = null;
 let currentFilter = 'ALL';
 let allTickets = [];
-let adminPresenceTimer = null;
 let adminChatPollTimer = null;
 let sessionCheckTimer = null;
 let adminPage = 0;
@@ -19,7 +18,7 @@ function attachmentObjectPath(value) {
     return String(base).replace(/\.\./g, '').replace(/\0/g, '').replace(/^\/+/, '');
 }
 
-// escapeHtml & showToast moved to shared.js
+// escapeHtml, showToast, csvSafe, initAdminPresence, stopAdminPresence moved to shared.js
 
 
 // ==========================================
@@ -92,26 +91,6 @@ async function logoutAdmin() {
     }
     stopAdminPresence();
     location.reload();
-}
-
-// ==========================================
-// HEARTBEAT PRESENCE (PENGGANTI REALTIME)
-// ==========================================
-function initAdminPresence() {
-    if (adminPresenceTimer) return;
-
-    function heartbeat() {
-        apiFetch('/admin/presence.php', { method: 'POST' }).catch(function() {});
-    }
-    heartbeat();
-    adminPresenceTimer = setInterval(heartbeat, 30000);
-}
-
-function stopAdminPresence() {
-    if (adminPresenceTimer) {
-        clearInterval(adminPresenceTimer);
-        adminPresenceTimer = null;
-    }
 }
 
 // ==========================================
@@ -301,12 +280,6 @@ async function exportToCSV() {
     if (exportRows.length === 0) {
         showToast('Tidak ada data aduan untuk diekspor!', 'error');
         return;
-    }
-
-    function csvSafe(v) {
-        var s = String(v ?? '');
-        if (s.match(/^[=+\-@\t\r]/)) s = "'" + s;
-        return '"' + s.replace(/"/g, '""') + '"';
     }
 
     const csvRows = [["Kode Tiket","Tanggal","Nama Pelapor","Fakultas","Program Studi","Kategori","Judul Masalah","Status"]];

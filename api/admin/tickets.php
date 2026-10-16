@@ -49,7 +49,14 @@ $countStmt = $pdo->prepare('SELECT COUNT(*) as cnt FROM tickets' . $whereSql);
 $countStmt->execute($params);
 $total = (int)$countStmt->fetch()['cnt'];
 
-$dataStmt = $pdo->prepare('SELECT * FROM tickets' . $whereSql . ' ORDER BY created_at DESC LIMIT ' . $size . ' OFFSET ' . $offset);
+/* Kolom eksplisit: `verification_code` (PIN pelacak milik mahasiswa) sengaja
+   TIDAK ikut. Admin tidak memakainya, tapi bocor ke CSV bila pakai SELECT *. */
+$dataStmt = $pdo->prepare(
+    'SELECT id, created_at, updated_at, updated_by, ticket_code, full_name, email,
+            faculty, study_program, category, title, description, attachment_url,
+            status, admin_notes
+     FROM tickets' . $whereSql . ' ORDER BY created_at DESC LIMIT ' . $size . ' OFFSET ' . $offset
+);
 $dataStmt->execute($params);
 $rows = $dataStmt->fetchAll();
 

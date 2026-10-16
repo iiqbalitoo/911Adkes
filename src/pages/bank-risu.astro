@@ -1,3 +1,7 @@
+---
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -12,7 +16,7 @@
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
     <link href="/assets/app.css" rel="stylesheet">
     <script is:inline src="/assets/js/shared.js"></script>
     <style>
@@ -23,57 +27,16 @@
 </head>
 <body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 anim-fade-in">
 
-    <nav class="glass-nav bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3 group">
-                <div class="w-9 h-9 bg-brand-700 text-white font-bold rounded-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:scale-105 transition duration-300">
-                    <img src="/images/profil-kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%23047857%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E';">
-                </div>
-                <div>
-                        <h1 class="font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition">Kemahasiswaan</h1>
-                        <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
-                </div>
-            </a>
-
-            <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-                <a href="/" class="hover:text-brand-700 transition py-1">Beranda</a>
-                <a href="/profil" class="hover:text-brand-700 transition py-1">Tentang Kami</a>
-                <a href="/bank-risu" class="text-brand-700 font-bold transition py-1">Inventaris Isu</a>
-                <a href="/transparansi" class="hover:text-brand-700 transition py-1">Statistik Aduan</a>
-                <a href="/dekap" class="hover:text-brand-700 transition py-1">DEKAP</a>
-                <a href="/#hotline" class="bg-brand-500 hover:bg-brand-400 text-surface-0 font-bold px-4 py-2 rounded-xl transition shadow-md hover:shadow-lg hover:-translate-y-0.5 duration-200 flex items-center gap-2">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
-                    <span>Hotline Aduan</span>
-                </a>
-            </div>
-
-            <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMobileMenu()" class="md:hidden text-slate-700 hover:text-brand-700 p-2 rounded-xl hover:bg-slate-100 transition">
-                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
-
-        <div id="mobileMenu" class="md:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 overflow-hidden transition-all duration-300 ease-out" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0">
-            <div class="px-4 pt-2 pb-4 space-y-3 text-xs font-semibold text-slate-700 shadow-xl">
-                <a href="/" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Beranda</a>
-                <a href="/profil" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-100">Tentang Kami</a>
-                <a href="/bank-risu" onclick="closeMobileMenu()" class="block py-2 text-slate-900 font-bold border-b border-slate-200">Inventaris Isu</a>
-                <a href="/transparansi" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-200">Statistik Aduan</a>
-                <a href="/dekap" onclick="closeMobileMenu()" class="block py-2 hover:text-brand-700 border-b border-slate-200">DEKAP</a>
-                <a href="/#hotline" onclick="closeMobileMenu()" class="block text-center bg-brand-500 text-surface-0 font-bold py-3 rounded-xl shadow-md mt-4">Hotline Aduan</a>
-            </div>
-        </div>
-    </nav>
+    <SiteNav active="/bank-risu" />
 
     <section class="bg-gradient-to-br from-brand-50 via-white to-slate-50 py-16 md:py-20 border-b border-slate-200">
         <div class="max-w-4xl mx-auto px-4 text-center">
-            <span class="text-xs font-bold text-brand-700 bg-brand-50 px-3.5 py-1.5 rounded-full uppercase tracking-wider border border-brand-200 shadow-sm">Data, Isu & Kajian</span>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-2">Inventaris Isu & Policy Brief</h1>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">Inventaris Isu & Policy Brief</h1>
             <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">Akses terbuka inventaris isu mahasiswa per fakultas dan kajian kebijakan resmi Kemahasiswaan BEM UPN Veteran Jakarta.</p>
         </div>
     </section>
 
-    <main class="max-w-6xl mx-auto px-4 py-12">
+    <main id="main-content" class="max-w-6xl mx-auto px-4 py-12">
         <div id="docsContainer" aria-live="polite" class="relative mb-10">
             <div class="text-center text-slate-400 text-xs py-8">Memuat dokumen...</div>
         </div>
@@ -86,11 +49,7 @@
         </div>
     </main>
 
-    <footer class="bg-slate-100 text-slate-600 text-xs py-14 border-t border-slate-200 mt-8">
-        <div class="max-w-6xl mx-auto px-4 text-center text-slate-500">
-            &copy; 2026 Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. by <strong>iqb</strong>
-        </div>
-    </footer>
+    <SiteFooter />
 
     <script is:inline>
         document.addEventListener('click', function(e) {
@@ -107,35 +66,6 @@
             if (ev.persisted) { document.body.style.opacity = '1'; }
         });
 
-        function toggleMobileMenu() {
-            var menu = document.getElementById('mobileMenu');
-            var menuButton = document.getElementById('mobileMenuBtn');
-            var ham = document.getElementById('iconHamburger');
-            var close = document.getElementById('iconClose');
-            if (!menu) return;
-            if (menu.style.maxHeight === '0px' || menu.style.maxHeight === '') {
-                menu.style.maxHeight = menu.scrollHeight + 'px';
-                menu.style.opacity = '1';
-                menu.style.paddingTop = '0.5rem';
-                menu.style.paddingBottom = '1rem';
-                if (menuButton) { menuButton.setAttribute('aria-expanded', 'true'); menuButton.setAttribute('aria-label', 'Tutup menu navigasi'); }
-                if (ham) ham.classList.add('hidden');
-                if (close) close.classList.remove('hidden');
-            } else {
-                menu.style.maxHeight = '0';
-                menu.style.opacity = '0';
-                menu.style.paddingTop = '0';
-                menu.style.paddingBottom = '0';
-                if (menuButton) { menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Buka menu navigasi'); }
-                if (ham) ham.classList.remove('hidden');
-                if (close) close.classList.add('hidden');
-            }
-        }
-        function closeMobileMenu() {
-            var menu = document.getElementById('mobileMenu');
-            if (!menu || menu.style.maxHeight === '0px' || menu.style.maxHeight === '') return;
-            toggleMobileMenu();
-        }
 
         const fallbackDocs = [
             {
@@ -165,9 +95,9 @@
         ];
 
         const typeMeta = {
-            bank_isu: { label: 'Inventaris Isu', desc: 'Dokumen inventaris isu per fakultas', cta: 'Buka Inventaris Isu', icon: 'DATA' },
-            se_irama: { label: 'SeIRAMA', desc: 'Sentra Isu Mahasiswa', cta: 'Buka SeIRAMA', icon: 'ISU' },
-            policy_brief: { label: 'Policy Brief', desc: 'Kajian kebijakan berdasar data', cta: 'Buka Policy Brief', icon: 'KAJIAN' }
+            bank_isu: { label: 'Inventaris Isu', desc: 'Dokumen inventaris isu per fakultas', cta: 'Buka Inventaris Isu' },
+            se_irama: { label: 'SeIRAMA', desc: 'Sentra Isu Mahasiswa', cta: 'Buka SeIRAMA' },
+            policy_brief: { label: 'Policy Brief', desc: 'Kajian kebijakan berdasar data', cta: 'Buka Policy Brief' }
         };
 
         function renderDocs(docs) {
@@ -187,14 +117,11 @@
                 cards += `<h2 class="text-lg md:text-xl font-extrabold text-slate-900 mt-8 mb-4 border-l-4 border-brand-700 pl-3">${escapeHtml(typeMeta[type] ? typeMeta[type].label : type)}</h2>`;
                 cards += `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
                 items.forEach(function(d) {
-                    const meta = typeMeta[d.type] || { cta: 'Buka Dokumen', icon: 'DOC' };
+                    const meta = typeMeta[d.type] || { cta: 'Buka Dokumen' };
                     cards += `
                         <div class="glass-card reveal-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 flex flex-col justify-between opacity-0" style="transform:translateY(20px)">
                             <div>
-                                <div class="flex items-center justify-between mb-3">
-                                    <div class="w-10 h-10 bg-brand-50 text-brand-700 rounded-2xl flex items-center justify-center text-lg border border-brand-100">${meta.icon}</div>
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${escapeHtml(typeMeta[d.type] ? typeMeta[d.type].desc : '')}</span>
-                                </div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-3">${escapeHtml(typeMeta[d.type] ? typeMeta[d.type].desc : '')}</span>
                                 <h3 class="font-bold text-slate-900 text-sm mb-1.5">${escapeHtml(d.title)}</h3>
                                 <p class="text-[11px] text-slate-500 leading-relaxed mb-5">${escapeHtml(d.description || '')}</p>
                             </div>
