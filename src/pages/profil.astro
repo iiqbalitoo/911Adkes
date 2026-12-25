@@ -1,27 +1,147 @@
 ---
-const pageTitle = "Tentang Kami | Kemahasiswaan BEM UPNVJ";
-const pageDesc = "Profil dan program kerja Kemahasiswaan BEM UPN Veteran Jakarta.";
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import HeroArt from '../components/il/HeroArt.astro';
+import Squiggle from '../components/il/Squiggle.astro';
 ---
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tentang Kami | Kemahasiswaan BEM UPNVJ</title>
     <meta name="description" content="Profil dan program kerja Kemahasiswaan BEM UPN Veteran Jakarta.">
+    <meta property="og:title" content="Tentang Kami BEM UPNVJ">
+    <meta property="og:description" content="Profil dan proker Kemahasiswaan BEM UPN Veteran Jakarta.">
+    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3Crect width='1200' height='630' fill='%23022c22'/%3E%3Ctext x='600' y='315' font-size='48' fill='%23fff' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif'%3EProfil %26 Organisasi%3C/text%3E%3C/svg%3E">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        html{background:#f5f4ef}
-        body{margin:0}
-    </style>
+    <link href="/assets/app.css?v=20261017" rel="stylesheet">
+    <script is:inline src="/assets/js/shared.js"></script>
 </head>
-<body>
-<div style="background:#FCFBF4;color:#163C2F;font-family:'Nunito',sans-serif;font-size:16px"><div style="max-width:1140px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:64px">
-<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:40px;padding:12px 24px"><strong style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:22px">Kemahasiswaan BEM UPNVJ</strong><nav style="display:flex;flex-wrap:wrap;gap:22px"><a href="/" style="padding:12px 4px;">Beranda</a><a href="/profil" style="padding:12px 4px;border-bottom:4px solid #FFD45C;">Tentang Kami</a><a href="/bank-risu" style="padding:12px 4px;">Inventaris Isu</a><a href="/transparansi" style="padding:12px 4px;">Statistik Aduan</a><a href="/dekap" style="padding:12px 4px;">DEKAP</a></nav></header>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:28px;align-items:start"><div style="display:flex;flex-direction:column;gap:18px"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">kenalan dulu, yuk</p><h1 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:clamp(40px,5.5vw,68px);line-height:1.08">Bergerak bersama untuk mahasiswa</h1><svg aria-hidden="true" width="260" height="18" sc-camel-view-box="0 0 260 18" fill="none"><path d="M3 12C60 3 130 16 180 8S240 6 257 10" stroke="#B0432A" stroke-width="4" stroke-linecap="round"></path></svg><p style="margin:0;line-height:1.65">Kami mengawal hak mahasiswa, menyediakan data akademik, dan menghubungkan organisasi kampus.</p></div><svg role="img" aria-label="Tiga mahasiswa menyapa dan membawa laporan" sc-camel-view-box="0 0 490 305" style="width:100%;max-width:540px;justify-self:center" fill="none" stroke="#163C2F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="h" width="9" height="9" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(40)"><rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect><path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path></pattern><pattern id="d" width="12" height="12" sc-camel-pattern-units="userSpaceOnUse"><rect width="12" height="12" fill="#FFD45C" stroke="none"></rect><circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle></pattern><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence sc-camel-base-frequency=".03" sc-camel-num-octaves="2" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap></filter></defs><g filter="url(#w)"><path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#FFE9A6" stroke="none"></path><path d="M14 298q110-9 225-2t228-4" fill="none"></path><path d="M62 298q2-92 58-94 55 3 58 94z" fill="url(#h)"></path><path d="M76 158C70 95 170 92 166 160q-2 36 8 62-52 26-108 0 12-28 10-64z" fill="url(#d)"></path><circle cx="121" cy="158" r="34" fill="#C98B68"></circle><circle cx="110" cy="155" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M128 154q5-5 10 0" fill="none"></path><path d="M110 167q11 14 23-1" fill="#FFFFFF"></path><circle cx="101" cy="166" r="5" fill="#F29C8A" stroke="none"></circle><circle cx="142" cy="166" r="5" fill="#F29C8A" stroke="none"></circle><path d="M72 244Q30 225 34 172" fill="none"></path><circle cx="34" cy="160" r="12" fill="#C98B68"></circle><path d="M12 150l-6-12M30 138v-14M52 146l8-11" fill="none"></path><path d="M188 298q0-105 56-108 58 3 58 108z" fill="url(#h)"></path><circle cx="245" cy="142" r="40" fill="#E5AE86"></circle><path d="M204 140c-8-50 45-68 72-42 22 8 18 34 9 46-8-28-30-20-46-36-6 18-20 28-35 32z" fill="#3A2A22"></path><circle cx="234" cy="143" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="256" cy="143" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M234 155q11 14 23-1" fill="#FFFFFF"></path><circle cx="225" cy="154" r="5" fill="#F29C8A" stroke="none"></circle><circle cx="266" cy="154" r="5" fill="#F29C8A" stroke="none"></circle><g transform="rotate(-7 248 255)"><path d="M214 220h68l8 70h-76z" fill="#FFFFFF"></path><path d="M226 238h42M226 252h46M228 267l8 8 16-17" fill="none"></path></g><circle cx="214" cy="258" r="11" fill="#E5AE86"></circle><circle cx="288" cy="252" r="11" fill="#E5AE86"></circle><path d="M320 298q3-90 55-92 54 4 55 92z" fill="#FFFFFF"></path><circle cx="345" cy="150" r="17" fill="#2B1B14"></circle><circle cx="362" cy="130" r="17" fill="#2B1B14"></circle><circle cx="388" cy="127" r="17" fill="#2B1B14"></circle><circle cx="408" cy="145" r="17" fill="#2B1B14"></circle><circle cx="413" cy="168" r="17" fill="#2B1B14"></circle><circle cx="340" cy="170" r="17" fill="#2B1B14"></circle><circle cx="376" cy="166" r="33" fill="#8A5A44"></circle><circle cx="365" cy="163" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="387" cy="163" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M365 175q11 14 23-1" fill="#FFFFFF"></path><circle cx="356" cy="174" r="5" fill="#F29C8A" stroke="none"></circle><circle cx="397" cy="174" r="5" fill="#F29C8A" stroke="none"></circle><path d="M332 248h86l-8 48h-70z" fill="url(#d)"></path><path d="M368 272q8-11 15 0-6 9-15 0" fill="none"></path><path d="M452 298l-6-38h30l-5 38z" fill="url(#h)"></path><path d="M461 260q-28-18-14-42 22 8 14 42q0-34 25-32 3 27-25 32" fill="url(#d)"></path><path d="M205 30q14-12 30-8 20-16 44-6 30 2 25 28-4 24-42 21l-18 17v-18q-45-2-39-34z" fill="#FFFFFF"></path><text x="257" y="48" text-anchor="middle" font-family="Caveat,cursive" font-size="27" font-weight="600" fill="#163C2F" stroke="none">Cerita, yuk!</text><path d="M330 45l5 13 13 4-13 5-5 13-4-13-13-5 13-4zM118 62q8-12 16 0t16 0M420 108q18-12 8-30M425 78l-7 8m7-8l8 6" fill="none"></path><path d="M14 75l52-24-18 46-10-16zM38 81l28-30M18 100q10 18 28 12t22 10"></path><path d="M462 150c-18-12-8-30 4-17 8-17 30-4-4 17zM452 45q-8-30 16-30t14 26q-7 6-7 14h-14q0-6-9-10zM461 62h12M436 22l-10-6M492 20l7-7"></path><path d="M150 90q25-30 46-8m0 0l-14-1m14 1l-2-14"></path></g></svg></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:28px;align-items:start"><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#E4DCF8;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:26px;line-height:1.15">Advokasi &amp; Kesejahteraan</h2><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">7 proker</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>AdkesNews</strong><br>Infografis hak akademik, KTM, dan kejahatan digital.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>Juang UKT</strong><br>Info dan pendampingan UKT serta beasiswa.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>#911Adkes</strong><br>Hotline cepat lewat LINE.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>Kelas Advokasi</strong><br>Belajar alur birokrasi.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>Gelora Suara</strong><br>Jemput aspirasi di 7 fakultas.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>FORMASI</strong><br>Audiensi dengan Dekanat dan Rektorat.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>DEKAP</strong><br>Pendampingan emosional.</p></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#CDEAF3;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:26px;line-height:1.15">Riset &amp; Analisis Isu</h2><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">2 proker</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>SeIRAMA</strong><br>Kajian UKT dan sarpras berbasis data.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>Peta Isu</strong><br>Podcast dan diseminasi isu mahasiswa.</p></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFE9A6;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:26px;line-height:1.15">Sinergitas Mahasiswa</h2><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">2 proker</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>UKM EXPO</strong><br>Festival tahunan UKM untuk mahasiswa baru.</p><p style="margin:0;border-top:1.5px dashed #163C2F;padding-top:10px;line-height:1.55"><strong>RANGKUL</strong><br>Ngobrol langsung dengan pengurus UKM.</p></div></div>
-<footer style="border-top:3px double #163C2F;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;line-height:1.7"><span>Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan</span><span>LINE #911Adkes dan DEKAP. IG @bem_upnvj, @kemahasiswaan_bemupnvj</span><span>© 2026, by iqb</span></footer></div></div>
+
+<body class="taste-public il-page bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800">
+    <div class="il-shell">
+        <SiteNav active="/profil" showCta={false} />
+
+        <main id="main-content" class="il-section">
+            <!-- HERO PROFIL -->
+            <section id="profil-detail" class="il-split">
+                <div class="il-stack">
+                    <p class="il-kicker">kenalan dulu, yuk</p>
+                    <h1 class="il-h1">Bergerak bersama untuk mahasiswa</h1>
+                    <Squiggle class="il-squiggle" />
+                    <p class="il-copy">Kami mengawal hak mahasiswa, menyediakan data akademik, dan menghubungkan organisasi kampus.</p>
+                    <p class="il-copy">Kemahasiswaan BEM UPN "Veteran" Jakarta hadir sebagai pelopor pengawalan hak-hak mahasiswa, penyedia data akademis transparan, serta jembatan kolaborasi antar-organisasi di lingkungan kampus.</p>
+                </div>
+                <HeroArt maxWidth={540} class="il-art" />
+            </section>
+
+            <!-- PROGRAM KERJA PER DEPARTEMEN -->
+            <section id="proker" class="il-section" aria-labelledby="proker-title">
+                <div class="il-stack">
+                    <h2 id="proker-title" class="il-h1" style="font-size:clamp(32px,4vw,48px)">Program Kerja</h2>
+                    <p class="il-copy">Daftar program kerja nyata demi kemanfaatan seluruh Keluarga Mahasiswa UPNVJ.</p>
+                </div>
+
+                <div class="il-split il-split--cards">
+                    <!-- ADVOKASI & KESEJAHTERAAN -->
+                    <div class="il-card il-card--butter">
+                        <h3 class="il-h3">Advokasi &amp; Kesejahteraan</h3>
+                        <p class="il-proker-count">7 proker</p>
+                        <div class="il-list">
+                            <p class="il-list-item"><strong>AdkesNews</strong>Infografis hak akademik, KTM, dan kejahatan digital.</p>
+                            <p class="il-list-item"><strong>Juang UKT</strong>Info dan pendampingan UKT serta beasiswa.</p>
+                            <p class="il-list-item"><strong>#911Adkes</strong>Hotline cepat lewat LINE.</p>
+                            <p class="il-list-item"><strong>Kelas Advokasi</strong>Belajar alur birokrasi.</p>
+                            <p class="il-list-item"><strong>Gelora Suara</strong>Jemput aspirasi di 7 fakultas.</p>
+                            <p class="il-list-item"><strong>FORMASI</strong>Audiensi dengan Dekanat dan Rektorat.</p>
+                            <p class="il-list-item"><strong>DEKAP</strong>Pendampingan emosional.</p>
+                        </div>
+                        <button type="button" onclick="toggleProker(this)" aria-expanded="false" aria-controls="proker-advokasi" data-collapsed-label="Lihat rincian 7 Proker" class="il-proker-toggle">
+                            <span data-label>Lihat rincian 7 Proker</span>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="proker-advokasi" class="il-proker-panel"><div>
+                            <div class="il-proker-detail"><strong>1. AdkesNews</strong> — Publikasi infografis edukasi hak akademik, prosedur pengurusan KTM, &amp; pencegahan digital crime.</div>
+                            <div class="il-proker-detail"><strong>2. Juang UKT</strong> — Wadah informasi, pendampingan, serta penggalangan solidaritas mahasiswa terkait isu UKT dan beasiswa.</div>
+                            <div class="il-proker-detail"><strong>3. #911Adkes</strong> — Hotline darurat respons cepat via Line OA untuk konsultasi &amp; pengaduan.</div>
+                            <div class="il-proker-detail"><strong>4. Kelas Advokasi</strong> — Pembekalan sistem birokrasi &amp; alur pengawalan berjenjang untuk mahasiswa.</div>
+                            <div class="il-proker-detail"><strong>5. Gelora Suara</strong> — Penjaringan aspirasi jemput bola langsung menyambangi 7 Fakultas di UPNVJ.</div>
+                            <div class="il-proker-detail"><strong>6. Forum Audiensi &amp; Aspirasi (FORMASI)</strong> — Forum audiensi strategis bertatap muka langsung dengan jajaran Dekanat &amp; Rektorat.</div>
+                            <div class="il-proker-detail"><strong>7. Dengar, Empati, Kuatkan, dan Peduli (DEKAP)</strong> — Payung pendampingan moral, empati, dan kesejahteraan emosional mahasiswa.</div>
+                        </div></div>
+                    </div>
+
+                    <!-- RISET & ANALISIS ISU -->
+                    <div class="il-card il-card--mint">
+                        <h3 class="il-h3">Riset &amp; Analisis Isu</h3>
+                        <p class="il-proker-count">2 proker</p>
+                        <div class="il-list">
+                            <p class="il-list-item"><strong>SeIRAMA</strong>Kajian UKT dan sarpras berbasis data.</p>
+                            <p class="il-list-item"><strong>Peta Isu</strong>Podcast dan diseminasi isu mahasiswa.</p>
+                        </div>
+                        <button type="button" onclick="toggleProker(this)" aria-expanded="false" aria-controls="proker-riset" data-collapsed-label="Lihat rincian 2 Proker" class="il-proker-toggle">
+                            <span data-label>Lihat rincian 2 Proker</span>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="proker-riset" class="il-proker-panel"><div>
+                            <div class="il-proker-detail"><strong>1. SeIRAMA</strong> — Kajian ilmiah komprehensif berbasis data riil lapangan terkait kebijakan UKT &amp; sarpras kampus.</div>
+                            <div class="il-proker-detail"><strong>2. Peta Isu</strong> — Ruang diseminasi dan podcast interaktif yang membedah isu-isu krusial mahasiswa secara tajam.</div>
+                        </div></div>
+                    </div>
+
+                    <!-- SINERGITAS MAHASISWA -->
+                    <div class="il-card il-card--apricot">
+                        <h3 class="il-h3">Sinergitas Mahasiswa</h3>
+                        <p class="il-proker-count">2 proker</p>
+                        <div class="il-list">
+                            <p class="il-list-item"><strong>UKM EXPO</strong>Festival tahunan UKM untuk mahasiswa baru.</p>
+                            <p class="il-list-item"><strong>RANGKUL</strong>Ngobrol langsung dengan pengurus UKM.</p>
+                        </div>
+                        <button type="button" onclick="toggleProker(this)" aria-expanded="false" aria-controls="proker-sinergitas" data-collapsed-label="Lihat rincian 2 Proker" class="il-proker-toggle">
+                            <span data-label>Lihat rincian 2 Proker</span>
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="proker-sinergitas" class="il-proker-panel"><div>
+                            <div class="il-proker-detail"><strong>1. UKM EXPO</strong> — Festival kolaboratif tahunan untuk menyambut mahasiswa baru &amp; memperkenalkan talenta UKM.</div>
+                            <div class="il-proker-detail"><strong>2. Ruang Aspirasi &amp; Ngobrol UKM Langsung (RANGKUL)</strong> — Ruang dialog strategis dan sesi ngobrol aspirasi langsung bersama para pengurus UKM.</div>
+                        </div></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <SiteFooter />
+    </div>
+
+    <script is:inline>
+        // Buka/tutup rincian proker di dalam kartu departemen (animasi expand).
+        function toggleProker(btn) {
+            var panel = document.getElementById(btn.getAttribute('aria-controls'));
+            if (!panel) return;
+            var open = panel.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.querySelector('[data-label]').textContent = open ? 'Tutup rincian' : btn.getAttribute('data-collapsed-label');
+        }
+    </script>
+
+    <script is:inline>
+        document.addEventListener('click', function(e) {
+            var a = e.target.closest('a[href]');
+            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
+            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
+            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
+            e.preventDefault();
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.25s ease';
+            setTimeout(function() { window.location.href = a.href; }, 250);
+        });
+        window.addEventListener('pageshow', function(ev) {
+            if (ev.persisted) { document.body.style.opacity = '1'; }
+        });
+    </script>
 </body>
 </html>

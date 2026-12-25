@@ -1,68 +1,41 @@
 ---
 /**
  * Footer situs publik — desain "Ilustratif" (C. Ilustratif):
- * border-double atas #163C2F, teks hijau tua #163C2F, font Nunito.
+ * border-top double #163C2F, alamat & kanal resmi, kredit "by" + gambar IQB.
  */
-const links = [
-  { href: '/profil', label: 'Tentang Kami' },
-  { href: '/bank-risu', label: 'Inventaris Isu' },
-  { href: '/transparansi', label: 'Statistik Aduan' },
-  { href: '/dekap', label: 'DEKAP' },
-  { href: '/#hotline', label: 'Hotline & Aduan' },
-];
 ---
-
-<footer class="border-t-4 border-double border-ilust-green pt-8 pb-12 max-w-[1140px] mx-auto px-4 flex flex-wrap justify-between gap-6 text-sm">
-    <div>
-        <div class="flex items-center gap-2 font-baloo font-extrabold text-base text-ilust-green mb-2">
-            <div class="w-8 h-8 bg-gradient-to-br from-ilust-yellow to-ilust-green rounded-[24px] flex items-center justify-center font-extrabold text-xs overflow-hidden">
-                <img src="/images/profil-kemhas.jpg" alt="Logo" class="w-full h-full object-cover">
-            </div>
-            Kemahasiswaan BEM UPNVJ
-        </div>
-        <p class="text-ilust-green/60 text-xs leading-relaxed">
-            BEM UPN "Veteran" Jakarta<br>
-            Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan.
-        </p>
+<footer class="il-footer">
+    <div class="il-footer-col">
+        <p class="il-footer-title">Kemahasiswaan BEM UPNVJ</p>
+        <span>BEM UPN "Veteran" Jakarta</span>
+        <span>Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan</span>
     </div>
 
-    <nav aria-label="Navigasi cepat">
-        <h2 class="font-baloo font-extrabold text-xs uppercase tracking-wider mb-3 text-ilust-green/70">Navigasi Cepat</h2>
-        <ul class="space-y-2 text-sm">
-            {links.map((link) => (
-                <li><a href={link.href} class="text-ilust-green/70 hover:text-ilust-green transition">{link.label}</a></li>
-            ))}
-        </ul>
-    </nav>
-
-    <div>
-        <h2 class="font-baloo font-extrabold text-xs uppercase tracking-wider mb-3 text-ilust-green/70">Kanal Resmi & Kontak</h2>
-        <ul class="space-y-2 text-sm">
-            <li>
-                <div class="flex items-center gap-2 text-ilust-green/70">
-                    <svg class="w-4 h-4 text-ilust-green/60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                    <span>LINE Official:
-                        <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ilust-green transition font-bold text-ilust-green">#911Adkes</a>
-                        · <a href="https://line.me/R/ti/p/@568pdzxa" target="_blank" rel="noopener noreferrer" class="underline hover:text-ilust-green transition font-bold text-ilust-green">DEKAP</a>
-                    </span>
-                </div>
-            </li>
-            <li>
-                <a href="https://instagram.com/bem_upnvj" target="_blank" rel="noopener noreferrer" class="hover:text-ilust-green transition flex items-center gap-2 text-ilust-green/70">
-                    <svg class="w-4 h-4 text-ilust-green/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    <span>Instagram BEM UPNVJ: <strong>@bem_upnvj</strong></span>
-                </a>
-            </li>
-            <li>
-                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="hover:text-ilust-green transition flex items-center gap-2 text-ilust-green/70">
-                    <svg class="w-4 h-4 text-ilust-green/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h5m-5 0V12m0 0h3m-3 0h-3"></path></svg>
-                    <span>Instagram Kemahasiswaan: <strong>@kemahasiswaan_bemupnvj</strong></span>
-                </a>
-            </li>
-        </ul>
+    <div class="il-footer-col">
+        <p class="il-footer-title">Kanal Resmi</p>
+        <span>LINE #911Adkes dan DEKAP.
+            <a href="https://line.me/R/ti/p/@319wpvoi?ts=03022135&oat_content=url" target="_blank" rel="noopener noreferrer">#911Adkes</a>
+            · <a href="https://line.me/R/ti/p/@568pdzxa" target="_blank" rel="noopener noreferrer">DEKAP</a>
+        </span>
+        <span>IG
+            <a href="https://instagram.com/bem_upnvj" target="_blank" rel="noopener noreferrer">@bem_upnvj</a>,
+            <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer">@kemahasiswaan_bemupnvj</a>
+        </span>
     </div>
 
-    <div class="w-full pt-6 border-t-2 border-dashed border-ilust-green/20 text-center text-[11px] text-ilust-green/60">
-        &copy; 2026 Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. by <strong>iqb</strong>
+    <div class="il-footer-col">
+        <p class="il-footer-title">Navigasi Cepat</p>
+        <nav class="il-footer-links" aria-label="Navigasi cepat">
+            <a href="/profil">Tentang Kami</a>
+            <a href="/bank-risu">Inventaris Isu</a>
+            <a href="/transparansi">Statistik Aduan</a>
+            <a href="/dekap">DEKAP</a>
+            <a href="/#lapor">Hotline &amp; Aduan</a>
+        </nav>
+    </div>
+
+    <div class="il-credit">
+        <span>&copy; 2026 Kemahasiswaan BEM UPN Veteran Jakarta. All rights reserved. by</span>
+        <img src="/images/by-iqb.png" alt="iqb" class="il-by-img" width="167" height="64">
     </div>
 </footer>

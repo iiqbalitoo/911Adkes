@@ -1,27 +1,403 @@
 ---
-const pageTitle = "Kemahasiswaan BEM UPNVJ | Portal Aduan & Informasi";
-const pageDesc = "Portal resmi Kemahasiswaan BEM UPN Veteran Jakarta. Layanan pengaduan mahasiswa, tracking tiket real-time, serta informasi proker Adkesma, Risalum, dan Simawa.";
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import HeroArt from '../components/il/HeroArt.astro';
+import Squiggle from '../components/il/Squiggle.astro';
+import StepIcon from '../components/il/StepIcon.astro';
 ---
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- PRIMARY META TAGS (SEO) -->
     <title>Kemahasiswaan BEM UPNVJ | Portal Aduan & Informasi</title>
+    <meta name="title" content="Kemahasiswaan BEM UPNVJ | Portal Aduan & Informasi">
     <meta name="description" content="Portal resmi Kemahasiswaan BEM UPN Veteran Jakarta. Layanan pengaduan mahasiswa, tracking tiket real-time, serta informasi proker Adkesma, Risalum, dan Simawa.">
+    <meta name="keywords" content="BEM UPNVJ, Adkesma UPNVJ, Pengaduan Mahasiswa UPNVJ, Kemahasiswaan UPNVJ, Gelora Juang">
+    <meta name="author" content="BEM UPN Veteran Jakarta">
+
+    <!-- FAVICON -->
     <link rel="icon" type="image/png" href="/favicon.png">
+
+    <!-- OPEN GRAPH / SOCIAL PREVIEW -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Kemahasiswaan BEM UPN Veteran Jakarta">
+    <meta property="og:description" content="Suarakan aspirasimu dan pantau penanganan aduan secara real-time melalui Portal Resmi Kemahasiswaan BEM UPNVJ.">
+    <meta property="og:image" content="https://kemahasiswaan.tech/images/profil-kemhas.jpg">
+
+    <!-- GOOGLE FONTS (C. Ilustratif: Baloo 2 · Nunito · Caveat) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        html{background:#f5f4ef}
-        body{margin:0}
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Caveat:wght@600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- TAILWIND CSS (build statis, tanpa CDN agar CSP bisa ketat) -->
+    <link href="/assets/app.css?v=20261017" rel="stylesheet">
+
+    <!-- CLOUDFLARE TURNSTILE (CAPTCHA) -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <!-- SWIPER CAROUSEL CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous" />
 </head>
-<body>
-<div style="background:#FCFBF4;color:#163C2F;font-family:'Nunito',sans-serif;font-size:16px"><div style="max-width:1140px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:64px">
-<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:40px;padding:12px 24px"><strong style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:22px">Kemahasiswaan BEM UPNVJ</strong><nav style="display:flex;flex-wrap:wrap;gap:22px"><a href="/" style="padding:12px 4px;border-bottom:4px solid #FFD45C;">Beranda</a><a href="/profil" style="padding:12px 4px;">Tentang Kami</a><a href="/bank-risu" style="padding:12px 4px;">Inventaris Isu</a><a href="/transparansi" style="padding:12px 4px;">Statistik Aduan</a><a href="/dekap" style="padding:12px 4px;">DEKAP</a></nav></header>
-<div style="background:#DCEFD8;border-radius:40px;padding:48px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px"><h1 style="font-family:'Baloo 2',sans-serif;font-size:clamp(40px,6vw,76px);line-height:1.1;margin:0;max-width:800px">Ada masalah di kampus? Kami kawal.</h1><p style="margin:0;max-width:560px;line-height:1.6">Laporkan soal akademik, UKT, fasilitas, atau aspirasimu ke Adkesma.</p><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center"><a href="#lapor" style="background:#FFD45C;border:3px solid #163C2F;border-radius:40px;padding:16px 32px;font-weight:700;font-size:18px">Buat laporan</a><a href="#cek" style="background:#FFFFFF;border:3px solid #163C2F;border-radius:40px;padding:16px 32px;font-weight:700;font-size:18px">Cek tiket</a></div><svg role="img" aria-label="Tiga mahasiswa menyapa dan membawa laporan" sc-camel-view-box="0 0 490 305" style="width:100%;max-width:680px;justify-self:center" fill="none" stroke="#163C2F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="h" width="9" height="9" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(40)"><rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect><path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path></pattern><pattern id="d" width="12" height="12" sc-camel-pattern-units="userSpaceOnUse"><rect width="12" height="12" fill="#FFD45C" stroke="none"></rect><circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle></pattern><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence sc-camel-base-frequency=".03" sc-camel-num-octaves="2" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap></filter></defs><g filter="url(#w)"><path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#FFE9A6" stroke="none"></path><path d="M14 298q110-9 225-2t228-4" fill="none"></path><path d="M62 298q2-92 58-94 55 3 58 94z" fill="url(#h)"></path><path d="M76 158C70 95 170 92 166 160q-2 36 8 62-52 26-108 0 12-28 10-64z" fill="url(#d)"></path><circle cx="121" cy="158" r="34" fill="#C98B68"></circle><circle cx="110" cy="155" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M128 154q5-5 10 0" fill="none"></path><path d="M110 167q11 14 23-1" fill="#FFFFFF"></path><circle cx="101" cy="166" r="5" fill="#F29C8A" stroke="none"></circle><circle cx="142" cy="166" r="5" fill="#F29C8A" stroke="none"></circle><path d="M72 244Q30 225 34 172" fill="none"></path><circle cx="34" cy="160" r="12" fill="#C98B68"></circle><path d="M12 150l-6-12M30 138v-14M52 146l8-11" fill="none"></path><path d="M188 298q0-105 56-108 58 3 58 108z" fill="url(#h)"></path><circle cx="245" cy="142" r="40" fill="#E5AE86"></circle><path d="M204 140c-8-50 45-68 72-42 22 8 18 34 9 46-8-28-30-20-46-36-6 18-20 28-35 32z" fill="#3A2A22"></path><circle cx="234" cy="143" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="256" cy="143" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M234 155q11 14 23-1" fill="#FFFFFF"></path><circle cx="225" cy="154" r="5" fill="#F29C8A" stroke="none"></circle><circle cx="266" cy="154" r="5" fill="#F29C8A" stroke="none"></circle><g transform="rotate(-7 248 255)"><path d="M214 220h68l8 70h-76z" fill="#FFFFFF"></path><path d="M226 238h42M226 252h46M228 267l8 8 16-17" fill="none"></path></g><circle cx="214" cy="258" r="11" fill="#E5AE86"></circle><circle cx="288" cy="252" r="11" fill="#E5AE86"></circle><path d="M320 298q3-90 55-92 54 4 55 92z" fill="#FFFFFF"></path><circle cx="345" cy="150" r="17" fill="#2B1B14"></circle><circle cx="362" cy="130" r="17" fill="#2B1B14"></circle><circle cx="388" cy="127" r="17" fill="#2B1B14"></circle><circle cx="408" cy="145" r="17" fill="#2B1B14"></circle><circle cx="413" cy="168" r="17" fill="#2B1B14"></circle><circle cx="340" cy="170" r="17" fill="#2B1B14"></circle><circle cx="376" cy="166" r="33" fill="#8A5A44"></circle><circle cx="365" cy="163" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="387" cy="163" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M365 175q11 14 23-1" fill="#FFFFFF"></path><circle cx="356" cy="174" r="5" fill="#F29C8A" stroke="none"></circle><circle cx="397" cy="174" r="5" fill="#F29C8A" stroke="none"></circle><path d="M332 248h86l-8 48h-70z" fill="url(#d)"></path><path d="M368 272q8-11 15 0-6 9-15 0" fill="none"></path><path d="M452 298l-6-38h30l-5 38z" fill="url(#h)"></path><path d="M461 260q-28-18-14-42 22 8 14 42q0-34 25-32 3 27-25 32" fill="url(#d)"></path><path d="M205 30q14-12 30-8 20-16 44-6 30 2 25 28-4 24-42 21l-18 17v-18q-45-2-39-34z" fill="#FFFFFF"></path><text x="257" y="48" text-anchor="middle" font-family="Caveat,cursive" font-size="27" font-weight="600" fill="#163C2F" stroke="none">Cerita, yuk!</text><path d="M330 45l5 13 13 4-13 5-5 13-4-13-13-5 13-4zM118 62q8-12 16 0t16 0M420 108q18-12 8-30M425 78l-7 8m7-8l8 6" fill="none"></path><path d="M14 75l52-24-18 46-10-16zM38 81l28-30M18 100q10 18 28 12t22 10"></path><path d="M462 150c-18-12-8-30 4-17 8-17 30-4-4 17zM452 45q-8-30 16-30t14 26q-7 6-7 14h-14q0-6-9-10zM461 62h12M436 22l-10-6M492 20l7-7"></path><path d="M150 90q25-30 46-8m0 0l-14-1m14 1l-2-14"></path></g></svg></div><h2 style="font-family:'Baloo 2',sans-serif;font-size:36px;margin:0;text-align:center">Perjalanan aduanmu</h2><ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:20px"><li style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;border-top:5px dashed #4FAE7A;padding-top:20px"><svg aria-hidden="true" width="104" height="104" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#FFD45C"></circle><g transform="translate(6 6) scale(.8)"><path d="M20 44l4-12 22-22 8 8-22 22zM40 16l8 8"></path></g></svg><strong style="font-size:21px">1. Lapor</strong><span style="line-height:1.6">Tulis kronologi dan lampirkan bukti.</span></li><li style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;border-top:5px dashed #4FAE7A;padding-top:20px"><svg aria-hidden="true" width="104" height="104" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#DCEFD8"></circle><g transform="translate(6 6) scale(.8)"><path d="M10 22h44v7a4 4 0 000 8v7H10v-7a4 4 0 000-8zM38 24v20"></path></g></svg><strong style="font-size:21px">2. Dapat tiket</strong><span style="line-height:1.6">Simpan kode tiket dan PIN.</span></li><li style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;border-top:5px dashed #4FAE7A;padding-top:20px"><svg aria-hidden="true" width="104" height="104" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#FFE9A6"></circle><g transform="translate(6 6) scale(.8)"><circle cx="22" cy="24" r="7"></circle><circle cx="44" cy="24" r="7"></circle><path d="M10 48c2-18 22-18 24 0M32 48c2-18 22-18 24 0"></path></g></svg><strong style="font-size:21px">3. Diproses</strong><span style="line-height:1.6">Adkesma membawa aduan ke Dekanat atau Rektorat.</span></li><li style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;border-top:5px dashed #4FAE7A;padding-top:20px"><svg aria-hidden="true" width="104" height="104" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#F89C7E"></circle><g transform="translate(6 6) scale(.8)"><path d="M14 34l12 12 26-28"></path></g></svg><strong style="font-size:21px">4. Tuntas</strong><span style="line-height:1.6">Cek hasil akhirnya lewat kode tiket.</span></li></ol><span id="lapor"></span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:28px;align-items:start"><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:30px;line-height:1.15">Buat laporan baru</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:28px;align-items:start"><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Nama lengkap *<input placeholder="Nama kamu" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Email mahasiswa (NIM) *<input placeholder="NIM@mahasiswa.upnvj.ac.id" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Fakultas *<input placeholder="Pilih fakultas" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Program studi *<input placeholder="Pilih fakultas dulu" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label></div><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Kategori masalah *<input placeholder="Akademik, UKT, fasilitas, keamanan digital, saran" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Judul masalah *<input placeholder="Ringkas masalahmu" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Detail masalah *<textarea rows="4" placeholder="Tulis kronologinya" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></textarea></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Bukti lampiran (opsional)<input placeholder="JPG, PNG, GIF, PDF, DOC. Maks 5MB" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFD45C;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Kirim laporan</button></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#E4DCF8;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:30px;line-height:1.15">Cek status tiket</h2><div id="cek" style="display:flex;justify-content:space-between;gap:8px;text-align:center;font-size:13px"><span style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg aria-hidden="true" width="52" height="52" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#FFFFFF"></circle><g transform="translate(6 6) scale(.8)"><path d="M20 44l4-12 22-22 8 8-22 22zM40 16l8 8"></path></g></svg>Lapor</span><span style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg aria-hidden="true" width="52" height="52" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#FFFFFF"></circle><g transform="translate(6 6) scale(.8)"><path d="M10 22h44v7a4 4 0 000 8v7H10v-7a4 4 0 000-8zM38 24v20"></path></g></svg>Dapat tiket</span><span style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg aria-hidden="true" width="52" height="52" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#FFFFFF"></circle><g transform="translate(6 6) scale(.8)"><circle cx="22" cy="24" r="7"></circle><circle cx="44" cy="24" r="7"></circle><path d="M10 48c2-18 22-18 24 0M32 48c2-18 22-18 24 0"></path></g></svg>Diproses</span><span style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg aria-hidden="true" width="52" height="52" sc-camel-view-box="0 0 64 64" fill="none" stroke="#163C2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="30" fill="#FFFFFF"></circle><g transform="translate(6 6) scale(.8)"><path d="M14 34l12 12 26-28"></path></g></svg>Tuntas</span></div><p style="margin:0">Masukkan kode tiket untuk lihat posisi laporanmu.</p><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Kode tiket *<input placeholder="ADK-XXXXXX" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><label style="display:flex;flex-direction:column;gap:6px;font-weight:600">PIN verifikasi *<input placeholder="6 digit, termasuk angka 0 di depan" style="border-radius:8px 12px 7px 13px;padding:12px;font:15px sans-serif;background:#FFFFFF;width:100%;box-sizing:border-box"></label><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#DCEFD8;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Cek progres</button><p style="margin:0;line-height:1.65"><strong>Riwayat di perangkat ini</strong><br>Belum ada aduan tersimpan.</p></div></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:28px;line-height:1.15">Info dari Instagram</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:28px;align-items:start"><div style="aspect-ratio:1;background:#DCEFD8;display:grid;place-items:center">Post Instagram</div><div style="aspect-ratio:1;background:#DCEFD8;display:grid;place-items:center">Post Instagram</div><div style="aspect-ratio:1;background:#DCEFD8;display:grid;place-items:center">Post Instagram</div><div style="aspect-ratio:1;background:#DCEFD8;display:grid;place-items:center">Post Instagram</div></div></div>
-<footer style="border-top:3px double #163C2F;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;line-height:1.7"><span>Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan</span><span>LINE #911Adkes dan DEKAP. IG @bem_upnvj, @kemahasiswaan_bemupnvj</span><span>© 2026, by iqb</span></footer></div></div>
+
+<body class="taste-public il-page bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 animate-page-in">
+
+    <!-- CONTAINER TOAST NOTIFIKASI CUSTOM -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="il-shell">
+        <!-- NAVBAR / HEADER MAIN -->
+        <SiteNav active="/" showCta={false} />
+
+        <main id="main-content" class="il-section">
+            <!-- HERO: SAPA + TOMBOL LAPOR / CEK TIKET + ILUSTRASI -->
+            <section id="hotline" class="il-hero">
+                <h1 class="il-hero-title">Ada masalah di kampus? Kami kawal.</h1>
+                <p class="il-hero-sub">Laporkan soal akademik, UKT, fasilitas, atau aspirasimu ke Adkesma.</p>
+                <div class="il-row il-row--center" role="tablist" aria-label="Mode laporan">
+                    <button id="tabLaporBtn" type="button" role="tab" aria-selected="true" aria-controls="formAduanMain" onclick="switchTab('lapor')" class="il-btn il-btn--pill">Buat laporan</button>
+                    <button id="tabTrackBtn" type="button" role="tab" aria-selected="false" aria-controls="formTrackMain" onclick="switchTab('track'); loadLocalTicketHistory();" class="il-btn il-btn--pill il-btn--white">Cek tiket</button>
+                </div>
+                <HeroArt maxWidth={680} class="il-art il-art--hero" />
+            </section>
+
+            <!-- SECTION: PERJALANAN ADUAN -->
+            <section class="il-section" aria-labelledby="perjalanan-aduan-title">
+                <h2 id="perjalanan-aduan-title" class="il-h2" style="text-align:center;font-size:36px">Perjalanan aduanmu</h2>
+                <ol class="il-steps">
+                    <li class="il-step">
+                        <StepIcon step={1} size={104} />
+                        <strong>1. Lapor</strong>
+                        <span>Tulis kronologi dan lampirkan bukti.</span>
+                    </li>
+                    <li class="il-step">
+                        <StepIcon step={2} size={104} />
+                        <strong>2. Dapat tiket</strong>
+                        <span>Simpan kode tiket dan PIN.</span>
+                    </li>
+                    <li class="il-step">
+                        <StepIcon step={3} size={104} />
+                        <strong>3. Diproses</strong>
+                        <span>Adkesma membawa aduan ke Dekanat atau Rektorat.</span>
+                    </li>
+                    <li class="il-step">
+                        <StepIcon step={4} size={104} />
+                        <strong>4. Tuntas</strong>
+                        <span>Cek hasil akhirnya lewat kode tiket.</span>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- FORM LAPOR & CEK STATUS (dua kartu organik berdampingan) -->
+            <span id="lapor"></span>
+            <div class="il-split il-split--form">
+                <div class="il-card">
+                    <h2 class="il-h2">Buat laporan baru</h2>
+                    <form id="formAduanMain" onsubmit="submitLaporan(event)" class="il-stack">
+                        <div style="position:absolute;left:-9999px" aria-hidden="true">
+                            <input type="text" id="formWebsite" tabindex="-1" autocomplete="off">
+                        </div>
+                        <div class="il-form-grid">
+                            <label class="il-field" for="formName">Nama lengkap <span class="il-req">*</span>
+                                <input type="text" id="formName" placeholder="Nama kamu" required>
+                            </label>
+                            <label class="il-field" for="formEmail">Email mahasiswa (NIM) <span class="il-req">*</span>
+                                <input type="email" id="formEmail" placeholder="NIM@mahasiswa.upnvj.ac.id" autocomplete="email" pattern="^[0-9]+@mahasiswa\.upnvj\.ac\.id$" title="Gunakan format NIM@mahasiswa.upnvj.ac.id" required>
+                            </label>
+                            <label class="il-field" for="formFaculty">Fakultas <span class="il-req">*</span>
+                                <select id="formFaculty" required>
+                                    <option value="" disabled selected>-- Pilih Fakultas --</option>
+                                    <option value="FIK">Fakultas Ilmu Komputer (FIK)</option>
+                                    <option value="FEB">Fakultas Ekonomi & Bisnis (FEB)</option>
+                                    <option value="FH">Fakultas Hukum (FH)</option>
+                                    <option value="FISIP">Fakultas Ilmu Sosial & Ilmu Politik (FISIP)</option>
+                                    <option value="FK">Fakultas Kedokteran (FK)</option>
+                                    <option value="FT">Fakultas Teknik (FT)</option>
+                                    <option value="FIKES">Fakultas Ilmu Kesehatan (FIKES)</option>
+                                </select>
+                            </label>
+                            <label class="il-field" for="formStudyProgram">Program studi <span class="il-req">*</span>
+                                <select id="formStudyProgram" required disabled>
+                                    <option value="" selected disabled>Pilih fakultas terlebih dahulu</option>
+                                </select>
+                            </label>
+                        </div>
+                        <hr class="il-divider">
+                        <label class="il-field" for="formCategory">Kategori masalah <span class="il-req">*</span>
+                            <select id="formCategory" required>
+                                <option value="AKADEMIK">Perkuliahan / Layanan Akademik</option>
+                                <option value="UKT_FINANSIAL">UKT / Penyesuaian Finansial / Beasiswa</option>
+                                <option value="FASILITAS">Fasilitas & Sarana Prasarana Kampus</option>
+                                <option value="KEAMANAN_DIGITAL">Penipuan / Gangguan Keamanan Digital</option>
+                                <option value="ASPIRASI_GENERAL">Aspirasi General / Saran</option>
+                            </select>
+                        </label>
+                        <label class="il-field" for="formTitle">Judul masalah <span class="il-req">*</span>
+                            <input type="text" id="formTitle" placeholder="Misal: Kendala Input KRS / KTM Hilang" required>
+                        </label>
+                        <label class="il-field" for="formDescription">Detail masalah <span class="il-req">*</span>
+                            <textarea id="formDescription" rows="4" placeholder="Jelaskan secara rinci kronologi masalah kamu..." required></textarea>
+                        </label>
+                        <label class="il-field" for="formAttachment">Bukti lampiran (opsional)
+                            <input type="file" id="formAttachment" accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx">
+                            <span class="il-hint">Format: JPG, PNG, GIF, PDF, DOC. Maks 5MB.</span>
+                        </label>
+                        <!-- CAPTCHA Cloudflare Turnstile (anti-bot sebelum submit) -->
+                        <div style="display:flex;justify-content:center">
+                            <div id="turnstileWidget" class="cf-turnstile" data-sitekey="0x4AAAAAAE_wkWiZFJG3LomY" data-callback="__onTurnstileSuccess" data-expired-callback="__onTurnstileExpired" data-error-callback="__onTurnstileError"></div>
+                        </div>
+                        <button type="submit" id="btnSubmitLaporan" class="il-btn il-btn--full">
+                            <span>Kirim Laporan & Buat Tiket</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </form>
+                </div>
+
+                <div id="cek" class="il-card il-card--butter">
+                    <h2 class="il-h2">Cek status tiket</h2>
+                    <div class="il-step-icons" aria-label="Tahapan status tiket">
+                        <span class="il-step-icon"><StepIcon step={1} size={52} plain />Lapor</span>
+                        <span class="il-step-icon"><StepIcon step={2} size={52} plain />Dapat tiket</span>
+                        <span class="il-step-icon"><StepIcon step={3} size={52} plain />Diproses</span>
+                        <span class="il-step-icon"><StepIcon step={4} size={52} plain />Tuntas</span>
+                    </div>
+                    <p class="il-copy">Masukkan kode tiket untuk lihat posisi laporanmu.</p>
+                    <form id="formTrackMain" onsubmit="trackLaporan(event)" class="il-stack">
+                        <label class="il-field" for="inputTicketCode">Kode tiket <span class="il-req">*</span>
+                            <input type="text" id="inputTicketCode" placeholder="ADK-XXXXXX" style="text-transform:uppercase" required>
+                        </label>
+                        <label class="il-field" for="inputTrackPin">PIN verifikasi <span class="il-req">*</span>
+                            <input type="password" id="inputTrackPin" placeholder="6 digit, termasuk angka 0 di depan" inputmode="numeric" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')" required>
+                            <span class="il-hint">Ketik 6 digit lengkap, termasuk angka 0 di depan jika ada.</span>
+                        </label>
+                        <button type="submit" id="btnTrackCode" class="il-btn il-btn--mint il-btn--full">
+                            <span>Cek Progres Laporan</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
+                        <div id="trackingResultContainer" aria-live="polite" class="hidden"></div>
+                        <div id="localHistoryContainer" class="hidden">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+                                <strong style="font-size:14px">Riwayat aduan di perangkat ini</strong>
+                                <button type="button" onclick="clearLocalHistory()" class="il-hint" style="cursor:pointer;text-decoration:underline;border:0;background:transparent;color:#B0432A">Hapus Riwayat</button>
+                            </div>
+                            <div id="localTicketList" class="il-stack"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SEKSYEN ADKESNEWS LIVE FEEDS -->
+            <section id="faq" class="il-card" aria-labelledby="adkesnews-title">
+                <h2 id="adkesnews-title" class="il-h2">Info dari Instagram</h2>
+                <p class="il-copy">Terintegrasi langsung dari Instagram resmi Kemahasiswaan. <Squiggle class="il-squiggle" /></p>
+                <div id="adkesnewsContainer" class="relative px-2 md:px-8 mb-10 group">
+                    <div class="text-center text-slate-400 text-xs py-8">Memuat feed Instagram...</div>
+                </div>
+                <a href="https://instagram.com/kemahasiswaan_bemupnvj" target="_blank" rel="noopener noreferrer" class="il-btn il-btn--sm il-btn--mint">
+                    <span>Buka Instagram (@kemahasiswaan_bemupnvj)</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+            </section>
+        </main>
+
+        <SiteFooter />
+    </div>
+
+    <!-- MODAL SUKSES TIKET -->
+    <div id="successTicketModal" role="dialog" aria-modal="true" aria-labelledby="successTicketTitle" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="il-card glass-panel">
+            <h3 id="successTicketTitle" class="il-h3">Aduan Berhasil Terkirim!</h3>
+            <p class="il-copy" style="font-size:14px">
+                Simpan dan catat <strong>Kode Tiket</strong> dan <strong>PIN Verifikasi</strong> di bawah ini untuk memantau progres penanganan aduanmu di menu Tracking.
+            </p>
+
+            <div class="il-ticket-box">
+                <div>
+                    <span class="il-ticket-label">Kode Tiket Anda</span>
+                    <span id="displayTicketCode" class="il-ticket-value">ADK-XXXXXX</span>
+                </div>
+                <button type="button" onclick="copyTicketCode()" class="il-btn il-btn--sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    <span>Salin Kode</span>
+                </button>
+            </div>
+
+            <div class="il-ticket-box il-ticket-box--pin">
+                <div>
+                    <span class="il-ticket-label">PIN Verifikasi (Rahasia)</span>
+                    <span id="displayTicketPin" class="il-ticket-value">-</span>
+                </div>
+                <button type="button" onclick="copyTicketPin()" class="il-btn il-btn--sm il-btn--apricot">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    <span>Salin PIN</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="closeSuccessModal()" class="il-btn il-btn--full il-btn--white">Tutup &amp; Selesai</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT UTAMA -->
+    <script is:inline>
+        // Kedua kartu (Lapor & Cek) tetap terlihat; switchTab jadi penanda aktif + lompat ke kartu.
+        function switchTab(tab) {
+            const laporBtn = document.getElementById('tabLaporBtn');
+            const trackBtn = document.getElementById('tabTrackBtn');
+            const targetId = tab === 'track' ? 'cek' : 'lapor';
+            const target = document.getElementById(targetId);
+
+            if (laporBtn) laporBtn.setAttribute('aria-selected', tab === 'lapor' ? 'true' : 'false');
+            if (trackBtn) trackBtn.setAttribute('aria-selected', tab === 'track' ? 'true' : 'false');
+
+            if (tab === 'lapor') {
+                sessionStorage.setItem('formStartTime', Date.now().toString());
+                if (typeof stopTrackPolling === 'function') stopTrackPolling();
+            }
+            if (target && typeof target.scrollIntoView === 'function') {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous"></script>
+
+    <script is:inline>
+        document.addEventListener('DOMContentLoaded', function () {
+            var fallbackPosts = [
+                { url: 'https://www.instagram.com/p/DcST5VsJIAg/', mid: 3955000000000000000 },
+                { url: 'https://www.instagram.com/p/DcBKVAbpoG5/', mid: 3954000000000000000 },
+                { url: 'https://www.instagram.com/p/DbP8V_PiUmF/', mid: 3949640792033282437 },
+                { url: 'https://www.instagram.com/p/DbF1_NBiXOU/', mid: 3946798088236659604 },
+                { url: 'https://www.instagram.com/p/DbDHcYEiaZP/', mid: 3946030434823546447 },
+                { url: 'https://www.instagram.com/p/Da41fPXCSdn/', mid: 3943136717024339815 },
+                { url: 'https://www.instagram.com/p/Dawc1tgCco9/', mid: 3940776510239656509 },
+                { url: 'https://www.instagram.com/p/DaCW7mBCX2n/', mid: 3942000000000000000 },
+                { url: 'https://www.instagram.com/p/DaZme6WCZBR/', mid: 3934344999483314257 },
+                { url: 'https://www.instagram.com/p/DZolI3FpgBD/', mid: 3920546812253306947 },
+                { url: 'https://www.instagram.com/p/DZey9uaiddd/', mid: 3918000000000000000 },
+                { url: 'https://www.instagram.com/p/DZZ3vZICTER/', mid: 3916406500327239953 },
+                { url: 'https://www.instagram.com/p/DZG3yhmiQdA/', mid: 3911058691029796672 },
+                { url: 'https://www.instagram.com/p/DYt2KvqiQnZ/', mid: 3904014684885944793 }
+            ];
+
+            function buildSwiper(posts) {
+                posts.sort(function(a, b) {
+                    if (!Number.isFinite(a.mid) || !Number.isFinite(b.mid)) return 0;
+                    return b.mid - a.mid;
+                });
+                var container = document.getElementById('adkesnewsContainer');
+                container.innerHTML = '';
+
+                var prevBtn = document.createElement('button');
+                prevBtn.type = 'button';
+                prevBtn.setAttribute('aria-label', 'Post sebelumnya');
+                prevBtn.className = 'swiper-btn-prev absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
+                prevBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>';
+
+                var nextBtn = document.createElement('button');
+                nextBtn.type = 'button';
+                nextBtn.setAttribute('aria-label', 'Post berikutnya');
+                nextBtn.className = 'swiper-btn-next absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/90 hover:bg-white text-slate-700 hover:text-brand-700 rounded-full shadow-lg border border-slate-200/80 flex items-center justify-center';
+                nextBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>';
+
+                var swiperDiv = document.createElement('div');
+                swiperDiv.className = 'swiper adkesnewsSwiper !pb-12';
+                var wrapper = document.createElement('div');
+                wrapper.className = 'swiper-wrapper items-start';
+
+                posts.forEach(function(post) {
+                    var slide = document.createElement('div');
+                    slide.className = 'swiper-slide';
+                    var escUrl = String(post.url || '').replace(/"/g, '&quot;');
+                    slide.innerHTML = '<div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden">'
+                        + '<blockquote class="instagram-media" data-instgrm-permalink="' + escUrl + '" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:12px; margin:0; max-width:540px; min-width:326px; padding:0; width:99.375%;"></blockquote>'
+                        + '</div>';
+                    wrapper.appendChild(slide);
+                });
+
+                swiperDiv.appendChild(wrapper);
+                var pagination = document.createElement('div');
+                pagination.className = 'swiper-pagination';
+                swiperDiv.appendChild(pagination);
+                container.appendChild(prevBtn);
+                container.appendChild(nextBtn);
+                container.appendChild(swiperDiv);
+
+                new Swiper('.adkesnewsSwiper', {
+                    slidesPerView: 1, spaceBetween: 24, loop: true,
+                    autoplay: { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true },
+                    pagination: { el: '.swiper-pagination', clickable: true },
+                    navigation: { nextEl: '.swiper-btn-next', prevEl: '.swiper-btn-prev' },
+                    breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+                });
+
+                var instagramScript = document.createElement('script');
+                instagramScript.src = 'https://www.instagram.com/embed.js';
+                instagramScript.async = true;
+                document.body.appendChild(instagramScript);
+            }
+
+            fetch('/api/instagram-feeds.php').then(function(r) { return r.json(); })
+                .then(function(feeds) {
+                    if (feeds && feeds.length > 0) {
+                        var posts = feeds.map(function(f) { return { url: f.permalink, mid: new Date(f.created_at_ig).getTime() }; });
+                        buildSwiper(posts);
+                    } else {
+                        buildSwiper(fallbackPosts);
+                    }
+                }).catch(function() {
+                    buildSwiper(fallbackPosts);
+                });
+        });
+    </script>
+
+    <!-- Core Config & Shared Utils -->
+    <script is:inline src="/assets/js/shared.js"></script>
+    <script is:inline src="/app.js"></script>
+
+    <!-- INTRO OVERLAY (once per session) -->
+    <div id="introOverlay" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center transition-all duration-700" style="opacity:1">
+        <div class="text-center animate-hero-in">
+            <div class="il-brand-mark" style="width:80px;height:80px;margin:0 auto 20px;border-radius:24px">
+                <img src="/images/profil-kemhas.jpg" alt="Logo">
+            </div>
+            <div class="il-intro-title">Kemahasiswaan</div>
+            <p style="margin-top:4px;font-size:14px;font-weight:600">BEM UPN "Veteran" Jakarta</p>
+        </div>
+    </div>
+
+    <script is:inline>
+        (function() {
+            var el = document.getElementById('introOverlay');
+            if (!el) return;
+            if (sessionStorage.getItem('adkes_intro_shown')) { el.remove(); return; }
+            setTimeout(function() {
+                el.style.opacity = '0';
+                el.style.pointerEvents = 'none';
+                setTimeout(function() { el.classList.add('hidden'); }, 700);
+            }, 1200);
+            sessionStorage.setItem('adkes_intro_shown', '1');
+        })();
+    </script>
+
+    <!-- PAGE TRANSITIONS -->
+    <script is:inline>
+        document.addEventListener('click', function(e) {
+            var a = e.target.closest('a[href]');
+            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
+            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
+            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
+            e.preventDefault();
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.25s ease';
+            setTimeout(function() { window.location.href = a.href; }, 250);
+        });
+        window.addEventListener('pageshow', function(ev) {
+            if (ev.persisted) { document.body.style.opacity = '1'; }
+        });
+    </script>
+
 </body>
 </html>

@@ -1,27 +1,139 @@
 ---
-const pageTitle = "Statistik Aduan | BEM UPNVJ";
-const pageDesc = "Statistik pengaduan dan aspirasi mahasiswa secara real-time, transparansi publik Kemahasiswaan BEM UPN Veteran Jakarta.";
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import HeroArt from '../components/il/HeroArt.astro';
+import Squiggle from '../components/il/Squiggle.astro';
 ---
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Statistik Aduan | BEM UPNVJ</title>
     <meta name="description" content="Statistik pengaduan dan aspirasi mahasiswa secara real-time, transparansi publik Kemahasiswaan BEM UPN Veteran Jakarta.">
+    <meta property="og:title" content="Statistik Aduan | BEM UPNVJ">
+    <meta property="og:description" content="Pantau statistik pengaduan mahasiswa secara real-time.">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        html{background:#f5f4ef}
-        body{margin:0}
-    </style>
+    <script is:inline src="/assets/js/shared.js"></script>
+    <link href="/assets/app.css?v=20261017" rel="stylesheet">
 </head>
-<body>
-<div style="background:#FCFBF4;color:#163C2F;font-family:'Nunito',sans-serif;font-size:16px"><div style="max-width:1140px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:64px">
-<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:40px;padding:12px 24px"><strong style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:22px">Kemahasiswaan BEM UPNVJ</strong><nav style="display:flex;flex-wrap:wrap;gap:22px"><a href="/" style="padding:12px 4px;">Beranda</a><a href="/profil" style="padding:12px 4px;">Tentang Kami</a><a href="/bank-risu" style="padding:12px 4px;">Inventaris Isu</a><a href="/transparansi" style="padding:12px 4px;border-bottom:4px solid #FFD45C;">Statistik Aduan</a><a href="/dekap" style="padding:12px 4px;">DEKAP</a></nav></header>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:28px;align-items:start"><div style="display:flex;flex-direction:column;gap:18px"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">angka bicara</p><h1 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:clamp(40px,5.5vw,68px);line-height:1.08">Aduanmu kami catat terbuka</h1><svg aria-hidden="true" width="260" height="18" sc-camel-view-box="0 0 260 18" fill="none"><path d="M3 12C60 3 130 16 180 8S240 6 257 10" stroke="#B0432A" stroke-width="4" stroke-linecap="round"></path></svg><p style="margin:0;line-height:1.65">Pantau status aduan 911 tanpa identitas pelapor.</p></div><svg role="img" aria-label="Mahasiswa menjelaskan grafik aduan" sc-camel-view-box="0 0 490 305" style="width:100%;max-width:540px;justify-self:center" fill="none" stroke="#163C2F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="h" width="9" height="9" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(40)"><rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect><path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path></pattern><pattern id="d" width="12" height="12" sc-camel-pattern-units="userSpaceOnUse"><rect width="12" height="12" fill="#FFD45C" stroke="none"></rect><circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle></pattern><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence sc-camel-base-frequency=".03" sc-camel-num-octaves="2" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap></filter></defs><g filter="url(#w)"><path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#FFE9A6" stroke="none"></path><path d="M14 298q110-9 225-2t228-4" fill="none"></path><path d="M205 70h240v170H205zM250 240l-20 58M400 240l20 58" fill="#FFFFFF"></path><path d="M235 215v-50h36v50z" fill="url(#d)"></path><path d="M295 215v-85h36v85z" fill="url(#h)"></path><path d="M355 215v-125h36v125z" fill="#F89C7E"></path><path d="M230 215h190M240 135l60-28 45 8 55-32m0 0l-16 1m16-1l-7 14" fill="none"></path><path d="M45 298q2-100 55-103 53 3 55 103z" fill="url(#h)"></path><circle cx="100" cy="150" r="35" fill="#8A5A44"></circle><path d="M65 146c-6-48 74-52 71 0q-24-6-34-22-12 18-37 22z" fill="#2B1B14"></path><circle cx="88" cy="152" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="112" cy="152" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M89 164q11 13 22 0" fill="#FFFFFF"></path><path d="M135 225q35-5 62-55" fill="none"></path><circle cx="202" cy="165" r="11" fill="#8A5A44"></circle></g></svg></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:28px;align-items:start"><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Total aduan</strong></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#E4DCF8;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Pending</strong></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFE9A6;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Proses</strong></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#CDEAF3;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Tuntas</strong></div></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:28px;line-height:1.15">Riwayat penanganan</h2><sc-raw-table style="width:100%;border-collapse:collapse;text-align:left"><sc-raw-tr><sc-raw-th style="padding:12px">Tanggal</sc-raw-th><sc-raw-th>Kategori</sc-raw-th><sc-raw-th>Status</sc-raw-th></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr></sc-raw-table></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:28px;line-height:1.15">Inventaris isu</h2><p style="margin:0;line-height:1.65">Spreadsheet per fakultas, sinkron tiap 30 detik. Pembaruan Google bisa tertunda.</p><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#DCEFD8;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Muat ulang</button></div>
-<footer style="border-top:3px double #163C2F;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;line-height:1.7"><span>Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan</span><span>LINE #911Adkes dan DEKAP. IG @bem_upnvj, @kemahasiswaan_bemupnvj</span><span>© 2026, by iqb</span></footer></div></div>
+<body class="taste-public il-page bg-slate-50 text-slate-800 font-sans antialiased">
+    <div class="il-shell">
+        <SiteNav active="/transparansi" showCta={false} />
+
+        <main id="main-content" class="il-section">
+            <section class="il-split">
+                <div class="il-stack">
+                    <p class="il-kicker">angka bicara</p>
+                    <h1 class="il-h1">Aduanmu kami catat terbuka</h1>
+                    <Squiggle class="il-squiggle" />
+                    <p class="il-copy">Pantau status aduan 911 tanpa identitas pelapor.</p>
+                </div>
+                <HeroArt maxWidth={540} class="il-art" />
+            </section>
+
+            <div class="il-stat-grid">
+                <div class="il-card il-card--stat"><span id="pubStatTotal" class="il-stat-value">-</span><strong>Total aduan</strong></div>
+                <div class="il-card il-card--stat il-card--butter"><span id="pubStatPending" class="il-stat-value">-</span><strong>Pending</strong></div>
+                <div class="il-card il-card--stat il-card--apricot"><span id="pubStatProcess" class="il-stat-value">-</span><strong>Proses</strong></div>
+                <div class="il-card il-card--stat il-card--mint"><span id="pubStatResolved" class="il-stat-value">-</span><strong>Tuntas</strong></div>
+            </div>
+
+            <div class="il-card">
+                <h2 class="il-h2">Riwayat penanganan</h2>
+                <div class="il-table-wrap">
+                    <table class="il-table">
+                        <caption class="sr-only">Riwayat penanganan aduan kampus</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Tanggal</th><th scope="col">Kategori</th><th scope="col" style="text-align:right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="publicTableBody" aria-live="polite">
+                            <tr><td colspan="3" class="il-copy" style="padding:24px;text-align:center">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="il-card">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+                    <h2 class="il-h2">Inventaris isu</h2>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+                        <span id="liveChip" class="il-live-chip"><span class="il-live-dot"></span>Menyambung ke spreadsheet&hellip;</span>
+                        <button id="refreshBtn" type="button" class="il-btn il-btn--sm il-btn--mint">Muat ulang</button>
+                    </div>
+                </div>
+                <p class="il-copy">Spreadsheet per fakultas, sinkron tiap 30 detik. Pembaruan Google bisa tertunda.</p>
+                <div id="statsGrid" class="il-stat-grid"></div>
+                <div class="il-split">
+                    <div id="kategoriCard" class="il-card il-card--flat"></div>
+                    <div id="fakultasCard" class="il-card il-card--flat"></div>
+                </div>
+                <div id="statusCard" class="il-card il-card--flat"></div>
+                <p class="il-copy" style="font-size:13px;text-align:center">
+                    Sumber inventaris: <a href="https://docs.google.com/spreadsheets/d/1XmixY-Z6Sk8yqVrGJjF95uGTttKEPbROrfGUAFTBCp8/edit" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:800">Spreadsheet Inventaris Isu BEM UPNVJ</a> &middot; pembaruan Google dapat tertunda beberapa menit
+                </p>
+            </div>
+        </main>
+
+        <SiteFooter />
+    </div>
+
+    <script is:inline src="/assets/js/inventaris-live.js"></script>
+    <script is:inline>
+        document.addEventListener('click', function(e) {
+            var a = e.target.closest('a[href]');
+            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
+            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
+            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
+            e.preventDefault();
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.25s ease';
+            setTimeout(function() { window.location.href = a.href; }, 250);
+        });
+        window.addEventListener('pageshow', function(ev) {
+            if (ev.persisted) { document.body.style.opacity = '1'; }
+        });
+
+        const badgeColor = {
+            'PENDING': 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+            'IN_REVIEW': 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+            'AUDIENSI': 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+            'RESOLVED': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+            'REJECTED': 'bg-red-500/20 text-red-300 border-red-500/30'
+        };
+
+        async function loadPublicTransparency() {
+            const tableBody = document.getElementById('publicTableBody');
+            if (!tableBody) return;
+            try {
+                const stats = await apiFetch('/get-stats.php');
+                if (stats) {
+                    document.getElementById('pubStatTotal').innerText = stats.total || 0;
+                    document.getElementById('pubStatPending').innerText = stats.pending || 0;
+                    document.getElementById('pubStatProcess').innerText = stats.in_process || 0;
+                    document.getElementById('pubStatResolved').innerText = stats.resolved || 0;
+                }
+
+                const tickets = await apiFetch('/get-recent-tickets.php');
+                if (!tickets || tickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="3" class="il-copy" style="padding:24px;text-align:center">Belum ada aduan.</td></tr>`; return; }
+                tableBody.innerHTML = tickets.map(t => `
+                    <tr>
+                        <td>${t.created_at ? new Date(t.created_at).toLocaleDateString('id-ID') : '-'}</td>
+                        <td>${escapeHtml(t.category)}</td>
+                        <td style="text-align:right"><span class="il-badge il-badge--butter">${escapeHtml(t.status)}</span></td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                document.getElementById('publicTableBody').innerHTML = '<tr><td colspan="3" class="il-copy" style="padding:24px;text-align:center;color:#B0432A">Gagal memuat data: ' + escapeHtml(err.message) + '</td></tr>';
+                console.error(err);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadPublicTransparency);
+    </script>
 </body>
 </html>

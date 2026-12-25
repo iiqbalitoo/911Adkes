@@ -1,8 +1,8 @@
 ---
 /**
  * Navigasi utama situs publik — desain "Ilustratif" (C. Ilustratif):
- * header putih, rounded-[40px], logo Baloo 2, penanda halaman aktif
- * ber-underline kuning #FFD45C.
+ * header putih pill radius 40px, logo Baloo 2, penanda halaman aktif
+ * ber-underline kuning #FFD45C, menu mobile yang bisa dibuka/tutup.
  */
 interface Props {
   /** Path halaman yang sedang dibuka — dipakai penanda aktif + aria-current */
@@ -22,65 +22,41 @@ const links = [
 
 const isActive = (href: string) => href === active;
 ---
-<nav class="max-w-[1140px] mx-auto px-4 mb-8" aria-label="Navigasi utama">
-    <div class="bg-white rounded-[40px] px-6 py-3 flex flex-wrap items-center justify-between gap-4 shadow-sm border border-[#DCEFD8]/60">
-        <a href="/" class="flex items-center gap-3 group" aria-label="Beranda">
-            <div class="w-9 h-9 bg-gradient-to-br from-ilust-yellow to-ilust-green rounded-[24px] flex items-center justify-center overflow-hidden shadow-md group-hover:scale-105 transition-transform duration-300">
-                <img src="/images/profil-kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2220%22 fill=%22%23163C2F%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%23FFD45C%22 text-anchor=%22middle%22%3EBK%3C/text%3E%3C/svg%3E'">
-            </div>
-            <span class="font-baloo font-extrabold text-[22px] text-ilust-green leading-none">Kemahasiswaan BEM UPNVJ</span>
-        </a>
+<header class="il-header">
+    <a href="/" class="il-brand" aria-label="Beranda">
+        <span class="il-brand-mark">
+            <img src="/images/profil-kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2220%22 fill=%22%23163C2F%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%23FFD45C%22 text-anchor=%22middle%22%3EBK%3C/text%3E%3C/svg%3E'">
+        </span>
+        <span>Kemahasiswaan BEM UPNVJ</span>
+    </a>
 
-        <!-- MENU DESKTOP -->
-        <div class="hidden md:flex items-center gap-6 text-sm font-bold">
-            {links.map((link) => (
-                <a
-                    href={link.href}
-                    aria-current={isActive(link.href) ? 'page' : undefined}
-                    class:list={[
-                        'transition px-2 py-1.5 border-b-4',
-                        isActive(link.href)
-                            ? 'border-ilust-yellow text-ilust-green'
-                            : 'border-transparent text-ilust-green/60 hover:text-ilust-green hover:border-ilust-yellow/60',
-                    ]}
-                >{link.label}</a>
-            ))}
-        </div>
+    <nav class="il-nav" aria-label="Navigasi utama">
+        {links.map((link) => (
+            <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+    </nav>
 
-        <!-- TOMBOL CTA & HAMBURGER -->
-        <div class="flex items-center gap-3">
-            {showCta && (
-                <a href="/#hotline" class="hidden md:inline-flex items-center gap-2 bg-ilust-yellow border-3 border-ilust-green text-ilust-green font-bold text-sm px-6 py-3 rounded-[40px] transition hover:bg-[#FFE085] hover:-translate-y-0.5 shadow-sm">
-                    <span>Buat Laporan</span>
-                </a>
-            )}
-            <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" data-menu-toggle class="md:hidden text-ilust-green hover:text-ilust-green/70 p-2 rounded-[16px] hover:bg-[#F4EFE2] transition">
-                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
+    <div class="il-nav-actions">
+        {showCta && (
+            <a href="/#lapor" class="il-btn il-btn--sm">Buat Laporan</a>
+        )}
+        <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" aria-haspopup="true" class="il-menu-btn">
+            <svg id="iconHamburger" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            <svg id="iconClose" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
     </div>
+</header>
 
-    <!-- MENU MOBILE -->
-    <div id="mobileMenu" class="md:hidden bg-white/95 backdrop-blur-xl border-b border-[#DCEFD8] overflow-hidden transition-all duration-300 ease-out rounded-[40px] mt-4" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0">
-        <div class="px-6 pt-4 pb-5 space-y-3 text-sm font-bold text-ilust-green">
-            {links.map((link) => (
-                <a
-                    href={link.href}
-                    data-menu-close
-                    aria-current={isActive(link.href) ? 'page' : undefined}
-                    class:list={[
-                        'block py-2 border-b border-[#DCEFD8]',
-                        isActive(link.href) ? 'text-ilust-green font-extrabold' : 'hover:text-ilust-green/70',
-                    ]}
-                >{link.label}</a>
-            ))}
-            {showCta && (
-                <a href="/#hotline" data-menu-close class="block text-center bg-ilust-yellow border-2 border-ilust-green text-ilust-green font-bold py-3 rounded-[40px] mt-4">Buat Laporan</a>
-            )}
-        </div>
-    </div>
-</nav>
+<div id="mobileMenu" class="il-mobile-menu" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0" aria-hidden="true">
+    <nav aria-label="Navigasi mobile">
+        {links.map((link) => (
+            <a href={link.href} data-menu-close aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+        {showCta && (
+            <a href="/#lapor" data-menu-close class="il-btn il-btn--sm il-btn--pill" style="border-radius:18px!important;width:100%;margin:12px 0">Buat Laporan</a>
+        )}
+    </nav>
+</div>
 
 <script>
     // Buka/tutup menu mobile. Ditulis sebagai listener (bukan onclick inline)
@@ -95,7 +71,8 @@ const isActive = (href: string) => href === active;
             menu.style.maxHeight = open ? menu.scrollHeight + 'px' : '0';
             menu.style.opacity = open ? '1' : '0';
             menu.style.paddingTop = open ? '0.5rem' : '0';
-            menu.style.paddingBottom = open ? '1rem' : '0';
+            menu.style.paddingBottom = open ? '0.75rem' : '0';
+            menu.setAttribute('aria-hidden', String(!open));
             button.setAttribute('aria-expanded', String(open));
             button.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
             hamburger?.classList.toggle('hidden', open);
