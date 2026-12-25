@@ -1,0 +1,43 @@
+---
+/**
+ * Ikon langkah bernomor untuk "Perjalanan aduanmu" dan penanda status tiket.
+ * `plain` mengganti lingkaran berwarna menjadi putih (dipakai di kartu Cek status).
+ */
+interface Props {
+  step: 1 | 2 | 3 | 4;
+  size?: number;
+  plain?: boolean;
+  class?: string;
+}
+const { step, size = 104, plain = false, class: className = '' } = Astro.props;
+const colorful = ['#FFD45C', '#DCEFD8', '#FFE9A6', '#F89C7E'];
+const fill = plain ? '#FFFFFF' : colorful[step - 1];
+---
+
+<svg
+  aria-hidden="true"
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  fill="none"
+  stroke="#163C2F"
+  stroke-width="3"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  style={`flex:none;width:${size}px;height:${size}px;`}
+>
+  <circle cx="32" cy="32" r="30" fill={fill}></circle>
+  <g transform="translate(6 6) scale(.8)">
+    {step === 1 && <path d="M20 44l4-12 22-22 8 8-22 22zM40 16l8 8"></path>}
+    {step === 2 && <path d="M10 22h44v7a4 4 0 000 8v7H10v-7a4 4 0 000-8zM38 24v20"></path>}
+    {step === 3 && (
+      <>
+        <circle cx="22" cy="24" r="7"></circle>
+        <circle cx="44" cy="24" r="7"></circle>
+        <path d="M10 48c2-18 22-18 24 0M32 48c2-18 22-18 24 0"></path>
+      </>
+    )}
+    {step === 4 && <path d="M14 34l12 12 26-28"></path>}
+  </g>
+</svg>

@@ -1,173 +1,27 @@
 ---
-import SiteNav from '../components/SiteNav.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+const pageTitle = "Inventaris Isu & Policy Brief | Kemahasiswaan BEM UPNVJ";
+const pageDesc = "Inventaris Isu dan Policy Brief resmi Kemahasiswaan BEM UPNVJ: data isu per fakultas serta kajian kebijakan berbasis data.";
 ---
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventaris Isu & Policy Brief | Kemahasiswaan BEM UPNVJ</title>
     <meta name="description" content="Inventaris Isu dan Policy Brief resmi Kemahasiswaan BEM UPNVJ: data isu per fakultas serta kajian kebijakan berbasis data.">
-    <meta property="og:title" content="Inventaris Isu & Policy Brief | BEM UPNVJ">
-    <meta property="og:description" content="Akses inventaris isu mahasiswa per fakultas dan policy brief resmi Kemahasiswaan BEM UPN Veteran Jakarta.">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3Crect width='1200' height='630' fill='%23022c22'/%3E%3Ctext x='600' y='315' font-size='48' fill='%23fff' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif'%3EInventaris Isu %26 Policy Brief%3C/text%3E%3C/svg%3E">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
-    <link href="/assets/app.css?v=20261017" rel="stylesheet">
-    <script is:inline src="/assets/js/shared.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        .anim-fade-in { animation: fadeIn 0.4s ease-out; }
-        @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
-        .reveal-card { transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+        html{background:#f5f4ef}
+        body{margin:0}
     </style>
 </head>
-<body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800 anim-fade-in">
-
-    <SiteNav active="/bank-risu" />
-
-    <section class="bg-gradient-to-br from-brand-50 via-white to-slate-50 py-16 md:py-20 border-b border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 text-center">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">Inventaris Isu & Policy Brief</h1>
-            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">Akses terbuka inventaris isu mahasiswa per fakultas dan kajian kebijakan resmi Kemahasiswaan BEM UPN Veteran Jakarta.</p>
-        </div>
-    </section>
-
-    <main id="main-content" class="max-w-6xl mx-auto px-4 py-12">
-        <div id="docsContainer" aria-live="polite" class="relative mb-10">
-            <div class="text-center text-slate-400 text-xs py-8">Memuat dokumen...</div>
-        </div>
-
-        <div class="text-center">
-            <a href="/#hotline" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-surface-0 font-bold text-xs px-6 py-3.5 rounded-2xl shadow-md transition hover:shadow-lg hover:-translate-y-0.5">
-                <span>Punya aduan atau isu? Sampaikan ke Hotline</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-            </a>
-        </div>
-    </main>
-
-    <SiteFooter />
-
-    <script is:inline>
-        document.addEventListener('click', function(e) {
-            var a = e.target.closest('a[href]');
-            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
-            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
-            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
-            e.preventDefault();
-            document.body.style.opacity = '0';
-            document.body.style.transition = 'opacity 0.25s ease';
-            setTimeout(function() { window.location.href = a.href; }, 250);
-        });
-        window.addEventListener('pageshow', function(ev) {
-            if (ev.persisted) { document.body.style.opacity = '1'; }
-        });
-
-
-        const fallbackDocs = [
-            {
-                type: 'bank_isu',
-                title: 'Inventaris Isu Fakultas UPNVJ',
-                description: 'Spreadsheet inventaris isu per fakultas (Akademik, UKT/Finansial, Fasilitas, Layanan, Administrasi, Kebijakan, Transparansi). Dikelola perwakilan tiap fakultas.',
-                url: 'https://docs.google.com/spreadsheets/d/1XmixY-Z6Sk8yqVrGJjF95uGTttKEPbROrfGUAFTBCp8/edit'
-            },
-            {
-                type: 'policy_brief',
-                title: 'Policy Brief UPNVJ 2026',
-                description: 'Policy brief resmi BEM UPNVJ Kabinet Gelora Juang, kajian kebijakan berbasis data untuk pengawalan isu kampus.',
-                url: 'https://drive.google.com/file/d/1K07YaWHODma-i7shwXuYnwpGJSbixvcy/view'
-            },
-            {
-                type: 'se_irama',
-                title: 'Edisi 1 · Paradoks Modernisasi Parkir di Tengah Realitas Keterbatasan Lahan Parkir UPNVJ',
-                description: 'Kajian SeIRAMA (Sentra Isu Mahasiswa) tentang sistem parkir berbasis keanggotaan UPNVJ: analisis kebijakan, respons 516 responden mahasiswa, dan perbandingan antar kampus.',
-                url: 'https://docs.google.com/document/d/1vR5-dn7RXu6GtrcByB6ojo609yjvOy_yy84dI9pm0AY/edit'
-            },
-            {
-                type: 'se_irama',
-                title: 'Edisi 2 · Disorientasi Fasilitas dan Kelumpuhan Digital UPNVJ',
-                description: 'Kajian SeIRAMA (Sentra Isu Mahasiswa) hasil Gelora Suara: pemetaan isu lintas 7 fakultas soal fasilitas, sistem digital, akademik, UKT, dan kesejahteraan mahasiswa.',
-                url: 'https://docs.google.com/document/d/1tMY3fDcheRkeWh8cws56fC1DTF5iEs2hT_HBZ8L-kv8/edit'
-            }
-        ];
-
-        const typeMeta = {
-            bank_isu: { label: 'Inventaris Isu', desc: 'Dokumen inventaris isu per fakultas', cta: 'Buka Inventaris Isu' },
-            se_irama: { label: 'SeIRAMA', desc: 'Sentra Isu Mahasiswa', cta: 'Buka SeIRAMA' },
-            policy_brief: { label: 'Policy Brief', desc: 'Kajian kebijakan berdasar data', cta: 'Buka Policy Brief' }
-        };
-
-        function renderDocs(docs) {
-            const container = document.getElementById('docsContainer');
-            if (!container) return;
-
-            if (!docs || docs.length === 0) {
-                container.innerHTML = `<div class="text-center text-slate-400 text-xs py-10">Belum ada dokumen.</div>`;
-                return;
-            }
-
-            const order = ['bank_isu', 'se_irama', 'policy_brief'];
-            let cards = '';
-            order.forEach(function(type) {
-                const items = docs.filter(function(d) { return d.type === type; });
-                if (items.length === 0) return;
-                cards += `<h2 class="text-lg md:text-xl font-extrabold text-slate-900 mt-8 mb-4 border-l-4 border-brand-700 pl-3">${escapeHtml(typeMeta[type] ? typeMeta[type].label : type)}</h2>`;
-                cards += `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
-                items.forEach(function(d) {
-                    const meta = typeMeta[d.type] || { cta: 'Buka Dokumen' };
-                    cards += `
-                        <div class="glass-card reveal-card bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 flex flex-col justify-between opacity-0" style="transform:translateY(20px)">
-                            <div>
-                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-3">${escapeHtml(typeMeta[d.type] ? typeMeta[d.type].desc : '')}</span>
-                                <h3 class="font-bold text-slate-900 text-sm mb-1.5">${escapeHtml(d.title)}</h3>
-                                <p class="text-[11px] text-slate-500 leading-relaxed mb-5">${escapeHtml(d.description || '')}</p>
-                            </div>
-                            <a href="${/^https?:\/\//i.test(String(d.url)) ? escapeHtml(d.url) : '#'}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full bg-brand-500 hover:bg-brand-400 text-surface-0 font-bold text-xs py-3 rounded-xl shadow-md transition duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0">
-                                <span>${escapeHtml(meta.cta)}</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                            </a>
-                        </div>
-                    `;
-                });
-                cards += `</div>`;
-            });
-
-            container.innerHTML = cards;
-
-            var observer = new IntersectionObserver(function(entries) {
-                entries.forEach(function(entry) {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.reveal-card').forEach(function(el, i) {
-                el.style.transitionDelay = (i * 0.12) + 's';
-                observer.observe(el);
-            });
-        }
-
-        async function loadDocs() {
-            const container = document.getElementById('docsContainer');
-            if (!container) return;
-
-            let docs = null;
-            try {
-                const data = await apiFetch('/public-documents.php');
-                if (data && data.length > 0) docs = data;
-            } catch (err) {
-                console.warn('Gagal memuat dokumen dari API, pakai fallback.', err);
-            }
-
-            renderDocs(docs || fallbackDocs);
-        }
-
-        document.addEventListener('DOMContentLoaded', loadDocs);
-    </script>
+<body>
+<div style="background:#FCFBF4;color:#163C2F;font-family:'Nunito',sans-serif;font-size:16px"><div style="max-width:1140px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:64px">
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:40px;padding:12px 24px"><strong style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:22px">Kemahasiswaan BEM UPNVJ</strong><nav style="display:flex;flex-wrap:wrap;gap:22px"><a href="/" style="padding:12px 4px;">Beranda</a><a href="/profil" style="padding:12px 4px;">Tentang Kami</a><a href="/bank-risu" style="padding:12px 4px;border-bottom:4px solid #FFD45C;">Inventaris Isu</a><a href="/transparansi" style="padding:12px 4px;">Statistik Aduan</a><a href="/dekap" style="padding:12px 4px;">DEKAP</a></nav></header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:28px;align-items:start"><div style="display:flex;flex-direction:column;gap:18px"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">arsip terbuka</p><h1 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:clamp(40px,5.5vw,68px);line-height:1.08">Inventaris isu dan policy brief</h1><svg aria-hidden="true" width="260" height="18" sc-camel-view-box="0 0 260 18" fill="none"><path d="M3 12C60 3 130 16 180 8S240 6 257 10" stroke="#B0432A" stroke-width="4" stroke-linecap="round"></path></svg><p style="margin:0;line-height:1.65">Baca isu tiap fakultas dan kajian resmi Kemahasiswaan.</p></div><svg role="img" aria-label="Mahasiswa memeriksa tumpukan arsip" sc-camel-view-box="0 0 490 305" style="width:100%;max-width:540px;justify-self:center" fill="none" stroke="#163C2F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="h" width="9" height="9" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(40)"><rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect><path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path></pattern><pattern id="d" width="12" height="12" sc-camel-pattern-units="userSpaceOnUse"><rect width="12" height="12" fill="#FFD45C" stroke="none"></rect><circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle></pattern><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence sc-camel-base-frequency=".03" sc-camel-num-octaves="2" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap></filter></defs><g filter="url(#w)"><path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#CDEAF3" stroke="none"></path><path d="M14 298q110-9 225-2t228-4" fill="none"></path><path d="M65 298q2-105 55-108 53 3 55 108z" fill="url(#h)"></path><circle cx="120" cy="145" r="35" fill="#C98B68"></circle><path d="M85 141c-6-48 74-52 71 0q-24-6-34-22-12 18-37 22z" fill="#3A2A22"></path><circle cx="108" cy="147" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="132" cy="147" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M109 159q11 13 22 0" fill="#FFFFFF"></path><path d="M300 268h110l-4 26h-110z" fill="#FFD45C"></path><path d="M290 240h110l-4 26h-110z" fill="#FFFFFF"></path><path d="M305 212h110l-4 26h-110z" fill="#F89C7E"></path><path d="M295 184h110l-4 26h-110z" fill="#E4DCF8"></path><circle cx="222" cy="190" r="36" fill="#FFFFFF"></circle><path d="M196 215l-30 32M208 180q8-14 22-10" fill="none"></path><path d="M340 100l40-10 10 50-40 10zM352 112l20-5M356 126l20-5" fill="#FFFFFF"></path><path d="M290 70q14-18 28-4m0 0l-12 0m12 0l-1-12" fill="none"></path></g></svg></div><div style="display:flex;flex-wrap:wrap;gap:12px"><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFD45C;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Semua</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FIK</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FEB</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FH</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FISIP</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FK</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FT</button><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">FIKES</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:28px;align-items:start"><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">[Fakultas]</p><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:24px;line-height:1.15">[Judul isu]</h2><p style="margin:0;line-height:1.65">[Ringkasan dari spreadsheet]</p><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#DCEFD8;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Baca dokumen</button></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">[Fakultas]</p><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:24px;line-height:1.15">[Judul isu]</h2><p style="margin:0;line-height:1.65">[Ringkasan dari spreadsheet]</p><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#DCEFD8;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Baca dokumen</button></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">[Fakultas]</p><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:24px;line-height:1.15">[Judul isu]</h2><p style="margin:0;line-height:1.65">[Ringkasan dari spreadsheet]</p><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#DCEFD8;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Baca dokumen</button></div></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#E4DCF8;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:28px;line-height:1.15">Punya isu baru?</h2><p style="margin:0;line-height:1.65">Kirim lewat hotline. Tim Adkesma akan memeriksanya.</p><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFD45C;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Buka hotline</button></div>
+<footer style="border-top:3px double #163C2F;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;line-height:1.7"><span>Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan</span><span>LINE #911Adkes dan DEKAP. IG @bem_upnvj, @kemahasiswaan_bemupnvj</span><span>© 2026, by iqb</span></footer></div></div>
 </body>
 </html>

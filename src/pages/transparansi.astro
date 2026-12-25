@@ -1,164 +1,27 @@
 ---
-import SiteNav from '../components/SiteNav.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+const pageTitle = "Statistik Aduan | BEM UPNVJ";
+const pageDesc = "Statistik pengaduan dan aspirasi mahasiswa secara real-time, transparansi publik Kemahasiswaan BEM UPN Veteran Jakarta.";
 ---
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Statistik Aduan | BEM UPNVJ</title>
     <meta name="description" content="Statistik pengaduan dan aspirasi mahasiswa secara real-time, transparansi publik Kemahasiswaan BEM UPN Veteran Jakarta.">
-    <meta property="og:title" content="Statistik Aduan | BEM UPNVJ">
-    <meta property="og:description" content="Pantau statistik pengaduan mahasiswa secara real-time.">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
-    <script is:inline src="/assets/js/shared.js"></script>
-    <link href="/assets/app.css?v=20261017" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        .anim-fade-in { animation: fadeIn 0.4s ease-out; }
-        @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
-        .menu-slide { transition: all 0.3s ease-out; overflow: hidden; }
-        .live-dot { position: relative; }
-        .live-dot::after { content:''; position:absolute; inset:0; border-radius:9999px; background:inherit; animation: ping-soft 1.8s cubic-bezier(0,0,.2,1) infinite; }
-        @keyframes ping-soft { 0% { transform: scale(1); opacity:.7 } 80%,100% { transform: scale(2.4); opacity:0 } }
+        html{background:#f5f4ef}
+        body{margin:0}
     </style>
 </head>
-<body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased anim-fade-in">
-    <SiteNav active="/transparansi" />
-
-    <section class="service-band py-16 md:py-20 border-b border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 text-center">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">Statistik Aduan</h1>
-            <p class="text-xs md:text-sm text-slate-600 max-w-xl mx-auto">Pantau statistik pengaduan mahasiswa secara real-time dan transparan.</p>
-        </div>
-    </section>
-
-    <main id="main-content" class="max-w-6xl mx-auto px-4 py-12">
-        <div class="flex items-center gap-3 mb-6">
-            <h2 class="text-lg font-extrabold text-slate-900 border-l-4 border-brand-600 pl-3">Aduan 911</h2>
-            <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Hotline &amp; form aduan mahasiswa</span>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-            <div class="glass-card bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><span class="text-[11px] font-bold text-slate-600 uppercase">Total</span><h3 id="pubStatTotal" class="tabular-nums text-3xl font-extrabold text-slate-900 mt-2">-</h3></div>
-            <div class="glass-card bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><span class="text-[11px] font-bold text-amber-600 uppercase">Pending</span><h3 id="pubStatPending" class="tabular-nums text-3xl font-extrabold text-amber-600 mt-2">-</h3></div>
-            <div class="glass-card bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><span class="text-[11px] font-bold text-sky-600 uppercase">Proses</span><h3 id="pubStatProcess" class="tabular-nums text-3xl font-extrabold text-sky-600 mt-2">-</h3></div>
-            <div class="glass-card bg-white p-5 rounded-3xl border border-slate-200 shadow-sm"><span class="text-[11px] font-bold text-emerald-600 uppercase">Tuntas</span><h3 id="pubStatResolved" class="tabular-nums text-3xl font-extrabold text-emerald-600 mt-2">-</h3></div>
-        </div>
-
-        <div class="glass-panel bg-white rounded-3xl border border-slate-200 p-6 md:p-8 mb-16">
-            <h3 class="font-extrabold text-slate-900 text-base mb-4">Riwayat Penanganan Aduan Kampus</h3>
-            <p class="text-sm text-slate-600 mb-5 max-w-[65ch]">Ringkasan status laporan terbaru tanpa menampilkan identitas pelapor.</p>
-            <div class="overflow-x-auto max-h-96 overflow-y-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <caption class="sr-only">Riwayat penanganan aduan kampus</caption>
-                    <thead>
-                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
-                            <th scope="col" class="p-3.5">Tanggal</th><th scope="col" class="p-3.5">Kategori</th><th scope="col" class="p-3.5 text-right">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="publicTableBody" aria-live="polite" class="divide-y divide-white/10">
-                        <tr><td colspan="3" class="p-8 text-center text-slate-600">Memuat data...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <div class="flex items-center gap-3">
-                <h2 class="text-lg font-extrabold text-slate-900 border-l-4 border-brand-600 pl-3">Inventaris Isu</h2>
-                <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Spreadsheet per fakultas &middot; sinkron 30 detik</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <span id="liveChip" class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 rounded-full px-3.5 py-1.5 shadow-sm"><span class="live-dot inline-block w-2 h-2 rounded-full bg-emerald-400"></span>Menyambung ke spreadsheet&hellip;</span>
-                <button id="refreshBtn" class="text-[11px] font-bold text-surface-0 bg-brand-500 hover:bg-brand-400 rounded-full px-4 py-1.5 shadow-md transition hover:-translate-y-0.5">Muat ulang</button>
-            </div>
-        </div>
-
-        <div id="statsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="glass-card bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
-            <div class="glass-card bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
-            <div class="glass-card bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
-            <div class="glass-card bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"><div class="h-3 w-16 bg-slate-200 rounded animate-pulse mb-3"></div><div class="h-7 w-20 bg-slate-200 rounded animate-pulse"></div></div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <div id="kategoriCard" class="glass-card bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-                <div class="h-4 w-40 bg-slate-200 rounded animate-pulse mb-5"></div>
-                <div class="space-y-4"><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div></div>
-            </div>
-            <div id="fakultasCard" class="glass-card bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-                <div class="h-4 w-40 bg-slate-200 rounded animate-pulse mb-5"></div>
-                <div class="space-y-4"><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div></div>
-            </div>
-        </div>
-
-        <div id="statusCard" class="glass-card bg-white rounded-3xl border border-slate-200 p-6 shadow-sm mb-4">
-            <div class="h-4 w-56 bg-slate-200 rounded animate-pulse mb-5"></div>
-            <div class="space-y-4"><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div><div class="h-8 bg-slate-200 rounded-xl animate-pulse"></div></div>
-        </div>
-
-        <p class="text-center text-[11px] text-slate-600 leading-relaxed">
-            Sumber inventaris: <a href="https://docs.google.com/spreadsheets/d/1XmixY-Z6Sk8yqVrGJjF95uGTttKEPbROrfGUAFTBCp8/edit" target="_blank" rel="noopener noreferrer" class="text-brand-700 font-semibold hover:underline">Spreadsheet Inventaris Isu BEM UPNVJ</a> &middot; pembaruan Google dapat tertunda beberapa menit
-        </p>
-    </main>
-
-    <SiteFooter />
-
-    <script is:inline src="/assets/js/inventaris-live.js"></script>
-    <script is:inline>
-        document.addEventListener('click', function(e) {
-            var a = e.target.closest('a[href]');
-            if (!a || a.target === '_blank' || a.href.indexOf('#') > -1) return;
-            try { if (new URL(a.href).origin !== window.location.origin) return; } catch (x) { return; }
-            if (a.href.split('#')[0] === window.location.href.split('#')[0]) return;
-            e.preventDefault();
-            document.body.style.opacity = '0';
-            document.body.style.transition = 'opacity 0.25s ease';
-            setTimeout(function() { window.location.href = a.href; }, 250);
-        });
-        window.addEventListener('pageshow', function(ev) {
-            if (ev.persisted) { document.body.style.opacity = '1'; }
-        });
-
-
-        const badgeColor = {
-            'PENDING': 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-            'IN_REVIEW': 'bg-sky-500/20 text-sky-300 border-sky-500/30',
-            'AUDIENSI': 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-            'RESOLVED': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-            'REJECTED': 'bg-red-500/20 text-red-300 border-red-500/30'
-        };
-
-        async function loadPublicTransparency() {
-            const tableBody = document.getElementById('publicTableBody');
-            if (!tableBody) return;
-            try {
-                const stats = await apiFetch('/get-stats.php');
-                if (stats) {
-                    document.getElementById('pubStatTotal').innerText = stats.total || 0;
-                    document.getElementById('pubStatPending').innerText = stats.pending || 0;
-                    document.getElementById('pubStatProcess').innerText = stats.in_process || 0;
-                    document.getElementById('pubStatResolved').innerText = stats.resolved || 0;
-                }
-
-                const tickets = await apiFetch('/get-recent-tickets.php');
-                if (!tickets || tickets.length === 0) { tableBody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-slate-600">Belum ada aduan.</td></tr>`; return; }
-                tableBody.innerHTML = tickets.map(t => `
-                    <tr class="hover:bg-slate-100 transition">
-                        <td class="p-3.5 text-slate-600">${t.created_at ? new Date(t.created_at).toLocaleDateString('id-ID') : '-'}</td>
-                        <td class="p-3.5 text-slate-700">${escapeHtml(t.category)}</td>
-                        <td class="p-3.5 text-right"><span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeColor[t.status] || 'bg-slate-200 text-slate-600'}">${escapeHtml(t.status)}</span></td>
-                    </tr>
-                `).join('');
-            } catch (err) { 
-                document.getElementById('publicTableBody').innerHTML = '<tr><td colspan="3" class="p-8 text-center text-red-500 text-xs">Gagal memuat data: ' + escapeHtml(err.message) + '</td></tr>';
-                console.error(err); 
-            }
-        }
-        document.addEventListener('DOMContentLoaded', loadPublicTransparency);
-    </script>
+<body>
+<div style="background:#FCFBF4;color:#163C2F;font-family:'Nunito',sans-serif;font-size:16px"><div style="max-width:1140px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:64px">
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:40px;padding:12px 24px"><strong style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:22px">Kemahasiswaan BEM UPNVJ</strong><nav style="display:flex;flex-wrap:wrap;gap:22px"><a href="/" style="padding:12px 4px;">Beranda</a><a href="/profil" style="padding:12px 4px;">Tentang Kami</a><a href="/bank-risu" style="padding:12px 4px;">Inventaris Isu</a><a href="/transparansi" style="padding:12px 4px;border-bottom:4px solid #FFD45C;">Statistik Aduan</a><a href="/dekap" style="padding:12px 4px;">DEKAP</a></nav></header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:28px;align-items:start"><div style="display:flex;flex-direction:column;gap:18px"><p style="font-family:Nunito,sans-serif;font-weight:700;font-size:18px;margin:0;color:#B0432A;">angka bicara</p><h1 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:clamp(40px,5.5vw,68px);line-height:1.08">Aduanmu kami catat terbuka</h1><svg aria-hidden="true" width="260" height="18" sc-camel-view-box="0 0 260 18" fill="none"><path d="M3 12C60 3 130 16 180 8S240 6 257 10" stroke="#B0432A" stroke-width="4" stroke-linecap="round"></path></svg><p style="margin:0;line-height:1.65">Pantau status aduan 911 tanpa identitas pelapor.</p></div><svg role="img" aria-label="Mahasiswa menjelaskan grafik aduan" sc-camel-view-box="0 0 490 305" style="width:100%;max-width:540px;justify-self:center" fill="none" stroke="#163C2F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><defs><pattern id="h" width="9" height="9" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(40)"><rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect><path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path></pattern><pattern id="d" width="12" height="12" sc-camel-pattern-units="userSpaceOnUse"><rect width="12" height="12" fill="#FFD45C" stroke="none"></rect><circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle></pattern><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence sc-camel-base-frequency=".03" sc-camel-num-octaves="2" seed="4"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap></filter></defs><g filter="url(#w)"><path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#FFE9A6" stroke="none"></path><path d="M14 298q110-9 225-2t228-4" fill="none"></path><path d="M205 70h240v170H205zM250 240l-20 58M400 240l20 58" fill="#FFFFFF"></path><path d="M235 215v-50h36v50z" fill="url(#d)"></path><path d="M295 215v-85h36v85z" fill="url(#h)"></path><path d="M355 215v-125h36v125z" fill="#F89C7E"></path><path d="M230 215h190M240 135l60-28 45 8 55-32m0 0l-16 1m16-1l-7 14" fill="none"></path><path d="M45 298q2-100 55-103 53 3 55 103z" fill="url(#h)"></path><circle cx="100" cy="150" r="35" fill="#8A5A44"></circle><path d="M65 146c-6-48 74-52 71 0q-24-6-34-22-12 18-37 22z" fill="#2B1B14"></path><circle cx="88" cy="152" r="3.2" fill="#163C2F" stroke="none"></circle><circle cx="112" cy="152" r="3.2" fill="#163C2F" stroke="none"></circle><path d="M89 164q11 13 22 0" fill="#FFFFFF"></path><path d="M135 225q35-5 62-55" fill="none"></path><circle cx="202" cy="165" r="11" fill="#8A5A44"></circle></g></svg></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:28px;align-items:start"><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Total aduan</strong></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#E4DCF8;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Pending</strong></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFE9A6;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Proses</strong></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#CDEAF3;padding:24px;display:flex;flex-direction:column;gap:14px;"><span style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:64px">-</span><strong>Tuntas</strong></div></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:28px;line-height:1.15">Riwayat penanganan</h2><sc-raw-table style="width:100%;border-collapse:collapse;text-align:left"><sc-raw-tr><sc-raw-th style="padding:12px">Tanggal</sc-raw-th><sc-raw-th>Kategori</sc-raw-th><sc-raw-th>Status</sc-raw-th></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Tanggal]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Kategori]</sc-raw-td><sc-raw-td style="padding:12px;border-top:1.5px dashed #163C2F">[Status]</sc-raw-td></sc-raw-tr></sc-raw-table></div><div style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:14px;"><h2 style="font-family:'Baloo 2',Georgia,serif;font-weight:800;margin:0;font-size:28px;line-height:1.15">Inventaris isu</h2><p style="margin:0;line-height:1.65">Spreadsheet per fakultas, sinkron tiap 30 detik. Pembaruan Google bisa tertunda.</p><button style="border:2.5px solid #163C2F;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:#DCEFD8;color:#163C2F;font:600 16px 'Nunito',sans-serif;padding:14px 24px;align-self:flex-start;transform:rotate(-2deg)">Muat ulang</button></div>
+<footer style="border-top:3px double #163C2F;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;line-height:1.7"><span>Kampus UPNVJ Pondok Labu, Jl. RS. Fatmawati No.1, Jakarta Selatan</span><span>LINE #911Adkes dan DEKAP. IG @bem_upnvj, @kemahasiswaan_bemupnvj</span><span>© 2026, by iqb</span></footer></div></div>
 </body>
 </html>

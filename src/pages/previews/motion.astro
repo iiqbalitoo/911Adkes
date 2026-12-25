@@ -1,0 +1,546 @@
+---
+// Preview dev-only (tidak ikut deploy): demo semua animasi fase 1-3.
+// Klik "Putar ulang" untuk melihat tiap animasi. Semua menghormati
+// prefers-reduced-motion lewat aturan global di app.css.
+---
+
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion Lab | Preview UI #911Adkes</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+    <link href="/assets/app.css" rel="stylesheet">
+    <style is:global>
+        /* --- shell preview (dev-only) --- */
+        .p-topbar{position:sticky;top:0;z-index:50;background:#1e2d1a;color:#fbf8ef;box-shadow:0 8px 24px rgba(30,45,26,.25)}
+        .p-topbar a{color:#fbf8ef;text-decoration:none}
+        .demo{border:1px solid rgba(43,42,32,.14);border-radius:1.5rem;background:hsla(44,50%,96%,.85);padding:1.5rem;margin-bottom:1.4rem}
+        .demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.15rem}
+        .demo-eyebrow{font-size:.6rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#3f7d3a}
+        .demo-title{font-size:.95rem;font-weight:800;color:#2b2a20;margin-top:.2rem}
+        .demo-sub{font-size:.68rem;color:#6a6752;margin-top:.25rem;max-width:52ch;line-height:1.55}
+        .btn-replay{flex-shrink:0;cursor:pointer;font:inherit;font-size:.66rem;font-weight:800;color:#3f7d3a;border:1px solid rgba(63,125,58,.35);border-radius:.7rem;padding:.45rem .8rem;background:rgba(63,125,58,.07);transition:background .2s ease,transform .2s ease}
+        .btn-replay:hover{background:rgba(63,125,58,.15)}
+        .btn-replay:active{transform:scale(.97)}
+        .btn-primary{cursor:pointer;font:inherit;font-size:.72rem;font-weight:800;color:#fbf8ef;background:#3f7d3a;border:0;border-radius:.85rem;padding:.65rem 1.1rem;transition:background .2s ease,transform .2s ease}
+        .btn-primary:hover{background:#326530}
+        .btn-primary:active{transform:scale(.97)}
+
+        /* --- mini hero --- */
+        .mini-hero{position:relative;overflow:hidden;border-radius:1.5rem;padding:2rem 1.5rem;background:linear-gradient(135deg,#1e2d1a,#3f7d3a 55%,#1e2d1a);color:#fbf8ef}
+        .mini-kicker{display:inline-flex;padding:.4rem .7rem;border-radius:.55rem;background:rgba(251,248,239,.12);border:1px solid rgba(251,248,239,.2);font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+        .mini-title{font-family:'Fraunces',Georgia,serif;font-size:clamp(1.4rem,3vw,2rem);line-height:1.05;letter-spacing:-.02em;margin:.9rem 0 .5rem;max-width:24ch}
+        .mini-copy{font-size:.74rem;color:rgba(251,248,239,.78);max-width:44ch;line-height:1.6}
+        .mini-panel{margin-top:1.25rem;background:hsla(44,50%,96%,.98);border-radius:1rem;padding:1rem;display:grid;gap:.6rem;max-width:26rem}
+        .mini-line{height:.7rem;border-radius:999px;background:rgba(43,42,32,.08)}
+        .mini-btn{height:2.2rem;border-radius:.75rem;background:#3f7d3a;max-width:9rem}
+
+        /* --- segmen tab demo --- */
+        .seg-panel{padding:1.1rem .25rem .25rem}
+        .seg-card{max-width:26rem;border:1px solid rgba(43,42,32,.12);background:#fbf8ef;border-radius:1rem;padding:1rem}
+        .seg-field{height:2.4rem;border-radius:.75rem;border:1px solid rgba(43,42,32,.14);background:hsla(44,50%,96%,.9);margin-bottom:.6rem}
+
+        /* --- feed demo --- */
+        .feed-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+        @media (max-width:640px){.feed-row{grid-template-columns:1fr}}
+        .feed-card{border:1px solid rgba(43,42,32,.12);border-radius:1.1rem;overflow:hidden;background:#fbf8ef}
+        .feed-thumb{height:8.5rem;background:linear-gradient(135deg,#cfdcbd,#7fae66 55%,#3f7d3a)}
+        .feed-body{padding:.75rem .85rem 1rem}
+        .feed-user{display:flex;align-items:center;gap:.45rem;font-size:.62rem;font-weight:800;color:#514e3c}
+        .feed-ava{width:1.4rem;height:1.4rem;border-radius:999px;background:#3f7d3a;color:#fbf8ef;display:flex;align-items:center;justify-content:center;font-size:.55rem}
+
+        /* --- stat demo --- */
+        .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+        @media (max-width:767px){.stat-row{grid-template-columns:repeat(2,1fr)}}
+
+        /* --- loading demo --- */
+        .load-row{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
+        .btn-loading{display:inline-flex;align-items:center;gap:.5rem;cursor:default;font-size:.72rem;font-weight:800;color:#fbf8ef;background:#326530;border:0;border-radius:.85rem;padding:.65rem 1.1rem}
+
+        /* --- scroll fade demo --- */
+        .chips{display:flex;gap:.5rem;overflow-x:auto;padding:.85rem}
+        .chip-x{flex:0 0 auto;font-size:.68rem;font-weight:700;color:#514e3c;border:1px solid rgba(43,42,32,.14);background:#fbf8ef;border-radius:.7rem;padding:.5rem .75rem}
+        .vlist{max-height:11rem;overflow-y:auto;border:1px solid rgba(43,42,32,.12);border-radius:1rem;background:#fbf8ef}
+        .vitem{display:flex;align-items:center;gap:.6rem;padding:.62rem .85rem;font-size:.72rem;font-weight:600;color:#454233;border-bottom:1px solid rgba(43,42,32,.08)}
+        .vitem:last-child{border-bottom:0}
+        .vdot{width:.4rem;height:.4rem;border-radius:999px;background:#3f7d3a;flex-shrink:0}
+
+        /* --- trace demo --- */
+        .trace-box{max-width:30rem;border:1px solid rgba(43,42,32,.12);background:#fbf8ef;border-radius:1rem;padding:1.25rem}
+
+        .note{font-size:.68rem;color:#6a6752;line-height:1.6;border-left:3px solid rgba(63,125,58,.4);padding-left:.85rem;margin:2rem 0 0}
+    </style>
+</head>
+<body class="taste-public bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- TOPBAR PREVIEW -->
+    <div class="p-topbar">
+        <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+            <a href="/previews" class="text-[11px] font-bold tracking-wide opacity-80 hover:opacity-100">← Preview UI</a>
+            <nav class="flex gap-1 text-[11px] font-bold" aria-label="Pilih preview">
+                <a href="/previews/motion" class="px-3 py-2 rounded-lg bg-white/15" aria-current="page">Motion</a>
+                <a href="/previews/cards" class="px-3 py-2 rounded-lg hover:bg-white/10">Komponen</a>
+            </nav>
+            <a href="/" class="text-[11px] font-semibold text-slate-200 hover:text-white">Buka situs →</a>
+        </div>
+    </div>
+
+    <main class="max-w-5xl mx-auto px-4 py-10">
+
+        <header class="mb-8">
+            <p class="demo-eyebrow">Fase 1–3 · Motion Lab</p>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2" style="font-family:'Fraunces',Georgia,serif">Semua animasi, satu tempat.</h1>
+            <p class="text-xs md:text-sm text-slate-500 mt-2 max-w-[58ch] leading-relaxed">Klik <strong>Putar ulang</strong> di tiap kartu untuk melihat animasinya. Semua CSS murni + vanilla JS — tanpa library baru, tanpa request eksternal, dan otomatis nonaktif saat pengguna memilih <em>reduced motion</em>.</p>
+        </header>
+
+        <!-- 01 · HERO -->
+        <section class="demo" id="dHero">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">01 · Entrance berjenjang</p>
+                    <h2 class="demo-title">Hero — kicker → judul → panel form</h2>
+                    <p class="demo-sub">Diport ke: Home <code>#hotline</code>. Tiap elemen naik halus dengan delay bertingkat, menggantikan satu animasi besar untuk seluruh hero.</p>
+                </div>
+                <button type="button" class="btn-replay" id="replayHero">Putar ulang</button>
+            </div>
+            <div class="mini-hero">
+                <span class="mini-kicker m-rise" style="--md:0s">Hotline 911 Adkesma</span>
+                <h3 class="mini-title m-rise" style="--md:.09s">Suarakan aspirasimu. Kami kawal sampai tuntas.</h3>
+                <p class="mini-copy m-rise" style="--md:.18s">Layanan pengaduan dan aspirasi mahasiswa UPNVJ — rahasia, terlacak, dan ditindaklanjuti.</p>
+                <div class="mini-panel m-rise" style="--md:.27s">
+                    <div class="mini-line" style="width:52%"></div>
+                    <div class="mini-line" style="width:86%"></div>
+                    <div class="mini-line" style="width:70%"></div>
+                    <div class="mini-btn"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 · TABS -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">02 · Tabs indicator</p>
+                    <h2 class="demo-title">Tab Lapor / Lacak dengan garis geser</h2>
+                    <p class="demo-sub">Diport ke: Home <code>#hotline</code> + halaman admin. Garis aktif bergeser mengikuti tab; panel berganti dengan crossfade singkat.</p>
+                </div>
+            </div>
+            <div class="seg-tabs" id="segTabs" role="tablist">
+                <button type="button" class="seg-tab is-active" data-panel="segA" role="tab" aria-selected="true">Buat Laporan</button>
+                <button type="button" class="seg-tab" data-panel="segB" role="tab" aria-selected="false">Lacak Status</button>
+                <span class="seg-underline" id="segUnderline" aria-hidden="true"></span>
+            </div>
+            <div class="seg-panels">
+                <div class="seg-panel" data-panel="segA">
+                    <div class="seg-card m-fade">
+                        <div class="seg-field"></div>
+                        <div class="seg-field" style="width:80%"></div>
+                        <button type="button" class="btn-primary">Kirim aduan</button>
+                    </div>
+                </div>
+                <div class="seg-panel" data-panel="segB" hidden>
+                    <div class="seg-card m-fade">
+                        <div class="seg-field" style="max-width:12rem"></div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">Masukkan kode tiket (contoh: <strong>ADK-2026-0451</strong>) untuk melihat progres terbaru.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 · MODAL -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">03 · Modal</p>
+                    <h2 class="demo-title">Modal sukses tiket — zoom + fade</h2>
+                    <p class="demo-sub">Diport ke: modal kode tiket di Home & DEKAP. Backdrop fade, panel zoom-in halus, dan animasi keluar sebelum tertutup.</p>
+                </div>
+            </div>
+            <button type="button" class="btn-primary" id="openModal">Buka modal sukses</button>
+            <p class="text-[11px] text-slate-500 mt-3">Tips: tekan <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[10px] font-bold">Esc</kbd> atau klik area gelap untuk menutup.</p>
+        </section>
+
+        <!-- 04 · TOAST -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">04 · Toast</p>
+                    <h2 class="demo-title">Notifikasi bergaya Sonner</h2>
+                    <p class="demo-sub">Diport ke: semua halaman publik + admin. Masuk meluncur dari kanan bawah, menumpuk rapi, lalu meluncur keluar.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn-primary" id="toastOk">Contoh sukses</button>
+                <button type="button" class="btn-replay" id="toastErr" style="border-color:rgba(185,28,28,.35);color:#b91c1c;background:rgba(185,28,28,.07)">Contoh gagal</button>
+            </div>
+        </section>
+
+        <!-- 05 · FEED SKELETON -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">05 · Skeleton + fade-in</p>
+                    <h2 class="demo-title">Feed Instagram — loading berkilau → kartu muncul berjenjang</h2>
+                    <p class="demo-sub">Diport ke: section feed (#faq) di Home. Menggantikan teks "Memuat feed Instagram…" dengan skeleton card, lalu kartu asli muncul berurutan.</p>
+                </div>
+                <button type="button" class="btn-replay" id="replayFeed">Putar ulang</button>
+            </div>
+            <div class="feed-row" id="feedDemo" aria-live="polite"></div>
+        </section>
+
+        <!-- 06 · COUNT-UP -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">06 · Count-up</p>
+                    <h2 class="demo-title">Statistik — angka naik saat terlihat</h2>
+                    <p class="demo-sub">Diport ke: Transparansi & dashboard admin. Angka berjalan ke nilai target saat masuk viewport; klik putar ulang untuk contoh.</p>
+                </div>
+                <button type="button" class="btn-replay" id="replayStats">Putar ulang</button>
+            </div>
+            <div class="stat-row" id="statDemo">
+                <div class="ui-stat">
+                    <span class="ui-stat-label">Total Aduan</span>
+                    <span class="ui-stat-value count-up" data-target="128">0</span>
+                    <span class="ui-stat-accent"></span>
+                </div>
+                <div class="ui-stat ui-stat--amber">
+                    <span class="ui-stat-label">Pending</span>
+                    <span class="ui-stat-value count-up" data-target="14">0</span>
+                    <span class="ui-stat-accent"></span>
+                </div>
+                <div class="ui-stat ui-stat--sky">
+                    <span class="ui-stat-label">Proses</span>
+                    <span class="ui-stat-value count-up" data-target="23">0</span>
+                    <span class="ui-stat-accent"></span>
+                </div>
+                <div class="ui-stat ui-stat--emerald">
+                    <span class="ui-stat-label">Tuntas</span>
+                    <span class="ui-stat-value count-up" data-target="91">0</span>
+                    <span class="ui-stat-accent"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 07 · LOADING STATES -->
+        <section class="demo" id="loadDemo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">07 · State loading</p>
+                    <h2 class="demo-title">Teks shimmer · spinner tombol · progress bar</h2>
+                    <p class="demo-sub">Diport ke: "Menyambung ke spreadsheet…" (Transparansi), tombol "Muat ulang", dan progress inventaris.</p>
+                </div>
+                <button type="button" class="btn-replay" id="replayLoad">Putar ulang bar</button>
+            </div>
+            <div class="load-row">
+                <p class="text-xs font-semibold text-slate-500"><span class="shimmer-text">Menyambung ke spreadsheet…</span></p>
+                <button type="button" class="btn-loading"><span class="spin-ring" aria-hidden="true"></span> Memuat ulang</button>
+            </div>
+            <div class="progress-track mt-5" style="max-width:26rem">
+                <div class="progress-fill m-bar" style="width:72%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">Bar tumbuh dari 0 → 72% dengan easing yang sama seperti semua animasi lain.</p>
+        </section>
+
+        <!-- 08 · SCROLL FADE -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">08 · Scroll fade</p>
+                    <h2 class="demo-title">Tepi yang melebur (bukan terpotong)</h2>
+                    <p class="demo-sub">Diport ke: tabel transparansi/admin yang bisa digeser, dan daftar panjang. Tepi konten memudar halus dengan mask CSS.</p>
+                </div>
+            </div>
+            <p class="text-[11px] font-bold text-slate-500 mb-2">Geser horizontal →</p>
+            <div class="scroll-fade-x no-scrollbar" style="border:1px solid rgba(43,42,32,.12);border-radius:1rem;background:#fbf8ef">
+                <div class="chips">
+                    <span class="chip-x">UKT &amp; Beasiswa</span>
+                    <span class="chip-x">KTM</span>
+                    <span class="chip-x">Fasilitas Kampus</span>
+                    <span class="chip-x">Dosen</span>
+                    <span class="chip-x">Akademik</span>
+                    <span class="chip-x">Kerja Sama</span>
+                    <span class="chip-x">Kesejahteraan</span>
+                    <span class="chip-x">Isu Lingkungan</span>
+                    <span class="chip-x">Transportasi</span>
+                    <span class="chip-x">Lainnya</span>
+                </div>
+            </div>
+            <p class="text-[11px] font-bold text-slate-500 mt-5 mb-2">Geser vertikal →</p>
+            <div class="vlist scroll-fade-y no-scrollbar">
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0451 · Fasilitas · Tuntas</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0448 · UKT · Diproses</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0442 · Akademik · Tuntas</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0439 · KTM · Diproses</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0431 · Beasiswa · Tuntas</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0427 · Dosen · Tuntas</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0419 · Fasilitas · Tuntas</div>
+                <div class="vitem"><span class="vdot"></span> ADK-2026-0402 · Lainnya · Tuntas</div>
+            </div>
+        </section>
+
+        <!-- 09 · TIMELINE -->
+        <section class="demo">
+            <div class="demo-head">
+                <div>
+                    <p class="demo-eyebrow">09 · Timeline progress</p>
+                    <h2 class="demo-title">Perjalanan tiket ala Trace</h2>
+                    <p class="demo-sub">Diport ke: fitur Lacak tiket di Home & riwayat di profil. Tiap tahap menyala berurutan; tahap berjalan berkedip + teks shimmer.</p>
+                </div>
+                <button type="button" class="btn-replay" id="replayTrace">Putar ulang</button>
+            </div>
+            <div class="trace-box">
+                <div class="trace" id="traceDemo">
+                    <div class="trace-step" data-state="done">
+                        <div class="trace-dot">
+                            <svg class="ic-check" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div>
+                            <p class="trace-title">Tiket diterima</p>
+                            <p class="trace-desc">Kode tiket dirilis dan tercatat di sistem Adkesma.</p>
+                        </div>
+                    </div>
+                    <div class="trace-step" data-state="done">
+                        <div class="trace-dot">
+                            <svg class="ic-check" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div>
+                            <p class="trace-title">Diverifikasi tim Adkesma</p>
+                            <p class="trace-desc">Kronologi dan bukti diperiksa kelengkapannya.</p>
+                        </div>
+                    </div>
+                    <div class="trace-step" data-state="pending">
+                        <div class="trace-dot">
+                            <svg class="ic-check" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div>
+                            <p class="trace-title">Didiskusikan ke pihak terkait</p>
+                            <p class="trace-desc">Diteruskan ke Dekanat/Rektorat sesuai bidangnya.</p>
+                        </div>
+                    </div>
+                    <div class="trace-step" data-state="pending">
+                        <div class="trace-dot">
+                            <svg class="ic-check" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div>
+                            <p class="trace-title">Tuntas &amp; hasil diperbarui</p>
+                            <p class="trace-desc">Hasil penanganan diumumkan transparan di halaman Statistik.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <p class="note">Semua animasi memakai transform + opacity (60fps), easing tunggal <code>cubic-bezier(.16,1,.3,1)</code>, durasi 150–700ms. Saat "prefers-reduced-motion" aktif, seluruh gerakan otomatis dimatikan dan konten langsung tampil dalam keadaan akhir. Setelah kamu approve, layer ini diport ke halaman produksi lalu cache-buster <code>?v=</code> dinaikkan.</p>
+
+    </main>
+
+    <!-- MODAL DEMO -->
+    <div class="modal-root" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle" hidden>
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-panel">
+            <h3 id="demoModalTitle" class="text-center font-extrabold text-slate-900" style="font-family:'Fraunces',Georgia,serif">Aduan terkirim!</h3>
+            <p class="text-center text-xs text-slate-500 mt-1.5">Simpan kode tiket ini untuk melacak progres.</p>
+            <div class="mt-4 text-center text-lg font-extrabold text-brand-700 tracking-wide" style="font-variant-numeric:tabular-nums">ADK-2026-0451</div>
+            <button type="button" class="btn-primary w-full mt-5" data-close>Tutup</button>
+        </div>
+    </div>
+
+    <!-- DOCK TOAST -->
+    <div class="toast-dock" id="toastDock" aria-live="polite"></div>
+
+    <script is:inline>
+    (function () {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function restart(box, sel) {
+            box.querySelectorAll(sel).forEach(function (el) {
+                el.style.animation = 'none';
+                void el.offsetHeight;
+                el.style.animation = '';
+            });
+        }
+
+        /* ---------- 01 hero ---------- */
+        var heroBox = document.getElementById('dHero');
+        document.getElementById('replayHero').addEventListener('click', function () {
+            restart(heroBox, '.m-rise');
+        });
+
+        /* ---------- 02 tabs ---------- */
+        var seg = document.getElementById('segTabs');
+        var underline = document.getElementById('segUnderline');
+        function moveUnderline() {
+            var active = seg.querySelector('.seg-tab.is-active');
+            if (!active) return;
+            underline.style.left = active.offsetLeft + 'px';
+            underline.style.width = active.offsetWidth + 'px';
+        }
+        seg.querySelectorAll('.seg-tab').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                seg.querySelectorAll('.seg-tab').forEach(function (b) {
+                    b.classList.toggle('is-active', b === btn);
+                    b.setAttribute('aria-selected', String(b === btn));
+                });
+                moveUnderline();
+                document.querySelectorAll('.seg-panel').forEach(function (p) {
+                    var show = p.getAttribute('data-panel') === btn.getAttribute('data-panel');
+                    p.hidden = !show;
+                    if (show) {
+                        var card = p.querySelector('.seg-card');
+                        card.classList.remove('m-fade');
+                        void card.offsetHeight;
+                        card.classList.add('m-fade');
+                    }
+                });
+            });
+        });
+        moveUnderline();
+        window.addEventListener('resize', moveUnderline);
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(moveUnderline); }
+
+        /* ---------- 03 modal ---------- */
+        var modal = document.getElementById('demoModal');
+        document.getElementById('openModal').addEventListener('click', function () {
+            modal.hidden = false;
+            modal.classList.remove('is-closing');
+            requestAnimationFrame(function () { modal.classList.add('is-open'); });
+        });
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.classList.add('is-closing');
+            var onEnd = function (e) {
+                if (e.target !== modal.querySelector('.modal-panel')) return;
+                modal.removeEventListener('animationend', onEnd);
+                modal.classList.remove('is-closing');
+                modal.hidden = true;
+            };
+            modal.addEventListener('animationend', onEnd);
+        }
+        modal.querySelectorAll('[data-close]').forEach(function (el) {
+            el.addEventListener('click', closeModal);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.hidden) closeModal();
+        });
+
+        /* ---------- 04 toast ---------- */
+        var dock = document.getElementById('toastDock');
+        function toast(msg, type) {
+            var t = document.createElement('div');
+            t.className = 'toast-shell ' + (type === 'error' ? 'toast-error' : 'toast-success');
+            var kicker = document.createElement('span');
+            kicker.className = 'toast-kicker';
+            kicker.textContent = type === 'error' ? 'Gagal' : 'Berhasil';
+            var body = document.createElement('span');
+            body.textContent = msg;
+            t.appendChild(kicker);
+            t.appendChild(body);
+            dock.appendChild(t);
+            setTimeout(function () {
+                t.classList.add('is-out');
+                t.addEventListener('animationend', function () { t.remove(); });
+            }, 2800);
+        }
+        document.getElementById('toastOk').addEventListener('click', function () {
+            toast('Aduan terkirim. Simpan kode tiketmu.', 'success');
+        });
+        document.getElementById('toastErr').addEventListener('click', function () {
+            toast('Koneksi gagal. Coba lagi ya.', 'error');
+        });
+
+        /* ---------- 05 feed skeleton ---------- */
+        var feedBox = document.getElementById('feedDemo');
+        var feedTimer = null;
+        function skCard() {
+            return '<div class="feed-card"><div class="sk" style="height:8.5rem;border-radius:0"></div>' +
+                '<div class="feed-body" style="display:grid;gap:.5rem">' +
+                '<div class="sk sk-line" style="width:42%"></div>' +
+                '<div class="sk sk-line" style="width:86%"></div>' +
+                '<div class="sk sk-line" style="width:61%"></div></div></div>';
+        }
+        function realCard(i) {
+            return '<div class="feed-card m-rise" style="--md:' + (i * 0.1) + 's"><div class="feed-thumb"></div>' +
+                '<div class="feed-body"><div class="feed-user"><span class="feed-ava">K</span>@kemahasiswaan_bemupnvj</div>' +
+                '<div style="margin-top:.55rem;display:grid;gap:.45rem">' +
+                '<div class="mini-line" style="width:88%"></div>' +
+                '<div class="mini-line" style="width:64%"></div></div></div></div>';
+        }
+        function runFeed() {
+            feedBox.innerHTML = skCard() + skCard() + skCard();
+            clearTimeout(feedTimer);
+            feedTimer = setTimeout(function () {
+                feedBox.innerHTML = realCard(0) + realCard(1) + realCard(2);
+            }, 1500);
+        }
+        document.getElementById('replayFeed').addEventListener('click', runFeed);
+        runFeed();
+
+        /* ---------- 06 count-up ---------- */
+        var statBox = document.getElementById('statDemo');
+        function runStats() {
+            statBox.querySelectorAll('.count-up').forEach(function (el) {
+                var target = parseInt(el.getAttribute('data-target'), 10) || 0;
+                if (reduced) { el.textContent = target.toLocaleString('id-ID'); return; }
+                var start = performance.now();
+                var dur = 1100;
+                function tick(now) {
+                    var p = Math.min(1, (now - start) / dur);
+                    var eased = 1 - Math.pow(1 - p, 3);
+                    el.textContent = Math.round(target * eased).toLocaleString('id-ID');
+                    if (p < 1) requestAnimationFrame(tick);
+                }
+                el.textContent = '0';
+                requestAnimationFrame(tick);
+            });
+        }
+        document.getElementById('replayStats').addEventListener('click', runStats);
+        var statIO = new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) { runStats(); statIO.disconnect(); }
+        }, { threshold: 0.4 });
+        statIO.observe(statBox);
+
+        /* ---------- 07 progress ---------- */
+        var loadBox = document.getElementById('loadDemo');
+        document.getElementById('replayLoad').addEventListener('click', function () {
+            restart(loadBox, '.m-bar');
+        });
+
+        /* ---------- 09 trace ---------- */
+        var traceBox = document.getElementById('traceDemo');
+        var traceTimers = [];
+        function runTrace() {
+            traceTimers.forEach(clearTimeout);
+            traceTimers = [];
+            var steps = Array.prototype.slice.call(traceBox.querySelectorAll('.trace-step'));
+            steps.forEach(function (s) {
+                s.dataset.state = 'pending';
+                s.querySelector('.trace-title').classList.remove('shimmer-text');
+            });
+            steps.forEach(function (s, i) {
+                traceTimers.push(setTimeout(function () {
+                    s.dataset.state = 'running';
+                    s.querySelector('.trace-title').classList.add('shimmer-text');
+                    traceTimers.push(setTimeout(function () {
+                        s.dataset.state = 'done';
+                        s.querySelector('.trace-title').classList.remove('shimmer-text');
+                    }, 950));
+                }, i * 1000));
+            });
+        }
+        document.getElementById('replayTrace').addEventListener('click', runTrace);
+        var traceIO = new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) { runTrace(); traceIO.disconnect(); }
+        }, { threshold: 0.4 });
+        traceIO.observe(traceBox);
+    })();
+    </script>
+
+</body>
+</html>

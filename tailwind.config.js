@@ -23,6 +23,12 @@ module.exports = {
     'border-sky-100', 'border-emerald-100',
     'border-slate-100', 'border-slate-200',
     'border-brand-100', 'border-brand-200',
+    // Palet Ilustratif (dynamic via template string di JS)
+    'bg-ilust-yellow', 'bg-ilust-green', 'bg-ilust-greenHover', 'bg-ilust-lightGreen', 'bg-white',
+    'text-ilust-green', 'text-ilust-green/50', 'text-ilust-green/60', 'text-ilust-green/70',
+    'border-ilust-yellow', 'border-[#DCEFD8]', 'border-[#DCEFD8]/60', 'border-[#F4EFE2]',
+    'hover:bg-ilust-greenHover', 'hover:bg-[#FFE085]', 'hover:bg-[#F5F5F5]', 'hover:bg-[#F4EFE2]',
+    'focus:bg-white', 'focus:ring-2', 'focus:ring-[#163C2F]', 'focus:border-[#DCEFD8]',
     // animations used dynamically
     'animate-spin', 'animate-pulse', 'animate-pulse-soft',
     'translate-y-2', 'translate-y-0.5', 'opacity-0',
@@ -37,11 +43,11 @@ module.exports = {
         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
         mono: ['"Plus Jakarta Sans"', 'sans-serif'],
         display: ['Fraunces', 'Georgia', 'serif'],
+        baloo: ['"Baloo 2"', 'Georgia', 'serif'],
+        nunito: ['"Nunito"', 'sans-serif'],
       },
       colors: {
         // Palet "cream & dark green" (Organic Warm): hijau hutan hangat.
-        // 700 = warna tombol utama, kontras teks putih ≈ 5:1 (WCAG AA).
-        // 950 = panel/footer hijau tua.
         brand: {
           50: '#f3f7ec',
           100: '#e6ecda',
@@ -54,6 +60,14 @@ module.exports = {
           800: '#326530',
           900: '#2a5228',
           950: '#1e2d1a',
+        },
+        // Palet "Ilustratif" (C. Ilustratif): cream bg, hijau tua #163C2F, kuning #FFD45C, hijau muda #DCEFD8
+        ilust: {
+          cream: '#FCFBF4',
+          green: '#163C2F',
+          greenHover: '#1F6B45',
+          yellow: '#FFD45C',
+          lightGreen: '#DCEFD8',
         },
         // Netral dingin (slate) di-remap ke oliva hangat: halaman beige,
         // teks tinta hangat, garis hangat — seluruh situs ikut tema tanpa

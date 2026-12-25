@@ -1,10 +1,8 @@
 ---
 /**
- * Navigasi utama situs publik.
- *
- * Dulu tiap halaman menyalin sendiri markup ini (5 salinan) sehingga label,
- * jarak, dan penanda "halaman aktif" sedikit berbeda-beda. Sekarang satu
- * sumber; halaman cukup menyebut path yang sedang dibuka.
+ * Navigasi utama situs publik — desain "Ilustratif" (C. Ilustratif):
+ * header putih, rounded-[40px], logo Baloo 2, penanda halaman aktif
+ * ber-underline kuning #FFD45C.
  */
 interface Props {
   /** Path halaman yang sedang dibuka — dipakai penanda aktif + aria-current */
@@ -23,70 +21,62 @@ const links = [
 ];
 
 const isActive = (href: string) => href === active;
-const fallbackLogo = "this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%233f7d3a%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3EBK%3C/text%3E%3C/svg%3E'";
 ---
-
-<nav class="glass-nav bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all" aria-label="Navigasi utama">
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-brand-700 focus:text-white focus:px-4 focus:py-2 focus:rounded-xl focus:text-xs focus:font-bold">Lewati ke konten utama</a>
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-
-        <!-- LOGO & NAMA -->
-        <a href="/" class="flex items-center gap-3 group">
-            <div class="w-10 h-10 bg-gradient-to-br from-brand-600 to-brand-800 text-white font-bold rounded-xl flex items-center justify-center shadow-md overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                <img src="/images/profil-kemhas.jpg" alt="" class="w-full h-full object-cover" onerror={fallbackLogo}>
+<nav class="max-w-[1140px] mx-auto px-4 mb-8" aria-label="Navigasi utama">
+    <div class="bg-white rounded-[40px] px-6 py-3 flex flex-wrap items-center justify-between gap-4 shadow-sm border border-[#DCEFD8]/60">
+        <a href="/" class="flex items-center gap-3 group" aria-label="Beranda">
+            <div class="w-9 h-9 bg-gradient-to-br from-ilust-yellow to-ilust-green rounded-[24px] flex items-center justify-center overflow-hidden shadow-md group-hover:scale-105 transition-transform duration-300">
+                <img src="/images/profil-kemhas.jpg" alt="Logo Kemahasiswaan BEM UPNVJ" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2220%22 fill=%22%23163C2F%22/%3E%3Ctext x=%2220%22 y=%2226%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%23FFD45C%22 text-anchor=%22middle%22%3EBK%3C/text%3E%3C/svg%3E'">
             </div>
-            <div>
-                <span class="block font-bold text-sm leading-tight text-slate-900 group-hover:text-brand-700 transition-colors">Kemahasiswaan</span>
-                <p class="text-[10px] text-brand-700 font-semibold tracking-wide">BEM UPN "Veteran" Jakarta</p>
-            </div>
+            <span class="font-baloo font-extrabold text-[22px] text-ilust-green leading-none">Kemahasiswaan BEM UPNVJ</span>
         </a>
 
         <!-- MENU DESKTOP -->
-        <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+        <div class="hidden md:flex items-center gap-6 text-sm font-bold">
             {links.map((link) => (
                 <a
                     href={link.href}
                     aria-current={isActive(link.href) ? 'page' : undefined}
                     class:list={[
-                        'transition py-1',
+                        'transition px-2 py-1.5 border-b-4',
                         isActive(link.href)
-                            ? 'text-slate-900 font-bold border-b-2 border-brand-600'
-                            : 'hover:text-brand-700',
+                            ? 'border-ilust-yellow text-ilust-green'
+                            : 'border-transparent text-ilust-green/60 hover:text-ilust-green hover:border-ilust-yellow/60',
                     ]}
                 >{link.label}</a>
             ))}
+        </div>
 
+        <!-- TOMBOL CTA & HAMBURGER -->
+        <div class="flex items-center gap-3">
             {showCta && (
-                <a href="/#hotline" class="bg-brand-500 hover:bg-brand-400 text-surface-0 font-bold px-4 py-2.5 rounded-xl transition shadow-md hover:shadow-lg hover:-translate-y-0.5 duration-200 flex items-center gap-2">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                <a href="/#hotline" class="hidden md:inline-flex items-center gap-2 bg-ilust-yellow border-3 border-ilust-green text-ilust-green font-bold text-sm px-6 py-3 rounded-[40px] transition hover:bg-[#FFE085] hover:-translate-y-0.5 shadow-sm">
                     <span>Buat Laporan</span>
                 </a>
             )}
+            <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" data-menu-toggle class="md:hidden text-ilust-green hover:text-ilust-green/70 p-2 rounded-[16px] hover:bg-[#F4EFE2] transition">
+                <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
         </div>
-
-        <!-- TOMBOL HAMBURGER (MOBILE) -->
-        <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu" data-menu-toggle class="md:hidden text-slate-700 hover:text-brand-700 p-2 rounded-xl hover:bg-slate-100 transition">
-            <svg id="iconHamburger" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-            <svg id="iconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
     </div>
 
     <!-- MENU MOBILE -->
-    <div id="mobileMenu" class="md:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 overflow-hidden transition-all duration-300 ease-out" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0">
-        <div class="px-4 pt-2 pb-5 space-y-3 text-xs font-semibold text-slate-700 shadow-xl">
+    <div id="mobileMenu" class="md:hidden bg-white/95 backdrop-blur-xl border-b border-[#DCEFD8] overflow-hidden transition-all duration-300 ease-out rounded-[40px] mt-4" style="max-height:0;opacity:0;padding-top:0;padding-bottom:0">
+        <div class="px-6 pt-4 pb-5 space-y-3 text-sm font-bold text-ilust-green">
             {links.map((link) => (
                 <a
                     href={link.href}
                     data-menu-close
                     aria-current={isActive(link.href) ? 'page' : undefined}
                     class:list={[
-                        'block py-2 border-b border-slate-200',
-                        isActive(link.href) ? 'text-slate-900 font-bold' : 'hover:text-brand-700',
+                        'block py-2 border-b border-[#DCEFD8]',
+                        isActive(link.href) ? 'text-ilust-green font-extrabold' : 'hover:text-ilust-green/70',
                     ]}
                 >{link.label}</a>
             ))}
             {showCta && (
-                <a href="/#hotline" data-menu-close class="block text-center bg-brand-500 text-surface-0 font-bold py-3 rounded-xl shadow-md mt-4">Buat Laporan</a>
+                <a href="/#hotline" data-menu-close class="block text-center bg-ilust-yellow border-2 border-ilust-green text-ilust-green font-bold py-3 rounded-[40px] mt-4">Buat Laporan</a>
             )}
         </div>
     </div>

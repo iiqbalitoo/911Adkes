@@ -1,0 +1,19 @@
+---
+/** Coretan tangan khas Ilustratif di bawah judul / paragraf pembuka. */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  width="260"
+  height="18"
+  viewBox="0 0 260 18"
+  fill="none"
+  class={className}
+  style="display:block;width:260px;max-width:100%;height:auto;"
+>
+  <path d="M3 12C60 3 130 16 180 8S240 6 257 10" stroke="#1F6B45" stroke-width="4" stroke-linecap="round"></path>
+</svg>

@@ -1,0 +1,92 @@
+---
+/**
+ * Ilustrasi utama "C. Ilustratif": tiga mahasiswa menyapa sambil membawa
+ * laporan. Satu komponen dipakai ulang di seluruh halaman publik.
+ */
+interface Props {
+  /** Lebar maksimum ilustrasi dalam px (default 680 untuk hero beranda). */
+  maxWidth?: number;
+  class?: string;
+}
+const { maxWidth = 680, class: className = '' } = Astro.props;
+---
+
+<svg
+  role="img"
+  aria-label="Tiga mahasiswa menyapa dan membawa laporan"
+  viewBox="0 0 490 305"
+  class={className}
+  style={`width:100%;max-width:${maxWidth}px;justify-self:center;height:auto;display:block;`}
+  fill="none"
+  stroke="#163C2F"
+  stroke-width="3.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <defs>
+    <pattern id="h" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect>
+      <path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path>
+    </pattern>
+    <pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#FFD45C" stroke="none"></rect>
+      <circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle>
+    </pattern>
+    <filter id="w" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence baseFrequency=".03" numOctaves="2" seed="4"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap>
+    </filter>
+  </defs>
+  <g filter="url(#w)">
+    <path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#FFE9A6" stroke="none"></path>
+    <path d="M14 298q110-9 225-2t228-4" fill="none"></path>
+    <path d="M62 298q2-92 58-94 55 3 58 94z" fill="url(#h)"></path>
+    <path d="M76 158C70 95 170 92 166 160q-2 36 8 62-52 26-108 0 12-28 10-64z" fill="url(#d)"></path>
+    <circle cx="121" cy="158" r="34" fill="#C98B68"></circle>
+    <circle cx="110" cy="155" r="3.2" fill="#163C2F" stroke="none"></circle>
+    <path d="M128 154q5-5 10 0" fill="none"></path>
+    <path d="M110 167q11 14 23-1" fill="#FFFFFF"></path>
+    <circle cx="101" cy="166" r="5" fill="#F29C8A" stroke="none"></circle>
+    <circle cx="142" cy="166" r="5" fill="#F29C8A" stroke="none"></circle>
+    <path d="M72 244Q30 225 34 172" fill="none"></path>
+    <circle cx="34" cy="160" r="12" fill="#C98B68"></circle>
+    <path d="M12 150l-6-12M30 138v-14M52 146l8-11" fill="none"></path>
+    <path d="M188 298q0-105 56-108 58 3 58 108z" fill="url(#h)"></path>
+    <circle cx="245" cy="142" r="40" fill="#E5AE86"></circle>
+    <path d="M204 140c-8-50 45-68 72-42 22 8 18 34 9 46-8-28-30-20-46-36-6 18-20 28-35 32z" fill="#3A2A22"></path>
+    <circle cx="234" cy="143" r="3.2" fill="#163C2F" stroke="none"></circle>
+    <circle cx="256" cy="143" r="3.2" fill="#163C2F" stroke="none"></circle>
+    <path d="M234 155q11 14 23-1" fill="#FFFFFF"></path>
+    <circle cx="225" cy="154" r="5" fill="#F29C8A" stroke="none"></circle>
+    <circle cx="266" cy="154" r="5" fill="#F29C8A" stroke="none"></circle>
+    <g transform="rotate(-7 248 255)">
+      <path d="M214 220h68l8 70h-76z" fill="#FFFFFF"></path>
+      <path d="M226 238h42M226 252h46M228 267l8 8 16-17" fill="none"></path>
+    </g>
+    <circle cx="214" cy="258" r="11" fill="#E5AE86"></circle>
+    <circle cx="288" cy="252" r="11" fill="#E5AE86"></circle>
+    <path d="M320 298q3-90 55-92 54 4 55 92z" fill="#FFFFFF"></path>
+    <circle cx="345" cy="150" r="17" fill="#2B1B14"></circle>
+    <circle cx="362" cy="130" r="17" fill="#2B1B14"></circle>
+    <circle cx="388" cy="127" r="17" fill="#2B1B14"></circle>
+    <circle cx="408" cy="145" r="17" fill="#2B1B14"></circle>
+    <circle cx="413" cy="168" r="17" fill="#2B1B14"></circle>
+    <circle cx="340" cy="170" r="17" fill="#2B1B14"></circle>
+    <circle cx="376" cy="166" r="33" fill="#8A5A44"></circle>
+    <circle cx="365" cy="163" r="3.2" fill="#163C2F" stroke="none"></circle>
+    <circle cx="387" cy="163" r="3.2" fill="#163C2F" stroke="none"></circle>
+    <path d="M365 175q11 14 23-1" fill="#FFFFFF"></path>
+    <circle cx="356" cy="174" r="5" fill="#F29C8A" stroke="none"></circle>
+    <circle cx="397" cy="174" r="5" fill="#F29C8A" stroke="none"></circle>
+    <path d="M332 248h86l-8 48h-70z" fill="url(#d)"></path>
+    <path d="M368 272q8-11 15 0-6 9-15 0" fill="none"></path>
+    <path d="M452 298l-6-38h30l-5 38z" fill="url(#h)"></path>
+    <path d="M461 260q-28-18-14-42 22 8 14 42q0-34 25-32 3 27-25 32" fill="url(#d)"></path>
+    <path d="M205 30q14-12 30-8 20-16 44-6 30 2 25 28-4 24-42 21l-18 17v-18q-45-2-39-34z" fill="#FFFFFF"></path>
+    <text x="257" y="48" text-anchor="middle" font-family="Caveat,cursive" font-size="27" font-weight="600" fill="#163C2F" stroke="none">Cerita, yuk!</text>
+    <path d="M330 45l5 13 13 4-13 5-5 13-4-13-13-5 13-4zM118 62q8-12 16 0t16 0M420 108q18-12 8-30M425 78l-7 8m7-8l8 6" fill="none"></path>
+    <path d="M14 75l52-24-18 46-10-16zM38 81l28-30M18 100q10 18 28 12t22 10"></path>
+    <path d="M462 150c-18-12-8-30 4-17 8-17 30-4-4 17zM452 45q-8-30 16-30t14 26q-7 6-7 14h-14q0-6-9-10zM461 62h12M436 22l-10-6M492 20l7-7"></path>
+    <path d="M150 90q25-30 46-8m0 0l-14-1m14 1l-2-14"></path>
+  </g>
+</svg>

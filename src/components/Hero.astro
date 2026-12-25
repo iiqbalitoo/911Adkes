@@ -1,0 +1,89 @@
+---
+/**
+ * Hero komponen "Ilustratif" (C. Ilustratif) untuk halaman publik.
+ * Struktur: eyebrow -> H1 (Baloo 2) -> garis dekoratif -> deskripsi -> (opsional) CTA -> ilustrasi SVG.
+ */
+interface Props {
+  /** Teks eyebrow kecil di atas judul */
+  eyebrow: string;
+  /** Judul utama */
+  title: string;
+  /** Deskripsi di bawah judul */
+  description: string;
+  /** CTA opsional: label + href + (opsional) tombol url + labelLink */
+  cta?: { label: string; href: string; button?: { label: string; href: string; variant?: 'yellow' | 'green' } };
+}
+const { eyebrow, title, description, cta } = Astro.props;
+---
+<section class="bg-ilust-lightGreen rounded-[40px] px-6 md:px-10 py-12 md:py-16 mb-12">
+    <div class="max-w-[1140px] mx-auto text-center relative z-10">
+        <p class="text-ilust-green/70 font-bold text-[18px] mb-4" style="font-family:'Nunito',sans-serif">{eyebrow}</p>
+        <h1 class="font-baloo font-extrabold text-ilust-green text-[clamp(40px,5.5vw,68px)] leading-[1.08] mb-6 max-w-[800px] mx-auto">{title}</h1>
+        <svg aria-hidden="true" width="260" height="18" viewBox="0 0 260 18" fill="none" class="mx-auto mb-6">
+            <path d="M3 12C60 3 130 16 180 8S240 6 257 10" stroke="#1F6B45" stroke-width="4" stroke-linecap="round"></path>
+        </svg>
+        <p class="text-ilust-green text-lg leading-relaxed max-w-[640px] mx-auto mb-8">{description}</p>
+        {cta && (
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href={cta.href} class="bg-ilust-yellow border-3 border-ilust-green text-ilust-green font-bold text-[18px] px-8 py-4 rounded-[40px] inline-flex items-center justify-center gap-2 hover:bg-[#FFE085] transition">{cta.label}</a>
+                {cta.button && (
+                    <a href={cta.button.href} class:list={[
+                        'font-bold text-[18px] px-8 py-4 rounded-[40px] inline-flex items-center justify-center gap-2 transition',
+                        cta.button.variant === 'yellow'
+                            ? 'bg-ilust-yellow border-3 border-ilust-green text-ilust-green hover:bg-[#FFE085]'
+                            : 'bg-white border-3 border-ilust-green text-ilust-green hover:bg-[#F5F5F5]',
+                    ]}>{cta.button.label}</a>
+                )}
+            </div>
+        )}
+        <svg role="img" aria-label="Tiga mahasiswa menyapa dan membawa laporan" class="mt-10 mx-auto w-full max-w-[540px]" viewBox="0 0 490 305" fill="none" stroke="#163C2F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+                <pattern id="h" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                    <rect width="9" height="9" fill="#FFFFFF" stroke="none"></rect>
+                    <path d="M0 0v9" stroke="#4FAE7A" stroke-width="3"></path>
+                </pattern>
+                <pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <rect width="12" height="12" fill="#FFD45C" stroke="none"></rect>
+                    <circle cx="6" cy="6" r="2" fill="#163C2F" stroke="none"></circle>
+                </pattern>
+                <filter id="w" x="-5%" y="-5%" width="110%" height="110%">
+                    <feTurbulence baseFrequency=".03" numOctaves="2" seed="4"></feTurbulence>
+                    <feDisplacementMap in="SourceGraphic" scale="5"></feDisplacementMap>
+                </filter>
+            </defs>
+            <g filter="url(#w)">
+                <path d="M30 250C5 130 90 35 210 55S350 20 430 80s55 140 20 190z" fill="#FFE9A6" stroke="none"></path>
+                <path d="M14 298q110-9 225-2t228-4" fill="none"></path>
+                <path d="M62 298q2-92 58-94 55 3 58 94z" fill="url(#h)" stroke="none"></path>
+                <path d="M76 158C70 95 170 92 166 160q-2 36 8 62-52-4 6 8-20 8-48 8-86 0-80-4-84-20-74-66-4-18 8-32 10-30-4-14 24-28 10-44 30-72 62-78 118-10 180 22 180 82 180 160z" fill="url(#d)" stroke="none"></path>
+                <path d="M265 55C285 45 305 50 320 65C335 80 330 100 315 115" fill="none" stroke="#163C2F" stroke-width="2.5" stroke-linecap="round"></path>
+                <circle cx="320" cy="65" r="6" fill="#FFD45C" stroke="none"></circle>
+                <path d="M200 298q2-92 58-94 55 3 58 94z" fill="url(#h)" stroke="none"></path>
+                <path d="M200 298q2-92 58-94 55 3 58 94z" fill="url(#h)" stroke="none"></path>
+                <path d="M14 298q110-9 225-2t228-4" fill="none" stroke="#163C2F" stroke-width="2"></path>
+                <path d="M210 55C230 45 250 50 265 65C280 80 275 100 260 115" fill="none" stroke="#163C2F" stroke-width="2.5" stroke-linecap="round"></path>
+                <circle cx="265" cy="65" r="6" fill="#FFD45C" stroke="none"></circle>
+            </g>
+        </svg>
+    </div>
+</section>
+
+<script is:inline>
+    (function () {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var heading = document.querySelector('main .font-baloo');
+        if (!heading) return;
+        var copy = heading.textContent.trim();
+        heading.textContent = '';
+        heading.classList.add('typewriter-ready');
+        var index = 0;
+        var timer = setInterval(function () {
+            heading.textContent = copy.slice(0, index + 1);
+            index += 1;
+            if (index >= copy.length) {
+                clearInterval(timer);
+                setTimeout(function () { heading.classList.remove('typewriter-ready'); }, 1200);
+            }
+        }, 32);
+    })();
+</script>
