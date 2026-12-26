@@ -1,9 +1,11 @@
+
 name: Deploy Website to Rumahweb
 
 on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
@@ -11,30 +13,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Mengambil kode dari GitHub
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Menyiapkan Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # Menginstal dependencies
       - name: Install dependencies
         run: npm install
 
+      # Build CSS Tailwind
       - name: Build CSS
         run: npm run build:css
 
+      # Upload website ke Rumahweb
       - name: Deploy to Rumahweb
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: 202.10.43.205
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           port: 21
           local-dir: ./
           server-dir: ./
+          security: loose
           exclude: |
             **/.git*
             **/.github/**
