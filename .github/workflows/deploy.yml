@@ -1,50 +1,40 @@
-
-name: Deploy Website to Rumahweb
+name: Auto Deploy Astro ke Rumahweb
 
 on:
   push:
     branches:
       - main
 
-  workflow_dispatch:
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      # Mengambil kode dari GitHub
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Ambil kode dari GitHub
+        uses: actions/checkout@v5
 
-      # Menyiapkan Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: "24"
+          cache: "npm"
 
-      # Menginstal dependencies
-      - name: Install dependencies
-        run: npm install
+      - name: Install & Build Astro
+        run: |
+          npm ci
+          npm run build
 
-      # Build CSS Tailwind
-      - name: Build CSS
-        run: npm run build:css
-
-      # Upload website ke Rumahweb
-      - name: Deploy to Rumahweb
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: 202.10.43.205
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./
-          server-dir: ./
-          security: loose
-          exclude: |
-            **/.git*
-            **/.github/**
-            **/node_modules/**
-            **/.env*
+      - name: Kirim folder dist ke Rumahweb
+        env:
+          FTP_HOST: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y lftp
+          lftp -u "$FTP_USER,$FTP_PASS" "$FTP_HOST" -e "
+            set ftp:ssl-allow yes;
+            set ssl:verify-certificate no;
+            set net:timeout 20;
+            set net:max-retries 2;
+            mirror -R --delete --exclude-glob .well-known* ./dist/ /;
+            bye
+          "
